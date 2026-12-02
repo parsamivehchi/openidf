@@ -69,6 +69,6 @@ describe("station CSV", () => {
     assert.ok(lines.some((l) => l.startsWith("# Licence: Open Government Licence")));
     assert.ok(lines.includes("# Not a design value: check with a qualified professional."));
     assert.equal(lines.find((l) => l.startsWith("5 min"))!, "5 min,,,,,,,");
-    assert.ok(!/[–—]/.test(csv));
+    assert.ok(!/[\u2013\u2014]/.test(csv));
   });
 });

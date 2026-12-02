@@ -42,6 +42,7 @@
 }
 .oi-prose {
   max-width: 68ch;
+  overflow-wrap: anywhere;
   font-size: 0.9375rem;
   line-height: 1.6;
 }
