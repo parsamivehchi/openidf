@@ -94,8 +94,8 @@ export function ValueTable({
 
 export { durationLabel };
 
-export function download(filename: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+export function download(filename: string, text: string, mime = "text/csv;charset=utf-8"): void {
+  const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;

@@ -172,6 +172,9 @@ export function MetroView() {
           <Link className="oi-btn" href={`/compare?zone=${zone}${atQs ? `&${atQs}` : ""}`}>
             Compare with an ECCC station
           </Link>
+          <Link className="oi-btn" href={`/design-storm?zone=${zone}${rp ? `&rp=${rp}` : ""}${scen ? `&scen=${scen}&hor=${hor}` : ""}${atQs ? `&${atQs}` : ""}`}>
+            Build a design storm
+          </Link>
         </div>
       </Block>
     </div>

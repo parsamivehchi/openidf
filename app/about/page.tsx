@@ -57,6 +57,20 @@ export default function Page() {
         </div>
       </Block>
 
+      <Block id="storms" title="Design storms: what is and is not offered">
+        <div className="oi-prose">
+          <ul>
+            <li>
+              Offered: the Chicago storm (Keifer and Chu, 1957) and the alternating block storm, both built only from the depths a source publishes, with the total checked against the IDF depth for the duration.
+            </li>
+            <li>
+              Not offered: the NRCS (SCS) Type IA and Type II 24 hour distributions. Their tables of cumulative rain against time must be copied from the agency&apos;s own publication. On 2026-12-02 the NRCS National Engineering Handbook Part 630, Chapter 4 (https://directives.nrcs.usda.gov/sites/default/files2/1712930592/29495.pdf) and the NRCS Technical Release 55 (a copy at https://www.nrc.gov/docs/ML1421/ML14219A437.pdf) were fetched and read. Chapter 4 holds a table of duration ratios for Type II (Figure 4-31), which is not the time distribution, and nothing for Type IA. TR-55 shows the distributions only as graphs. The NRCS Part 630 Chapter 16 and Subpart G were also read and hold no such table. So the methods are left out rather than typed from memory.
+            </li>
+            <li>Not offered: the AES (Hogg, 1980) distributions. A search found no published copy of the tables to fetch.</li>
+          </ul>
+        </div>
+      </Block>
+
       <Block id="limits" title="What it cannot tell you">
         <div className="oi-prose">
           <ul>

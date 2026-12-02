@@ -14,6 +14,7 @@ export const NAV: { href: string; label: string; short: string }[] = [
   { href: "/", label: "Find a place", short: "Place" },
   { href: "/metro-vancouver", label: "Metro Vancouver", short: "Metro Van" },
   { href: "/compare", label: "Compare", short: "Compare" },
+  { href: "/design-storm", label: "Design storm", short: "Storm" },
   { href: "/about", label: "About", short: "About" },
 ];
 

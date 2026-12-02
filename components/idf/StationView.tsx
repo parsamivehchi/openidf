@@ -167,10 +167,16 @@ export function StationView({ id }: { id: string }) {
             with its annual maxima and fitted curves.
           </li>
           <li>
+            <Link className="oi-link" href={`/design-storm?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
+              Build a design storm from this station
+            </Link>{" "}
+            (Chicago or alternating block, with an EPA SWMM file).
+          </li>
+          <li>
             <a className="oi-link" href={stormwatchBuilderUrl(st.id)}>
-              Design storms in Stormwatch
+              Compare with real storms in Stormwatch
             </a>{" "}
-            to see how real storms compare with these amounts.
+            to see how past storms measured against these amounts.
           </li>
           <li>
             <Link className="oi-link" href={`/compare?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>

@@ -1,11 +1,11 @@
 {
   "name": "openidf",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/copy-maplibre-worker.mjs",
+    "predev": "node scripts/copy-maplibre-worker.mjs && node scripts/build-changelog.mjs",
     "dev": "IDF_DATA_ORIGIN=${IDF_DATA_ORIGIN:-https://mivehchi.app} next dev -p 3130",
-    "prebuild": "node scripts/copy-maplibre-worker.mjs",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs && node scripts/build-changelog.mjs",
     "build": "next build",
     "start": "next start -p 3130",
     "typecheck": "tsc --noEmit",

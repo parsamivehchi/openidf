@@ -19,6 +19,9 @@ export function Footer() {
             <li>
               <Link href="/about">About the data</Link>
             </li>
+            <li>
+              <Link href="/changes">What&apos;s new</Link>
+            </li>
           </ul>
         </section>
         <section aria-labelledby="ft-support">
