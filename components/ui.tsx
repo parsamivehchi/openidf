@@ -1,0 +1,106 @@
+import type { ReactNode } from "react";
+import { durationLabel } from "@/lib/compare";
+
+export function Block({ id, title, aside, children }: { id: string; title: ReactNode; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="oi-block">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id={id} className="oi-block-title !mb-0">
+          {title}
+        </h2>
+        {aside && <div className="oi-aside">{aside}</div>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** A missing or failed piece of data, shown as what it is. */
+export function Gap({ children, action }: { children: ReactNode; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="oi-gap" role="status">
+      <p>{children}</p>
+      {action && (
+        <button type="button" className="oi-btn mt-2" onClick={action.onClick}>
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export const num = (v: number | null | undefined, d: number): string => (v === null || v === undefined || !Number.isFinite(v) ? "n/a" : v.toFixed(d));
+
+/** Rows are durations, columns return periods. null shows as n/a and is never treated as zero. */
+export function ValueTable({
+  caption,
+  rowLabels,
+  returnPeriods,
+  values,
+  decimals,
+  focusRp,
+  extraCols,
+}: {
+  caption: string;
+  rowLabels: string[];
+  returnPeriods: number[];
+  values: (null | (number | null)[])[];
+  decimals: number;
+  focusRp?: number | null;
+  /** Extra leading columns (header, one value per row). */
+  extraCols?: { head: string; cells: ReactNode[] }[];
+}) {
+  return (
+    <div className="oi-scroll" tabIndex={0} role="region" aria-label={caption}>
+      <table className="oi-table tnum">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Duration</th>
+            {extraCols?.map((c) => (
+              <th key={c.head} scope="col">
+                {c.head}
+              </th>
+            ))}
+            {returnPeriods.map((rp) => (
+              <th key={rp} scope="col" className={focusRp === rp ? "is-focus" : undefined}>
+                {rp} y
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rowLabels.map((label, i) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {extraCols?.map((c) => (
+                <td key={c.head}>{c.cells[i]}</td>
+              ))}
+              {returnPeriods.map((rp, k) => {
+                const v = values[i]?.[k] ?? null;
+                return (
+                  <td key={rp} className={`${focusRp === rp ? "is-focus" : ""} ${v === null ? "is-gap" : ""}`}>
+                    {num(v, decimals)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export { durationLabel };
+
+export function download(filename: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}

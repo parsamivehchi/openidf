@@ -57,3 +57,18 @@ describe("compare ECCC and GHD", () => {
     assert.ok(c2.rows[0].ratio.every((v) => v === null));
   });
 });
+
+import { buildStationCsv } from "../lib/idf/export.ts";
+describe("station CSV", () => {
+  it("carries provenance, keeps nulls empty and writes no dash glyphs", () => {
+    const f = parseStationFile(read("stations/1100360.json"));
+    const { station, ...meta } = f;
+    const csv = buildStationCsv(meta, station, "depth", "openidf test");
+    const lines = csv.trim().split("\r\n");
+    assert.ok(lines[0].startsWith("# Source: Environment and Climate Change Canada"));
+    assert.ok(lines.some((l) => l.startsWith("# Licence: Open Government Licence")));
+    assert.ok(lines.includes("# Not a design value: check with a qualified professional."));
+    assert.equal(lines.find((l) => l.startsWith("5 min"))!, "5 min,,,,,,,");
+    assert.ok(!/[–—]/.test(csv));
+  });
+});

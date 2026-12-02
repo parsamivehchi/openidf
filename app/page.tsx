@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { FindPlace } from "@/components/idf/FindPlace";
+
+export const metadata: Metadata = {
+  title: "Find a place",
+  description: "Pick a place and see the nearest Environment and Climate Change Canada rainfall IDF stations, and the Metro Vancouver (GHD 2025) zones.",
+};
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div className="oi-page text-sm text-muted">Loading...</div>}>
+      <FindPlace />
+    </Suspense>
+  );
+}
