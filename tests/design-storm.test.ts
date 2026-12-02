@@ -107,6 +107,16 @@ describe("exports", () => {
     const head = files.csv(storm, ctx).split("\r\n").filter((l) => l.startsWith("#")).join("\n");
     for (const w of ["Return period", "Duration", "Step", "Units", "Build"]) assert.ok(head.includes(w), w);
   });
+  it("only the first provenance line says Source, and each file names its method reference", () => {
+    const head = files.csv(storm, ctx).split("\r\n").filter((l) => l.startsWith("#"));
+    assert.equal(head.filter((l) => l.startsWith("# Source:")).length, 1);
+    assert.ok(!head.some((l) => l.includes("Source: Licence")));
+    assert.ok(head.some((l) => l.startsWith("# Licence:")));
+    assert.ok(head.some((l) => l.includes("Keifer, C. J.") && l.includes("doi.org/10.1061/JYCEAJ.0000104")));
+    const ab = files.csv(alternatingBlock(src.published, 360, 15), ctx);
+    assert.ok(ab.includes("Chow, V. T., Maidment, D. R., and Mays, L. W. (1988)"));
+    assert.ok(!files.swmmDat(storm, ctx).includes("water tool"));
+  });
   it("JSON parses and carries the steps", () => {
     const j = JSON.parse(files.json(storm, ctx));
     assert.equal(j.steps.length, 24);

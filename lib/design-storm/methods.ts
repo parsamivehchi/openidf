@@ -15,7 +15,9 @@
 // first and placed with the largest in the middle, the next to its right, the next to its left, and
 // so on outward. The largest block is P(dt), the IDF depth for the step duration.
 //
-// Reference: Chow, Maidment and Mays (1988), Applied Hydrology, section 14.4, for both methods.
+// References: Chicago, Keifer and Chu (1957); alternating block, Chow, Maidment and Mays (1988),
+// Applied Hydrology (full records in references.ts; no section number is given because the book
+// could not be opened to check one).
 import type { DepthCurve } from "./curve.ts";
 
 export type Method = "chicago" | "alternating-block";

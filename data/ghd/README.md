@@ -7,4 +7,4 @@ Two files, copied byte for byte from the repository parsamivehchi/water-mivehchi
 
 Source: GHD. (2025). Metro Vancouver IDF Curve Update - Regional Rainfall Frequency Analysis. Prepared for Metro Vancouver.
 
-The report is public. The licence that applies to GHD's numbers is not stated in any file here, so this project cites GHD and does not claim a licence for them.
+A public address for the report was not found on 2026-12-02, so none is given. The licence that applies to GHD's numbers is not stated in any file here, so this project cites GHD and does not claim a licence for them.

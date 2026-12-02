@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoMark } from "@/components/shell/Logo";
-import { SUITE } from "@/lib/suite";
+import { parseAt } from "@/lib/geo";
+import { SUITE, stormwatchIdfUrl } from "@/lib/suite";
 
 // The bar every page sits under. Left: the OpenIDF mark and the suite switcher (Stormwatch | OpenIDF,
 // the same switcher sits in Stormwatch's bar). Then the pages of this app; on phones they drop to a
@@ -36,6 +38,32 @@ function PageLinks({ pathname, className }: { pathname: string; className: strin
   );
 }
 
+/** The suite switcher. The Stormwatch entry carries the place (?at=) or station you are looking at. */
+function SuiteLinks({ stormwatchHref }: { stormwatchHref?: string }) {
+  return (
+    <>
+      {SUITE.map((a) => (
+        <a
+          key={a.id}
+          href={a.id === "stormwatch" && stormwatchHref ? stormwatchHref : a.href}
+          title={a.about}
+          aria-current={a.id === "openidf" ? "true" : undefined}
+        >
+          {a.name}
+        </a>
+      ))}
+    </>
+  );
+}
+
+function SuiteLinksWithPlace() {
+  const sp = useSearchParams();
+  const pathname = usePathname() ?? "/";
+  const at = parseAt(sp.get("at"));
+  const station = /^\/station\/([A-Za-z0-9]{3,12})$/.exec(pathname)?.[1];
+  return <SuiteLinks stormwatchHref={at || station ? stormwatchIdfUrl({ lat: at?.lat, lon: at?.lon, station }) : undefined} />;
+}
+
 export function TopBar() {
   const pathname = usePathname() ?? "/";
   return (
@@ -46,11 +74,9 @@ export function TopBar() {
           <span className="text-[15px] font-semibold tracking-tight">OpenIDF</span>
         </Link>
         <nav aria-label="Suite" className="oi-suite">
-          {SUITE.map((a) => (
-            <a key={a.id} href={a.href} title={a.about} aria-current={a.id === "openidf" ? "true" : undefined}>
-              {a.name}
-            </a>
-          ))}
+          <Suspense fallback={<SuiteLinks />}>
+            <SuiteLinksWithPlace />
+          </Suspense>
         </nav>
         <nav aria-label="Pages" className="ml-2 hidden h-full min-w-0 items-center md:flex">
           <PageLinks pathname={pathname} className="sw-navlink" />

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { splitCode, type Release } from "@/lib/changelog";
 import { RELEASES } from "@/lib/generated/changelog";
 import { BUILD, SOURCE_URL } from "@/lib/suite";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "What's new",
   description: "Version history: what changed on OpenIDF and when, with the build the site is running now.",
-};
+  path: "/changes",
+});
 
 // Built once from CHANGELOG.md (scripts/build-changelog.mjs); nothing here runs per visit.
 export const dynamic = "force-static";

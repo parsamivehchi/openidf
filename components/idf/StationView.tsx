@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
-import { Block, Gap, ValueTable, download } from "@/components/ui";
+import { Block, Gap, ValueTable, download, endSentence } from "@/components/ui";
 import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
@@ -52,7 +52,7 @@ export function StationView({ id }: { id: string }) {
             <p className="oi-aside">Loading the station file...</p>
           ) : (
             <Gap action={{ label: "Try again", onClick: retry }}>
-              This station&apos;s file did not load: {load.message} It may not be one of the stations ECCC publishes, or Stormwatch may be unavailable. No values are shown.
+              This station&apos;s file did not load: {endSentence(load.message)} It may not be one of the stations ECCC publishes, or Stormwatch may be unavailable. No values are shown.
             </Gap>
           )}
         </div>

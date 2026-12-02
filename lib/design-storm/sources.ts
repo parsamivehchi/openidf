@@ -77,7 +77,7 @@ export function ghdSource(zone: string, returnPeriod: number, choice: GhdChoice)
     label: `GHD zone ${zone}${future ? `, ${choice.scenario}, ${choice.horizon}` : ""}`,
     slug: `ghd_zone${zone}${future ? `_${choice.scenario}_${choice.horizon}` : ""}`,
     returnPeriod,
-    provenance: [`${GHD_CITATION}`, `Zone ${zone}, ${climate}; depth = quantile x weighted-average mean, two-decimal rounding as the water tool does it`],
+    provenance: [`${GHD_CITATION}`, `Zone ${zone}, ${climate}; depth = quantile x weighted-average mean, each depth rounded to two decimals`],
     published,
     fit: null,
     fitGap: "GHD publishes depths, not a fitted relation.",

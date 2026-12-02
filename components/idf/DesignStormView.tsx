@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Download } from "lucide-react";
-import { Block, Gap, download } from "@/components/ui";
+import { Block, Gap, download, endSentence } from "@/components/ui";
 import { HyetoChart } from "@/components/idf/HyetoChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
@@ -20,6 +20,7 @@ import { stationIdOk } from "@/lib/idf/data";
 import { formatAt, parseAt } from "@/lib/geo";
 import { HORIZONS, RETURN_PERIODS, SCENARIOS, ZONES, isHorizon, isScenario, isZone, type Horizon, type Scenario } from "@/lib/ghd/ghd-idf";
 import { STEPS_MIN, alternatingBlock, chicago, ecccSource, files, ghdSource, type Method, type Storm, type StormSource } from "@/lib/design-storm";
+import { CHOW, KEIFER_CHU } from "@/lib/design-storm/references";
 import { BUILD, NOT_DESIGN_VALUE, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
 
 const DURATIONS_H = [1, 2, 3, 6, 12, 24, 48, 72];
@@ -108,7 +109,7 @@ export function DesignStormView() {
           {load.state === "loading" ? (
             <p className="oi-aside">Loading station {stationId}...</p>
           ) : (
-            <Gap action={{ label: "Try again", onClick: retry }}>Station {stationId} did not load: {load.message} No storm is built without its published values.</Gap>
+            <Gap action={{ label: "Try again", onClick: retry }}>Station {stationId} did not load: {endSentence(load.message)} No storm is built without its published values.</Gap>
           )}
         </div>
       );
@@ -208,7 +209,7 @@ export function DesignStormView() {
               <label className="oi-label" htmlFor="peak-r">
                 Peak position <span className="tnum">r = {r.toFixed(2)}</span> (0 = start, 1 = end)
               </label>
-              <input id="peak-r" type="range" min={0.1} max={0.9} step={0.05} value={r} onChange={(e) => set({ r: Number(e.target.value) === 0.4 ? null : e.target.value })} className="w-full" />
+              <input id="peak-r" type="range" min={0.1} max={0.9} step={0.05} value={r} onChange={(e) => set({ r: Number(e.target.value) === 0.4 ? null : e.target.value }, { replace: true })} className="w-full" />
             </div>
           )}
           {kind === "eccc" && (
@@ -340,6 +341,13 @@ export function DesignStormView() {
           </p>
           <p>
             <strong>Alternating block.</strong> The IDF depth for each multiple of the step is taken from the curve, the differences are the blocks, and the blocks are arranged with the largest in the middle, the next to its right, the next to its left, and so on outward. The largest block is the IDF depth for one step.
+          </p>
+          <p className="oi-aside">
+            References: {KEIFER_CHU.full}{" "}
+            <a className="oi-link" href={KEIFER_CHU.url} target="_blank" rel="noreferrer">
+              {KEIFER_CHU.url}
+            </a>{" "}
+            {CHOW.full}
           </p>
           <p>
             <strong>Left out on purpose.</strong> The NRCS (SCS) Type IA and Type II 24 hour storms and the AES (Hogg, 1980) storms are not offered. Their tables of cumulative rain against time must come from the agency&apos;s own publication, and the NRCS handbook chapter fetched for this tool (NEH Part 630, Chapter 4) gives only a table of duration ratios for Type II, not the time distribution, and no table for Type IA. A search for the AES tables found no published copy. Nothing was typed in from memory. See <Link className="oi-link" href="/about#storms">About</Link>.

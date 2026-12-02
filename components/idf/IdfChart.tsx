@@ -25,7 +25,7 @@ interface Props {
   decimals?: number;
 }
 
-const M = { l: 50, r: 58, t: 10, b: 34 };
+const M = { l: 50, r: 58, t: 22, b: 34 };
 
 function useBoxWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -87,9 +87,16 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) 
       })
       .filter((e): e is { key: string; label: string; color: string; y: number } => e !== null)
       .sort((a, b) => a.y - b.y);
-    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
+    const GAP = 14;
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < GAP) ends[i].y = ends[i - 1].y + GAP;
+    // Keep the last label above the axis, then move the ones above it up to match.
+    const floor = h - M.b - 6;
+    if (ends.length && ends[ends.length - 1].y > floor) {
+      ends[ends.length - 1].y = floor;
+      for (let i = ends.length - 2; i >= 0; i--) if (ends[i + 1].y - ends[i].y < GAP) ends[i].y = ends[i + 1].y - GAP;
+    }
     return ends;
-  }, [series, geo]);
+  }, [series, geo, h]);
 
   function nearestIndex(clientX: number, rect: DOMRect): number {
     const px = clientX - rect.left;
@@ -160,7 +167,7 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) 
         <text x={M.l} y={h - 2} textAnchor="start">
           duration
         </text>
-        <text x={4} y={M.t + 8}>
+        <text x={4} y={12}>
           {unit}
         </text>
         {active !== null && <line x1={geo.x(minutes[active])} x2={geo.x(minutes[active])} y1={M.t} y2={h - M.b} stroke="var(--text)" strokeWidth={1} opacity={0.35} />}

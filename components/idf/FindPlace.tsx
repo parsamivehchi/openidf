@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LocateFixed } from "lucide-react";
-import { Block, Gap } from "@/components/ui";
+import { Block, Gap, endSentence } from "@/components/ui";
 import { Segmented } from "@/components/shell/Segmented";
 import { SiteMap } from "@/components/idf/SiteMap";
 import { useIdfIndex } from "@/components/useIdf";
@@ -133,7 +133,7 @@ export function FindPlace() {
         {load.state === "loading" && <p className="oi-aside">Loading the station list...</p>}
         {load.state === "error" && (
           <Gap action={{ label: "Try again", onClick: retry }}>
-            The station list did not load: {load.message} OpenIDF reads it from Stormwatch, and shows nothing in its place.
+            The station list did not load: {endSentence(load.message)} OpenIDF reads it from Stormwatch, and shows nothing in its place.
           </Gap>
         )}
         {load.state === "ok" && !at && <p className="oi-aside">Pick a place above and the nearest stations will be listed here.</p>}

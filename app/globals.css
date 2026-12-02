@@ -321,8 +321,14 @@ main:focus {
   color: var(--muted);
   font-size: 11px;
 }
-.maplibregl-ctrl-attrib a {
+.maplibregl-ctrl-attrib a,
+.maplibregl-ctrl-attrib-inner {
   color: var(--muted) !important;
+}
+.maplibregl-ctrl-scale {
+  background: color-mix(in srgb, var(--panel) 82%, transparent) !important;
+  border-color: var(--muted) !important;
+  color: var(--text) !important;
 }
 
 /* Print helpers, usable on any page. */

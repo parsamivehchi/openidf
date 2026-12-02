@@ -206,7 +206,7 @@ export function SiteMap(props: Props) {
       {/* Inline position: maplibre-gl.css sets .maplibregl-map to position: relative outside any CSS
           layer, which beats Tailwind's layered "absolute inset-0" and leaves the map 0 px tall. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} role="application" aria-label="Map of the chosen place and nearby IDF stations. Click to set the place." />
-      <ul className="pointer-events-none absolute bottom-6 left-2 flex flex-col gap-0.5 rounded-md bg-panel/90 px-2 py-1.5 text-[11px] text-text">
+      <ul className="pointer-events-none absolute left-2 top-2 flex flex-col gap-0.5 rounded-md bg-panel/90 px-2 py-1.5 text-[11px] text-text">
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-[#7C5CFF]" />
           IDF station

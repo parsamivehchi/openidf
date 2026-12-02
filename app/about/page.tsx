@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Block } from "@/components/ui";
 import { DataMeta } from "@/components/idf/DataMeta";
 import { GHD_CITATION } from "@/lib/ghd/ghd-idf";
+import { CHOW, KEIFER_CHU } from "@/lib/design-storm/references";
 import { BUILD, CODE_LICENCE, ECCC_LICENCE, NOT_DESIGN_VALUE, SOURCE_URL, VERSION, stormwatchIdfUrl } from "@/lib/suite";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "About the data",
   description: "Where OpenIDF's numbers come from, the licences, how they are shown, what they cannot tell you, and how to cite them.",
-};
+  path: "/about",
+});
 
 export default function Page() {
   return (
@@ -23,7 +26,7 @@ export default function Page() {
             <strong>ECCC stations.</strong> Environment and Climate Change Canada&apos;s Engineering Climate Datasets: short duration rainfall IDF files. OpenIDF does not keep a copy. It reads the files that <a className="oi-link" href={stormwatchIdfUrl()}>Stormwatch</a> publishes from ECCC&apos;s archive, at the same address as Stormwatch, so the two apps always agree.
           </p>
           <p>
-            <strong>Metro Vancouver zones.</strong> {GHD_CITATION} The dimensionless IDF quantiles and the climate multipliers are used exactly as the report gives them. Depth is the quantile times the zone&apos;s mean annual maximum for that duration; intensity is that depth divided by the duration in hours.
+            <strong>Metro Vancouver zones.</strong> {GHD_CITATION} The dimensionless IDF quantiles and the 24, 48 and 72 hour climate multipliers are copied from the report (the data files name the PDF pages). OpenIDF found no public address for the report on 2026-12-02, so none is linked here. For durations up to 24 hours OpenIDF applies the 24 hour multiplier. That rule is OpenIDF&apos;s own: the data files do not state it. Depth is the quantile times the zone&apos;s mean annual maximum for that duration; intensity is that depth divided by the duration in hours.
           </p>
         </div>
         <div className="mt-4">
@@ -40,7 +43,7 @@ export default function Page() {
             <li>
               ECCC data: <a className="oi-link" href={ECCC_LICENCE.url} target="_blank" rel="noreferrer">{ECCC_LICENCE.name}</a>. It requires the attribution given under &quot;How to cite&quot;.
             </li>
-            <li>GHD (2025) curves: the report is public. No licence for its numbers is stated with the data this app uses, so OpenIDF cites the report and does not claim a licence for them. Cite it whenever you use them.</li>
+            <li>GHD (2025) curves: no licence for the numbers is stated with the data this app uses, so OpenIDF cites the report and does not claim a licence for them. Cite it whenever you use them.</li>
           </ul>
         </div>
       </Block>
@@ -61,10 +64,10 @@ export default function Page() {
         <div className="oi-prose">
           <ul>
             <li>
-              Offered: the Chicago storm (Keifer and Chu, 1957) and the alternating block storm, both built only from the depths a source publishes, with the total checked against the IDF depth for the duration.
+              Offered: the Chicago storm (Keifer and Chu, 1957) and the alternating block storm (Chow, Maidment and Mays, 1988), both built only from the depths a source publishes, with the total checked against the IDF depth for the duration.
             </li>
             <li>
-              Not offered: the NRCS (SCS) Type IA and Type II 24 hour distributions. Their tables of cumulative rain against time must be copied from the agency&apos;s own publication. On 2026-12-02 the NRCS National Engineering Handbook Part 630, Chapter 4 (https://directives.nrcs.usda.gov/sites/default/files2/1712930592/29495.pdf) and the NRCS Technical Release 55 (a copy at https://www.nrc.gov/docs/ML1421/ML14219A437.pdf) were fetched and read. Chapter 4 holds a table of duration ratios for Type II (Figure 4-31), which is not the time distribution, and nothing for Type IA. TR-55 shows the distributions only as graphs. The NRCS Part 630 Chapter 16 and Subpart G were also read and hold no such table. So the methods are left out rather than typed from memory.
+              Not offered: the NRCS (SCS) Type IA and Type II 24 hour distributions. Their tables of cumulative rain against time must be copied from the agency&apos;s own publication. On 2026-12-02 the NRCS National Engineering Handbook Part 630, Chapter 4 (https://directives.nrcs.usda.gov/sites/default/files2/1712930592/29495.pdf) was fetched and read. Chapter 4 holds a table of duration ratios for Type II (Figure 4-31), which is not the time distribution, and nothing for Type IA. The NRCS Part 630 Chapter 16 and Subpart G were also read and hold no such table. NRCS Technical Release 55 (Urban Hydrology for Small Watersheds, June 1986) was not used as a source: the only copies reachable were third-party scans. So the methods are left out rather than typed from memory.
             </li>
             <li>Not offered: the AES (Hogg, 1980) distributions. A search found no published copy of the tables to fetch.</li>
           </ul>
@@ -89,6 +92,13 @@ export default function Page() {
           <ul>
             <li>Environment and Climate Change Canada. Engineering Climate Datasets, short duration rainfall IDF data (see the version and release date above). Contains information licensed under the Open Government Licence - Canada.</li>
             <li>{GHD_CITATION}</li>
+            <li>
+              {KEIFER_CHU.full}{" "}
+              <a className="oi-link" href={KEIFER_CHU.url} target="_blank" rel="noreferrer">
+                {KEIFER_CHU.url}
+              </a>
+            </li>
+            <li>{CHOW.full}</li>
             <li className="tnum">
               OpenIDF v{VERSION} (build {BUILD}), https://mivehchi.app/openidf. Source code: {SOURCE_URL}.
             </li>

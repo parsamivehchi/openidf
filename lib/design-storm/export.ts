@@ -3,6 +3,7 @@
 // Plain module. Dashes are written as plain hyphens.
 import type { Storm } from "./methods.ts";
 import type { StormSource } from "./sources.ts";
+import { CHOW, KEIFER_CHU } from "./references.ts";
 
 export const NOT_DESIGN = "Not a design value: check with a qualified professional.";
 
@@ -31,7 +32,7 @@ export function fmt(v: number, d = 4): string {
 }
 
 export function methodName(m: Storm["method"]): string {
-  return m === "chicago" ? "Chicago (Keifer and Chu, 1957)" : "Alternating block";
+  return m === "chicago" ? `Chicago (${KEIFER_CHU.short})` : "Alternating block";
 }
 
 function hours(min: number): string {
@@ -40,9 +41,10 @@ function hours(min: number): string {
 
 export function headerLines(storm: Storm, c: ExportContext): string[] {
   const L: string[] = [];
-  for (const p of c.source.provenance) L.push(`Source: ${txt(p)}`);
+  c.source.provenance.forEach((p, i) => L.push(i === 0 ? `Source: ${txt(p)}` : txt(p)));
   L.push(`Curve: ${c.curveKind === "published" ? "published depths joined in log-log" : "ECCC fitted relation R = A * T^B (Table 3)"}`);
   L.push(`Method: ${methodName(storm.method)}${storm.peakR === null ? "" : `, peak position r = ${fmt(storm.peakR, 3)} (0 = start, 1 = end)`}`);
+  L.push(`Reference: ${storm.method === "chicago" ? `${KEIFER_CHU.full} ${KEIFER_CHU.url}` : CHOW.full}`);
   L.push(`Return period: ${c.source.returnPeriod} years`);
   L.push(`Duration: ${hours(storm.durationMin)}`);
   L.push(`Step: ${storm.stepMin} min`);

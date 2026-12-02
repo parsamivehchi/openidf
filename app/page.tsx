@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Suspense } from "react";
 import { FindPlace } from "@/components/idf/FindPlace";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Find a place",
   description: "Pick a place and see the nearest Environment and Climate Change Canada rainfall IDF stations, and the Metro Vancouver (GHD 2025) zones.",
-};
+  path: "/",
+});
 
 export default function Page() {
   return (

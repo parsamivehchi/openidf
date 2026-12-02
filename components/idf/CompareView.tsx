@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
-import { Block, Gap, ValueTable, download, num } from "@/components/ui";
+import { Block, Gap, ValueTable, download, endSentence, num } from "@/components/ui";
 import { IdfChart, Legend } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfIndex, useIdfStation } from "@/components/useIdf";
@@ -139,7 +139,7 @@ export function CompareView() {
         </div>
         {idx.state === "error" && (
           <div className="mt-3">
-            <Gap action={{ label: "Try again", onClick: retryIdx }}>The station list did not load: {idx.message} You can still open a station by its id in the address.</Gap>
+            <Gap action={{ label: "Try again", onClick: retryIdx }}>The station list did not load: {endSentence(idx.message)} You can still open a station by its id in the address.</Gap>
           </div>
         )}
         <p className="oi-aside mt-3">OpenIDF cannot tell which GHD zone a place is in: the zone boundaries are in the report&apos;s maps, not in the data. Choose the zone from the report.</p>
@@ -166,7 +166,7 @@ export function CompareView() {
       {id && load.state === "loading" && <p className="oi-aside mt-6">Loading the station file...</p>}
       {id && load.state === "error" && (
         <div className="mt-6">
-          <Gap action={{ label: "Try again", onClick: retry }}>That station&apos;s file did not load: {load.message} No comparison is shown.</Gap>
+          <Gap action={{ label: "Try again", onClick: retry }}>That station&apos;s file did not load: {endSentence(load.message)} No comparison is shown.</Gap>
         </div>
       )}
 
@@ -230,7 +230,7 @@ export function CompareView() {
           <Block id="sources" title="Sources">
             <div className="oi-prose">
               <p>
-                ECCC: {cmp.meta.source}, version {cmp.meta.version}, released {cmp.meta.released}. Licence: {cmp.meta.licence}.
+                ECCC: {cmp.meta.source}, version {cmp.meta.version}, released {cmp.meta.released}. Licence: {endSentence(cmp.meta.licence)}
               </p>
               <p>{GHD_CITATION}</p>
             </div>

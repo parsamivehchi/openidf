@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: "OpenIDF",
   openGraph: { type: "website", siteName: "OpenIDF", title: "OpenIDF", description: DESCRIPTION, locale: "en_CA" },
-  twitter: { card: "summary", title: "OpenIDF", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "OpenIDF", description: DESCRIPTION },
   formatDetection: { telephone: false, address: false, email: false },
 };
 

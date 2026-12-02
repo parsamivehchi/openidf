@@ -144,7 +144,7 @@ export function MetroView() {
         <>
           <Block id="future" title={`${metricName}, ${scen} scenario, ${HORIZON_YEARS[hor]} (${unit})`}>
             <ValueTable caption={`Zone ${zone} ${metricName.toLowerCase()} in ${unit}, ${scen} scenario, ${HORIZON_YEARS[hor]}`} rowLabels={rowLabels} returnPeriods={RETURN_PERIODS} values={fut.values} decimals={2} focusRp={rp} />
-            <p className="oi-aside mt-2">Current depth times the GHD multiplier below. Every duration up to 24 hours uses the 24 hour multiplier.</p>
+            <p className="oi-aside mt-2">Current depth times the GHD multiplier below. GHD gives multipliers for 24, 48 and 72 hours; OpenIDF applies the 24 hour one to every shorter duration (OpenIDF&apos;s own rule).</p>
           </Block>
           <Block id="deltas" title="GHD precipitation multipliers" aside={`Zone ${zone}, ${scen}, ${HORIZON_YEARS[hor]}`}>
             <ValueTable caption="GHD precipitation multipliers by delta duration and return period" rowLabels={DELTA_DURATIONS.map((d) => d.replace("hr", " h"))} returnPeriods={RETURN_PERIODS} values={deltas} decimals={2} focusRp={rp} />

@@ -15,6 +15,12 @@ export function Block({ id, title, aside, children }: { id: string; title: React
   );
 }
 
+/** Adds a full stop to an error message that has none, so the sentence after it does not run on. */
+export function endSentence(msg: string): string {
+  const t = msg.trim();
+  return /[.!?]$/.test(t) ? t : `${t}.`;
+}
+
 /** A missing or failed piece of data, shown as what it is. */
 export function Gap({ children, action }: { children: ReactNode; action?: { label: string; onClick: () => void } }) {
   return (

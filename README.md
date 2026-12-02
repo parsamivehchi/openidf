@@ -26,4 +26,4 @@ npm run dev    # http://localhost:3130/openidf
 npm run gate
 ```
 
-Code is MIT licensed. Funding links: [Buy me a coffee](https://www.buymeacoffee.com/parsamivehchi), [GitHub Sponsors](https://github.com/sponsors/parsamivehchi).
+Code is MIT licensed.
