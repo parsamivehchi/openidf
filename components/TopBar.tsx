@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { ShareButton } from "@/components/share/ShareButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoMark } from "@/components/shell/Logo";
 import { parseAt } from "@/lib/geo";
@@ -82,6 +83,7 @@ export function TopBar() {
           <PageLinks pathname={pathname} className="sw-navlink" />
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          <ShareButton variant="bar" />
           <ThemeToggle />
         </div>
       </header>

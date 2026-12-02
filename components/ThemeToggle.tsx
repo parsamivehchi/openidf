@@ -15,14 +15,14 @@ export function useThemeChoice(): ThemeChoice {
 }
 
 /** The theme actually on screen ("light" or "dark"). */
-function resolved(): "light" | "dark" {
+export function resolvedTheme(): "light" | "dark" {
   const t = document.documentElement.dataset.theme;
   if (t === "light" || t === "dark") return t;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 export function useResolvedTheme(): "light" | "dark" {
   useThemeChoice();
-  return useSyncExternalStore(subscribeTheme, resolved, () => "light" as const);
+  return useSyncExternalStore(subscribeTheme, resolvedTheme, () => "light" as const);
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {

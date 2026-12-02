@@ -3,22 +3,24 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StationView } from "@/components/idf/StationView";
 import { stationIdOk } from "@/lib/idf/data";
-import { pageMeta } from "@/lib/seo";
+import { pageMeta, pictureQuery } from "@/lib/seo";
 import { serverStations } from "@/lib/server-index";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { id } = await params;
+  const picture = pictureQuery("station", await searchParams, ["view"], { id });
   const st = (await serverStations())?.find((s) => s.id === id);
   const path = `/station/${encodeURIComponent(id)}`;
   if (!st) {
-    return pageMeta({ title: `Station ${id}`, description: `Official ECCC rainfall intensity-duration-frequency curves and tables for station ${id}.`, path });
+    return pageMeta({ title: `Station ${id}`, description: `Official ECCC rainfall intensity-duration-frequency curves and tables for station ${id}.`, path, picture });
   }
   return pageMeta({
     title: `${st.name}, ${st.prov} (${st.id})`,
     description: `Official ECCC rainfall intensity-duration-frequency curves and tables for ${st.name}, ${st.prov} (station ${st.id}), with CSV download.`,
     path,
+    picture,
   });
 }
 

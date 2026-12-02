@@ -12,6 +12,9 @@ import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
+import { useSharePage } from "@/components/share/ShareProvider";
+import { buildStationSpec } from "@/lib/share/build/station";
+import { titleCase } from "@/lib/share/format";
 import { stationIdOk } from "@/lib/idf/data";
 import { buildStationCsv } from "@/lib/idf/export";
 import { KNOWN_ECCC_DISCREPANCIES } from "@/lib/idf/types";
@@ -26,6 +29,15 @@ export function StationView({ id }: { id: string }) {
   const ok = stationIdOk(id);
   const { load, retry } = useIdfStation(ok ? id : null);
   const back = at ? `/?at=${formatAt(at.lat, at.lon)}` : "/";
+  useSharePage(() => {
+    if (load.state !== "ok") return { title: `Station ${id}`, summary: `Official ECCC rainfall IDF curves for station ${id}.`, pending: ok && load.state === "loading" };
+    const { station: st, meta } = load.value;
+    return {
+      title: `${titleCase(st.name)}, ${st.prov}`,
+      summary: `Official ECCC rainfall IDF curves and depth table for ${titleCase(st.name)} (station ${st.id}), as published in version ${meta.version}. Not a design value.`,
+      build: (url) => buildStationSpec(meta, st, view, url),
+    };
+  });
 
   if (!ok) {
     return (

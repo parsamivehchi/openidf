@@ -13,6 +13,8 @@ import { IdfChart, Legend } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfIndex, useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
+import { useSharePage } from "@/components/share/ShareProvider";
+import { buildCompareSpec } from "@/lib/share/build/compare";
 import { compareGrids, durationLabel } from "@/lib/compare";
 import { formatAt, parseAt } from "@/lib/geo";
 import { stationIdOk } from "@/lib/idf/data";
@@ -57,6 +59,12 @@ export function CompareView() {
   const rps = cmp?.c.returnPeriods ?? [];
   const rp = rps.includes(rpRaw) ? rpRaw : rps.includes(100) ? 100 : (rps[0] ?? 100);
   const k = rps.indexOf(rp);
+  useSharePage(() => ({
+    title: cmp ? `${cmp.station.name} beside GHD zone ${zone}` : "Compare an ECCC station with a Metro Vancouver zone",
+    summary: cmp ? `${cmp.station.name} (ECCC) and Metro Vancouver zone ${zone} (GHD 2025) side by side at ${rp} years. Not a design value.` : "An ECCC station beside a Metro Vancouver (GHD 2025) zone. Choose a station first.",
+    build: cmp ? (url) => buildCompareSpec(cmp.meta, cmp.station, { zone, metric, rp }, url) : undefined,
+    pending: !cmp && id !== null && load.state === "loading",
+  }));
 
   function pickStation(text: string) {
     setTyped(text);
