@@ -12,7 +12,6 @@ import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
-import { ShareButton } from "@/components/share/ShareButton";
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildStationSpec } from "@/lib/share/build/station";
 import { titleCase } from "@/lib/share/format";
@@ -31,7 +30,7 @@ export function StationView({ id }: { id: string }) {
   const { load, retry } = useIdfStation(ok ? id : null);
   const back = at ? `/?at=${formatAt(at.lat, at.lon)}` : "/";
   useSharePage(() => {
-    if (load.state !== "ok") return { title: `Station ${id}`, summary: `Official ECCC rainfall IDF curves for station ${id}.` };
+    if (load.state !== "ok") return { title: `Station ${id}`, summary: `Official ECCC rainfall IDF curves for station ${id}.`, pending: ok && load.state === "loading" };
     const { station: st, meta } = load.value;
     return {
       title: `${titleCase(st.name)}, ${st.prov}`,
@@ -103,9 +102,6 @@ export function StationView({ id }: { id: string }) {
         Official ECCC rainfall IDF curves for this station, as published (version {meta.version}, released {meta.released}).
       </p>
       <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
-      <div className="mt-3">
-        <ShareButton />
-      </div>
 
       <Block
         id="curves"

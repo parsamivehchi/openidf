@@ -15,12 +15,17 @@ export function pageMeta(o: { title: string; description: string; path: string; 
   };
   // The home page is served without a trailing slash (the slash form redirects), so its address is the base path itself.
   const addr = o.path === "/" ? `${SITE_ORIGIN}${BASE_PATH}` : o.path;
+  // The preview's own address carries the page's choices (the same keys as the picture), so a shared link reopens the same view.
+  const state = new URLSearchParams(o.picture ?? "");
+  state.delete("p");
+  state.delete("id");
+  const ogUrl = state.size > 0 ? `${addr}?${state.toString()}` : addr;
   const full = `${o.title} | OpenIDF`;
   return {
     title: o.title,
     description: o.description,
     alternates: { canonical: addr },
-    openGraph: { type: "website", siteName: "OpenIDF", title: full, description: o.description, url: addr, locale: "en_CA", images: [image] },
+    openGraph: { type: "website", siteName: "OpenIDF", title: full, description: o.description, url: ogUrl, locale: "en_CA", images: [image] },
     twitter: { card: "summary_large_image", title: full, description: o.description, images: [image.url] },
   };
 }

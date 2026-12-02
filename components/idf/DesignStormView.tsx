@@ -16,7 +16,6 @@ import { HyetoChart } from "@/components/idf/HyetoChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
-import { ShareButton } from "@/components/share/ShareButton";
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildStormSpec } from "@/lib/share/build/storm";
 import { stationIdOk } from "@/lib/idf/data";
@@ -41,6 +40,7 @@ export function DesignStormView() {
 
   useSharePage(() => {
     const base = { title: "Design storm builder", summary: "Build a Chicago or alternating block design storm from an ECCC station or a Metro Vancouver zone." };
+    if (kind === "eccc" && stationId && load.state === "loading") return { ...base, pending: true };
     if (kind === null || (kind === "eccc" && (!stationId || load.state !== "ok"))) return base;
     const c = resolveStorm((k) => sp.get(k), kind, zoneRaw, kind === "eccc" && load.state === "ok" ? load.value : null);
     if (!c.source || !c.storm) return base;
@@ -60,9 +60,6 @@ export function DesignStormView() {
         Turn a rainfall IDF curve into a storm: rain depth in each time step, by the Chicago or the alternating block method. Download it for EPA SWMM. Every depth comes from the published curve you pick; nothing is refitted.
       </p>
       <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
-      <div className="mt-3">
-        <ShareButton />
-      </div>
     </>
   );
 

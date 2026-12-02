@@ -196,6 +196,10 @@ export function ShareBody({ target }: { target: ShareTarget }) {
               Drawing the picture...
             </p>
           )
+        ) : target.pending ? (
+          <p className="rounded-md border border-border bg-panel-2 px-3 py-6 text-sm text-muted" role="status">
+            Drawing when data loads. You can still send the link.
+          </p>
         ) : (
           <p className="rounded-md border border-border bg-panel-2 px-3 py-4 text-sm text-muted">
             This page has no summary picture. The link carries the whole view, and the tables have CSV downloads.

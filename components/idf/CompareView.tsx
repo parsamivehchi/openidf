@@ -13,7 +13,6 @@ import { IdfChart, Legend } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfIndex, useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
-import { ShareButton } from "@/components/share/ShareButton";
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildCompareSpec } from "@/lib/share/build/compare";
 import { compareGrids, durationLabel } from "@/lib/compare";
@@ -64,6 +63,7 @@ export function CompareView() {
     title: cmp ? `${cmp.station.name} beside GHD zone ${zone}` : "Compare an ECCC station with a Metro Vancouver zone",
     summary: cmp ? `${cmp.station.name} (ECCC) and Metro Vancouver zone ${zone} (GHD 2025) side by side at ${rp} years. Not a design value.` : "An ECCC station beside a Metro Vancouver (GHD 2025) zone. Choose a station first.",
     build: cmp ? (url) => buildCompareSpec(cmp.meta, cmp.station, { zone, metric, rp }, url) : undefined,
+    pending: !cmp && id !== null && load.state === "loading",
   }));
 
   function pickStation(text: string) {
@@ -99,9 +99,6 @@ export function CompareView() {
         The same durations and return periods, side by side. The ratio is the GHD value divided by the ECCC value: 1.10 means GHD is 10 percent higher.
       </p>
       <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
-      <div className="mt-3">
-        <ShareButton />
-      </div>
 
       <Block id="choose" title="Choose">
         <div className="oi-controls">

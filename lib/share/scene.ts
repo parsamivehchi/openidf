@@ -232,17 +232,17 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
   }
 
   /** Axis frame shared by the two charts. Returns the plot box. */
-  function plotFrame(label: string, r: Rect, o: { leftTop: string; leftBottom: string; first: string; last: string; rightTop?: string; rightBottom?: string; rightLabelW?: number; peakText?: string }) {
+  function plotFrame(label: string, r: Rect, o: { leftTop: string; leftBottom: string; first: string; last: string; rightTop?: string; rightBottom?: string; rightLabelW?: number; peakText?: string; leftReserve?: string }) {
     const b = frame(r, label, o.peakText);
     const ls = (og ? 13 : 11) * u;
-    const lw = Math.max(mw(o.leftTop, ls, 400, true), mw(o.leftBottom, ls, 400, true)) + 8 * u;
+    const lw = Math.max(mw(o.leftTop, ls, 400, true), mw(o.leftBottom, ls, 400, true), o.leftReserve ? mw(o.leftReserve, ls, 400, true) : 0) + 8 * u;
     const rw = Math.max(o.rightLabelW ?? 0, o.rightTop ? mw(o.rightTop, ls, 400, true) + 8 * u : 0);
     const px = b.x + lw;
     const pw = b.w - lw - rw;
     const py = b.y + 4 * u;
     const ph = b.h - ls * 1.7 - 6 * u;
     text(b.x, py + ls * 0.9, o.leftTop, ls, P.muted, { mono: true });
-    text(b.x, py + ph, o.leftBottom, ls, P.muted, { mono: true });
+    if (o.leftBottom) text(b.x, py + ph, o.leftBottom, ls, P.muted, { mono: true });
     prims.push({ t: "line", x1: px, y1: py + ph, x2: px + pw, y2: py + ph, color: P.muted, sw: 1 * u });
     text(px, py + ph + ls * 1.5, o.first, ls, P.muted, { mono: true });
     text(px + pw, py + ph + ls * 1.5, o.last, ls, P.muted, { mono: true, align: "r" });
@@ -262,7 +262,10 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
     const ls = (og ? 13 : 11) * u;
     // end labels need room on the right
     const labelW = Math.max(...t.series.filter((s) => !(s.dashed && t.series.length > 4)).map((s) => mw(s.label, ls, 600, false))) + 12 * u;
-    const f = plotFrame(t.label, r, { leftTop: `${tickText(hi)} ${t.unit}`, leftBottom: tickText(lo), first: t.first, last: t.last, rightLabelW: labelW });
+    // The scale is padded past the data so lines do not touch the frame, so the padded ends are not printed:
+    // only the unit sits at the top, and the numbers are the 1-2-5 gridline ticks below.
+    const widest = ticks.reduce((a, tv) => (tickText(tv).length > a.length ? tickText(tv) : a), "");
+    const f = plotFrame(t.label, r, { leftTop: t.unit, leftBottom: "", leftReserve: widest, first: t.first, last: t.last, rightLabelW: labelW });
     const xmin = Math.log(t.minutes[0]);
     const xmax = Math.log(t.minutes[t.minutes.length - 1]);
     const sx = (mins: number) => f.px + ((Math.log(mins) - xmin) / (xmax - xmin)) * f.pw;

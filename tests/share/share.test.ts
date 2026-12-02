@@ -292,3 +292,22 @@ test("address state: the same choices the page reads", () => {
   const c = parseCompare((k) => new URLSearchParams("station=1108380&zone=4").get(k));
   assert.deepEqual(c, { id: "1108380", zone: "4", metric: "depth", rp: null });
 });
+
+// ---------- axis end labels and file names ----------
+
+test("curves chart prints no padded axis bound: every number on it is a data value or a gridline tick", () => {
+  const spec = buildStationSpec(A.meta, A.station, "intensity", URL0);
+  const sc = buildScene(spec, { format: "wide", theme: "light", measure: estimateMeasure });
+  const texts = sc.prims.filter((p): p is Extract<typeof p, { t: "text" }> => p.t === "text").map((t) => t.s);
+  const curves = spec.tiles.find((t) => t.kind === "curves");
+  assert.ok(curves && curves.kind === "curves");
+  const max = Math.max(...curves.series.flatMap((s) => s.values).filter((v): v is number => v !== null));
+  // the old label was the 1.15-padded max followed by the unit
+  assert.ok(!texts.includes(`${Math.round(max * 1.15)} ${curves.unit}`), "a padded bound is printed");
+  assert.ok(texts.includes(curves.unit), "the unit is printed once at the top of the axis");
+});
+
+test("file names carry no stray hyphen where the stem ends", () => {
+  const name = pictureFileName("compare-1108380-zone-3-", "wide", "light", new Date(2026, 11, 2));
+  assert.equal(name, "openidf_compare-1108380-zone-3_wide-light_2026-12-02.png");
+});

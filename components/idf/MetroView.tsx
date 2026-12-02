@@ -18,7 +18,6 @@ import {
   AEP_LABELS, DELTA_DURATIONS, DELTA_SOURCE, DURATION_MINUTES, GHD_CITATION, HORIZON_YEARS, IDF_SOURCE, RETURN_PERIODS, ZONES,
   buildCsv, currentGrid, deltaGrid, futureGrid, indexRain,
 } from "@/lib/ghd/ghd-idf";
-import { ShareButton } from "@/components/share/ShareButton";
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildMetroSpec } from "@/lib/share/build/metro";
 import { parseMetro } from "@/lib/share/state";
@@ -71,9 +70,6 @@ export function MetroView() {
         Rainfall depth and intensity by duration and return period for the six rainfall zones of the 2025 GHD Metro Vancouver IDF Curve Update, with GHD&apos;s climate change multipliers.
       </p>
       <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
-      <div className="mt-3">
-        <ShareButton />
-      </div>
 
       <Block id="controls" title="Choose">
         <div className="oi-controls">

@@ -35,7 +35,8 @@ export function slug(text: string): string {
       .trim()
       .replace(/[\s_]+/g, "-")
       .replace(/-+/g, "-")
-      .slice(0, 48) || "openidf"
+      .slice(0, 48)
+      .replace(/^-+|-+$/g, "") || "openidf"
   );
 }
 
