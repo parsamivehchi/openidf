@@ -1,0 +1,238 @@
+/* Copied from Stormwatch components/map/map.css at commit c62d9c9. */
+/* The map's own pieces: tooltip card, selection ring, locate button, focus ring, touch sizes.
+   Colours come from the theme tokens in app/globals.css. Motion is transform and opacity only,
+   and stops under prefers-reduced-motion (the global rule does not reach ::before and ::after). */
+
+/* Fade the map in once its first style has drawn, over the page background, so nothing flashes. */
+.swm-map {
+  background: var(--bg);
+}
+.swm-map .maplibregl-canvas {
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+.swm-map[data-ready="1"] .maplibregl-canvas {
+  opacity: 1;
+}
+.swm-map .maplibregl-canvas:focus {
+  outline: none;
+}
+.swm-map .maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Bottom controls follow the panels (see the padding prop). */
+.swm-map .maplibregl-ctrl-bottom-right,
+.swm-map .maplibregl-ctrl-bottom-left {
+  transition: transform 200ms ease-out;
+}
+
+/* Tooltip card. */
+.swm-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  max-width: min(18rem, calc(100% - 16px));
+  padding: 8px 10px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+  will-change: transform, opacity;
+}
+.swm-tip[data-on="1"] {
+  opacity: 1;
+}
+.swm-tip-eyebrow {
+  font-size: 10.5px;
+  margin-bottom: 2px;
+}
+.swm-tip-title {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+.swm-tip-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.swm-tip-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent);
+}
+.swm-tip-value {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.swm-tip-orig {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.swm-tip-line {
+  margin-top: 2px;
+  color: var(--muted);
+}
+.swm-tip-age {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.swm-tip-hint {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Selected station: a crisp ring with a soft pulse outward. */
+.swm-sel {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+}
+.swm-sel::before,
+.swm-sel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+.swm-sel::before {
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 0 0 1.5px var(--panel), inset 0 0 0 1px var(--panel);
+  animation: swm-sel-in 220ms ease-out;
+}
+.swm-sel::after {
+  border: 2px solid var(--accent);
+  opacity: 0;
+  animation: swm-sel-pulse 1.9s cubic-bezier(0.2, 0.6, 0.35, 1) 240ms infinite;
+}
+@keyframes swm-sel-in {
+  from {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes swm-sel-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* The visitor's own position (shown only after they press the locate button). */
+.swm-me {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  pointer-events: none;
+}
+.swm-me::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  animation: swm-sel-pulse 2.4s ease-out infinite;
+}
+
+/* Locate button. */
+.swm-locate {
+  position: relative;
+}
+.swm-locate-btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+.swm-locate-btn[data-active="1"] {
+  color: var(--accent);
+}
+.swm-locate-btn[aria-busy="true"] svg {
+  animation: swm-spin 1s linear infinite;
+}
+@keyframes swm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.swm-locate-note {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  width: max-content;
+  max-width: 14rem;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.3;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(4px, -50%);
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+.swm-locate-note[data-on="1"] {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* Thumb sized controls on touch screens. */
+@media (pointer: coarse) {
+  .swm-map .maplibregl-ctrl-group button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swm-sel::before,
+  .swm-sel::after,
+  .swm-me::after,
+  .swm-locate-btn[aria-busy="true"] svg {
+    animation: none !important;
+  }
+  .swm-sel::after,
+  .swm-me::after {
+    opacity: 0;
+  }
+  .swm-tip,
+  .swm-map .maplibregl-canvas,
+  .swm-locate-note,
+  .swm-map .maplibregl-ctrl-bottom-right {
+    transition: none;
+  }
+}

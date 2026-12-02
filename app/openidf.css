@@ -1,0 +1,360 @@
+/* OpenIDF page pieces. Uses only the tokens in globals.css (copied from Stormwatch), so both apps
+   keep one look. Flat ruled sections, one accent, hairlines, 4 px radius, no shadow on content. */
+
+.oi-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1100px;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+
+.oi-h1 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.oi-lede {
+  margin-top: var(--space-2);
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.oi-notdesign {
+  margin-top: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* A section: a heavy rule on top, a heading, then its content. */
+.oi-block {
+  margin-top: var(--space-6);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+.oi-block-title {
+  margin-bottom: var(--space-3);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.oi-aside {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.oi-prose {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.oi-prose p + p,
+.oi-prose ul + p,
+.oi-prose p + ul {
+  margin-top: var(--space-3);
+}
+.oi-prose ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.oi-prose li + li {
+  margin-top: var(--space-1);
+}
+
+.oi-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.oi-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Controls */
+.oi-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+}
+.oi-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.oi-field {
+  height: 40px;
+  max-width: 100%;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+.oi-field::placeholder {
+  color: var(--muted);
+}
+.oi-btn {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease-out;
+}
+.oi-btn:hover {
+  background: var(--panel-2);
+}
+.oi-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+.oi-btn-primary:hover {
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+/* Tables: ruled, numbers right-aligned in mono, a rule every row group, scrolling inside its own box. */
+.oi-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border-block: 1px solid var(--border);
+}
+.oi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+.oi-table caption {
+  padding: var(--space-2) 0;
+  text-align: left;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.oi-table th,
+.oi-table td {
+  padding: 7px 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+.oi-table th:first-child,
+.oi-table td:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+}
+.oi-table thead th {
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+  color: var(--muted);
+  vertical-align: bottom;
+}
+.oi-table tbody tr + tr td,
+.oi-table tbody tr + tr th {
+  border-top: 1px solid var(--border);
+}
+.oi-table td.is-focus,
+.oi-table th.is-focus {
+  background: var(--accent-soft);
+}
+.oi-table td.is-gap {
+  color: var(--muted);
+}
+.oi-left {
+  text-align: left !important;
+}
+
+/* A plain key and value list. */
+.oi-facts {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+  gap: 0 var(--space-4);
+  border-block: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+.oi-facts dt,
+.oi-facts dd {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.oi-facts dt:first-of-type,
+.oi-facts dd:first-of-type {
+  border-top: 0;
+}
+.oi-facts dt {
+  color: var(--muted);
+}
+.oi-facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A gap in the data is shown as a gap. */
+.oi-gap {
+  padding: var(--space-3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Suite switcher: Stormwatch | OpenIDF. */
+.oi-suite {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+  overflow: hidden;
+}
+.oi-suite a {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: 10px;
+  color: var(--muted);
+}
+.oi-suite a + a {
+  border-left: 1px solid var(--border);
+}
+.oi-suite a:hover {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.oi-suite a[aria-current="true"] {
+  background: var(--text);
+  color: var(--panel);
+  font-weight: 500;
+}
+
+.oi-nav-row {
+  display: flex;
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+@media (min-width: 768px) {
+  .oi-nav-row {
+    display: none;
+  }
+}
+
+/* Footer: quiet, ruled top border, no cards. */
+.oi-footer {
+  margin-top: var(--space-7);
+  border-top: 1px solid var(--rule);
+  background: var(--panel);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.oi-footer-inner {
+  margin-inline: auto;
+  display: grid;
+  max-width: 1100px;
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-4);
+}
+@media (min-width: 720px) {
+  .oi-footer-inner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .oi-footer-wide {
+    grid-column: 1 / -1;
+  }
+}
+.oi-footer h2 {
+  margin-bottom: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.oi-footer ul {
+  display: grid;
+  gap: 2px;
+}
+.oi-footer a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border);
+}
+.oi-footer a:hover {
+  text-decoration-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Chart */
+.oi-chart {
+  width: 100%;
+  touch-action: pan-y;
+}
+.oi-chart text {
+  font-family: var(--font-mono);
+  fill: var(--muted);
+  font-size: 11px;
+}
+.oi-chart .oi-axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.oi-chart .oi-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.oi-readout {
+  min-height: 2.6em;
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+}
+.oi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+.oi-swatch {
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 3px solid currentColor;
+}
+.oi-swatch[data-dash] {
+  border-top-style: dashed;
+}
+
+/* Series colours: one hue stepped from pale (frequent storms) through the accent to ink (rare storms). */
+:root {
+  --oi-s1: color-mix(in srgb, var(--accent) 55%, var(--panel));
+  --oi-s2: color-mix(in srgb, var(--accent) 75%, var(--panel));
+  --oi-s3: var(--accent);
+  --oi-s4: color-mix(in srgb, var(--accent) 75%, var(--text));
+  --oi-s5: color-mix(in srgb, var(--accent) 52%, var(--text));
+  --oi-s6: color-mix(in srgb, var(--accent) 30%, var(--text));
+  --oi-s7: color-mix(in srgb, var(--accent) 12%, var(--text));
+  --oi-ref: var(--earth);
+}
+
+main:focus {
+  outline: none;
+}

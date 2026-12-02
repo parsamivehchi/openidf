@@ -1,0 +1,933 @@
+/* Copied from Stormwatch app/globals.css at commit c62d9c9 (parsamivehchi/stormwatch). The two apps share one look: change tokens there first, then here. */
+@import "tailwindcss";
+
+/* ============================================================================================
+   Tokens. Names are shared by every part of the app: refine values here, never rename.
+   Theme follows the system unless the visitor picks light or dark (data-theme on <html>).
+   Motion follows the system unless the visitor picks (data-motion="reduce" | "full" on <html>).
+   ============================================================================================ */
+:root {
+  /* Paper: warm white sheet, black ink, hairline rules. */
+  --bg: #f1f0eb;
+  --panel: #faf9f6;
+  --panel-2: #e9e8e2;
+  --border: #cdcbc2;
+  --rule: #14181d;
+  --text: #14181d;
+  --muted: #555b62;
+  --accent: #0a5c9e;
+  --water: #3d6f8e;
+  --earth: #85795f;
+  --ok: #1d6b47;
+  --warn: #85560e;
+  --bad: #b3321f;
+  /* Only a floating layer (menu, dialog, sheet) casts a shadow. */
+  --shadow: 0 1px 0 rgba(20, 24, 29, 0.04), 0 6px 18px rgba(20, 24, 29, 0.14);
+  /* Derived colours. */
+  --ring: color-mix(in srgb, var(--accent) 80%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 24%, transparent);
+  --scrollbar: color-mix(in srgb, var(--text) 22%, transparent);
+  --backdrop: rgba(20, 24, 29, 0.38);
+  color-scheme: light;
+
+  /* Spacing scale (4 px steps at the small end). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  /* Radius: one small radius for controls and cards. Sheets and pills are the only exceptions. */
+  --radius-control: 4px;
+  --radius-card: 4px;
+  --radius-panel: 4px;
+  --radius-sheet: 10px;
+  --radius-pill: 999px;
+  /* Motion. */
+  --sw-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sw-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 150ms;
+  --dur: 200ms;
+  --dur-slow: 250ms;
+  /* Height of the top bar, for anything that needs to sit under it. */
+  --bar-h: 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1218;
+    --panel: #121a22;
+    --panel-2: #19232d;
+    --border: #28333e;
+    --rule: #dde3e9;
+    --text: #dde3e9;
+    --muted: #8f9ca9;
+    --accent: #6cb0e8;
+    --water: #7aa5c2;
+    --earth: #a89d86;
+    --ok: #4cb98a;
+    --warn: #d9a044;
+    --bad: #ef7564;
+    --shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    --scrollbar: color-mix(in srgb, var(--text) 20%, transparent);
+    --backdrop: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c1218;
+  --panel: #121a22;
+  --panel-2: #19232d;
+  --border: #28333e;
+  --rule: #dde3e9;
+  --text: #dde3e9;
+  --muted: #8f9ca9;
+  --accent: #6cb0e8;
+  --water: #7aa5c2;
+  --earth: #a89d86;
+  --ok: #4cb98a;
+  --warn: #d9a044;
+  --bad: #ef7564;
+  --shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  --scrollbar: color-mix(in srgb, var(--text) 20%, transparent);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-water: var(--water);
+  --color-earth: var(--earth);
+  --color-rule: var(--rule);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* rounded-control, rounded-card, rounded-panel, rounded-sheet */
+  --radius-control: 4px;
+  --radius-card: 4px;
+  --radius-panel: 4px;
+  --radius-sheet: 10px;
+  /* The stock Tailwind steps collapse onto the one small radius (pills use rounded-pill / rounded-full). */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+}
+
+/* ============================================================================================
+   Base
+   ============================================================================================ */
+html,
+body {
+  height: 100%;
+}
+
+html {
+  scrollbar-color: var(--scrollbar) transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mobile browsers: the visible height, so bottom bars are never hidden behind the toolbar. */
+@supports (height: 100dvh) {
+  body {
+    height: 100dvh;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: var(--selection);
+  color: inherit;
+}
+
+/* Every number, unit, station id and timestamp is set in the mono face so values line up and read as data. */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Small mono label above a group of things. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h1,
+h2 {
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* Button cells in a clipped strip: ring drawn inside (unlayered, to beat the global rule above), paper-coloured on the ink fill. */
+.sw-seg-item:focus-visible {
+  outline-offset: -2px;
+}
+.sw-seg-item[data-checked]:focus-visible {
+  outline-color: var(--panel);
+}
+main:focus {
+  outline: none;
+}
+
+/* Keyboard users can jump past the bar. */
+.sw-skip {
+  position: fixed;
+  left: var(--space-3);
+  top: var(--space-2);
+  z-index: 60;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transform: translateY(-160%);
+}
+.sw-skip:focus-visible {
+  transform: none;
+}
+
+/* Panels over the map: opaque paper with a hairline, no blur or glow. Only .glass-strong (menus,
+   popovers, the drawer) floats and casts a shadow. */
+.glass {
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.glass-strong {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* Timeline slider. */
+.sw-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.sw-range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--text) 40%, transparent);
+}
+.sw-range::-moz-range-track {
+  height: 2px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--text) 40%, transparent);
+}
+.sw-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 20px;
+  margin-top: -9px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.sw-range::-moz-range-thumb {
+  width: 10px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Ring around the selected station. */
+.sw-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 2px var(--panel);
+  pointer-events: none;
+  animation: sw-ring 1.8s ease-out infinite;
+}
+@keyframes sw-ring {
+  0% {
+    box-shadow: 0 0 0 2px var(--panel), 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 2px var(--panel), 0 0 0 16px transparent;
+  }
+}
+
+/* Kept for the few floating layers; content never uses it. */
+.sw-shadow {
+  box-shadow: var(--shadow);
+}
+
+/* MapLibre controls follow the theme. */
+.maplibregl-ctrl-group {
+  background: var(--panel) !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control) !important;
+  box-shadow: none !important;
+}
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--border) !important;
+}
+:root[data-theme="dark"] .maplibregl-ctrl-group button span,
+:root[data-theme="dark"] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .maplibregl-ctrl-group button span,
+  :root:not([data-theme="light"]) .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+}
+.maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--panel) 82%, transparent) !important;
+  color: var(--muted);
+  font-size: 11px;
+}
+.maplibregl-ctrl-attrib a,
+.maplibregl-ctrl-attrib-inner {
+  color: var(--muted) !important;
+}
+.maplibregl-ctrl-scale {
+  background: color-mix(in srgb, var(--panel) 82%, transparent) !important;
+  border-color: var(--muted) !important;
+  color: var(--text) !important;
+}
+
+/* Print helpers, usable on any page. */
+.print-only {
+  display: none;
+}
+
+/* ============================================================================================
+   Shell: the top bar, its menu sheet and shared small controls. In the components layer so a
+   Tailwind utility on the same element (hidden, md:inline-flex) always wins.
+   ============================================================================================ */
+@layer components {
+  .sw-topbar {
+    position: relative;
+    z-index: 40;
+    display: flex;
+    height: var(--bar-h);
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-2) var(--space-2);
+    border-bottom: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  @media (min-width: 640px) {
+    .sw-topbar {
+      padding-inline: var(--space-3);
+    }
+  }
+
+  .sw-brand {
+    display: flex;
+    min-width: 0;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 9px;
+    min-height: 40px;
+    padding-right: var(--space-1);
+    border-radius: var(--radius-control);
+  }
+
+  .sw-navlink {
+    position: relative;
+    display: inline-flex;
+    height: 36px;
+    align-items: center;
+    padding-inline: 10px;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--muted);
+    transition:
+      color var(--dur-fast) ease-out,
+      background-color var(--dur-fast) ease-out;
+  }
+  .sw-navlink:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .sw-navlink[aria-current="page"] {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* In-page tab strip (storm views, Learn sections): one hairline rule, the current tab underlined in the accent. */
+  .sw-tabs {
+    display: flex;
+    gap: var(--space-1);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .sw-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding-inline: var(--space-3);
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: color var(--dur-fast) ease-out;
+  }
+  .sw-tab:first-child {
+    padding-left: 0;
+  }
+  .sw-tab:hover {
+    color: var(--text);
+  }
+  .sw-tab[aria-current="page"] {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom-color: var(--accent);
+  }
+
+  /* The bar under the current page: 1 px wide, stretched and moved with a transform. */
+  .sw-navbar-indicator {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--dur-slow) var(--sw-ease-out),
+      opacity var(--dur-fast) ease-out;
+  }
+
+  .sw-icon-btn {
+    display: inline-flex;
+    height: 36px;
+    width: 36px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-control);
+    color: var(--muted);
+    transition:
+      color var(--dur-fast) ease-out,
+      background-color var(--dur-fast) ease-out,
+      transform var(--dur-fast) ease-out;
+  }
+  .sw-icon-btn:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .sw-icon-btn[aria-current="page"] {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .sw-icon-btn:active {
+    transform: scale(0.94);
+  }
+  .sw-icon-swap {
+    animation: sw-icon-swap var(--dur) var(--sw-ease-out);
+  }
+
+  /* Touch screens get 40 px targets. */
+  .sw-tap {
+    min-height: 36px;
+    min-width: 36px;
+  }
+  @media (pointer: coarse) {
+    .sw-tap,
+    .sw-icon-btn,
+    .sw-navlink {
+      min-height: 40px;
+      min-width: 40px;
+    }
+  }
+
+  /* Segmented choice (radio buttons underneath): one ruled strip, the chosen cell filled with ink. */
+  .sw-seg {
+    display: inline-flex;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--panel);
+    justify-self: start;
+    overflow: hidden;
+  }
+  .sw-seg-full {
+    display: flex;
+    width: 100%;
+    justify-self: stretch;
+  }
+  .sw-seg-full .sw-seg-item {
+    flex: 1 1 0;
+  }
+  .sw-seg-item {
+    position: relative;
+    display: inline-flex;
+    min-height: 40px;
+    min-width: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 12px;
+    border-radius: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+    user-select: none;
+    transition:
+      color var(--dur-fast) ease-out,
+      background-color var(--dur-fast) ease-out;
+  }
+  .sw-seg-item + .sw-seg-item {
+    border-left: 1px solid var(--border);
+  }
+  .sw-seg-item:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .sw-seg-item[data-checked] {
+    background: var(--text);
+    color: var(--panel);
+    font-weight: 500;
+  }
+  .sw-seg-item:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  /* On the ink fill the accent ring has no contrast; use the paper colour. */
+  .sw-seg-item[data-checked]:has(input:focus-visible) {
+    outline-color: var(--panel);
+  }
+
+  /* "This follows your settings" tag. */
+  .sw-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding-inline: 6px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .sw-mark:hover {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+
+  /* Phone menu: a bottom sheet in the browser's top layer. */
+  .sw-sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(88dvh, 680px);
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
+    overscroll-behavior: contain;
+    transition: transform var(--dur) var(--sw-ease-out);
+  }
+  .sw-sheet[open] {
+    display: flex;
+    flex-direction: column;
+    /* "backwards": the slide only applies while it plays, so dragging can move the sheet after. */
+    animation: sw-sheet-in var(--dur-slow) var(--sw-ease-out) backwards;
+  }
+  .sw-sheet[data-closing] {
+    animation: sw-sheet-out 180ms var(--sw-ease-in) forwards;
+  }
+  .sw-sheet::backdrop {
+    background: var(--backdrop);
+    animation: sw-fade-in var(--dur) ease-out;
+  }
+  .sw-sheet[data-closing]::backdrop {
+    animation: sw-fade-out 180ms ease-in forwards;
+  }
+  .sw-sheet-grip {
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+  }
+  .sw-sheet-handle {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--text) 22%, transparent);
+  }
+  .sw-menurow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+    border-radius: var(--radius-card);
+    transition: background-color var(--dur-fast) ease-out;
+  }
+  .sw-menurow:hover,
+  .sw-menurow:active {
+    background: var(--panel-2);
+  }
+  .sw-menurow[aria-current="page"] {
+    background: var(--panel-2);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .sw-menurow-icon {
+    display: inline-flex;
+    height: 36px;
+    width: 36px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-card);
+    color: var(--muted);
+  }
+  .sw-menurow[aria-current="page"] .sw-menurow-icon {
+    color: var(--accent);
+  }
+
+  /* Card used by the settings and not-found pages. */
+  .sw-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+  }
+
+  /* A choice drawn as a ruled row (radio underneath), e.g. the start view. */
+  .sw-choice {
+    position: relative;
+    display: block;
+    min-height: 44px;
+    cursor: pointer;
+    padding: 10px 12px 10px 38px;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    transition: background-color var(--dur-fast) ease-out;
+  }
+  .sw-choice + .sw-choice {
+    border-top: 1px solid var(--border);
+  }
+  .sw-choice::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--muted);
+    border-radius: 999px;
+    background: var(--panel);
+    transition:
+      border-color var(--dur-fast) ease-out,
+      box-shadow var(--dur-fast) ease-out;
+  }
+  .sw-choice:hover {
+    background: var(--panel-2);
+  }
+  .sw-choice[data-checked] {
+    border-left-color: var(--accent);
+    background: var(--panel-2);
+  }
+  .sw-choice[data-checked]::before {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 3px var(--panel), inset 0 0 0 8px var(--accent);
+  }
+  .sw-choice:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+
+@keyframes sw-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sw-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes sw-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sw-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sw-icon-swap {
+  from {
+    opacity: 0;
+    transform: rotate(-30deg) scale(0.7);
+  }
+}
+@keyframes sw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sw-pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* Content that rises in once when it appears. */
+.sw-rise {
+  animation: sw-rise var(--dur-slow) var(--sw-ease-out) backwards;
+}
+/* A soft expanding pulse for one "latest value" dot (SVG or HTML). */
+.sw-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sw-pulse 1.8s ease-out infinite;
+}
+
+/* ============================================================================================
+   Page transitions (React <ViewTransition>, components/shell/PageTransition.tsx). The old page
+   fades out quickly, the new one rises in. The bar is outside the transition and stays put.
+   ============================================================================================ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.sw-page-exit) {
+  animation: 120ms ease-in both sw-fade-out;
+}
+::view-transition-new(.sw-page-enter) {
+  animation: var(--dur-slow) var(--sw-ease-out) 60ms both sw-rise;
+}
+
+/* ============================================================================================
+   Reduced motion: on when the device asks (unless the visitor turned motion back on in
+   Settings), or when the visitor turned it on in Settings.
+   ============================================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) *::before,
+  :root:not([data-motion="full"]) *::after,
+  :root:not([data-motion="full"]) ::backdrop {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  :root:not([data-motion="full"])::view-transition-group(*),
+  :root:not([data-motion="full"])::view-transition-old(*),
+  :root:not([data-motion="full"])::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after,
+:root[data-motion="reduce"] ::backdrop {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion="reduce"]::view-transition-group(*),
+:root[data-motion="reduce"]::view-transition-old(*),
+:root[data-motion="reduce"]::view-transition-new(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+/* ============================================================================================
+   Print: a clean white page whatever the theme. The app frame is unrolled so long pages (the
+   report) flow over as many sheets as they need instead of being cut at the screen height.
+   Helpers for pages: .print-only, .no-print, .print-avoid-break, .print-break-before.
+   A page with its own print footer adds data-print-footer to any element to hide the default one.
+   ============================================================================================ */
+@page {
+  margin: 14mm 12mm 16mm;
+}
+
+@media print {
+  :root,
+  :root:not([data-theme="light"]),
+  :root[data-theme="dark"] {
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --panel-2: #f3f5f8;
+    --border: #c9d0d9;
+    --text: #000000;
+    --rule: #000000;
+    --water: #3d6f8e;
+    --earth: #6f654f;
+    --muted: #3d4653;
+    --accent: #0b5cad;
+    --ok: #087f4b;
+    --warn: #8a5200;
+    --bad: #b3261a;
+    --shadow: none;
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000;
+  }
+  body {
+    display: block !important;
+    font-size: 10.5pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  main {
+    display: block;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  main .h-full,
+  main .h-screen,
+  main .h-dvh,
+  main .min-h-0,
+  main .overflow-auto,
+  main .overflow-y-auto,
+  main .overflow-x-auto {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  [data-shell="topbar"],
+  .sw-skip,
+  .sw-sheet,
+  .no-print,
+  .maplibregl-ctrl,
+  .sw-mark {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+  .print-break-before {
+    break-before: page;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  table,
+  figure,
+  svg,
+  canvas,
+  img {
+    break-inside: avoid;
+  }
+
+  .glass,
+  .glass-strong {
+    background: #ffffff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .sw-shadow,
+  .sw-card {
+    box-shadow: none !important;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* Add .print-url to an external link to print its address after it. */
+  a.print-url[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8.5pt;
+    color: #3d4653;
+    word-break: break-all;
+  }
+
+  .sw-print-footer {
+    margin-top: 10mm;
+    padding-top: 3mm;
+    border-top: 1px solid #c9d0d9;
+    font-size: 8pt;
+    color: #3d4653;
+  }
+  body:has([data-print-footer]) .sw-print-footer {
+    display: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
