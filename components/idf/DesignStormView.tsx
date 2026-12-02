@@ -16,19 +16,16 @@ import { HyetoChart } from "@/components/idf/HyetoChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
+import { ShareButton } from "@/components/share/ShareButton";
+import { useSharePage } from "@/components/share/ShareProvider";
+import { buildStormSpec } from "@/lib/share/build/storm";
 import { stationIdOk } from "@/lib/idf/data";
 import { formatAt, parseAt } from "@/lib/geo";
-import { HORIZONS, RETURN_PERIODS, SCENARIOS, ZONES, isHorizon, isScenario, isZone, type Horizon, type Scenario } from "@/lib/ghd/ghd-idf";
-import { STEPS_MIN, alternatingBlock, chicago, ecccSource, files, ghdSource, type Method, type Storm, type StormSource } from "@/lib/design-storm";
+import { HORIZONS, RETURN_PERIODS, SCENARIOS, ZONES } from "@/lib/ghd/ghd-idf";
+import { files } from "@/lib/design-storm";
+import { resolveStorm } from "@/lib/design-storm/resolve";
 import { CHOW, KEIFER_CHU } from "@/lib/design-storm/references";
 import { BUILD, NOT_DESIGN_VALUE, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
-
-const DURATIONS_H = [1, 2, 3, 6, 12, 24, 48, 72];
-
-function pick<T extends number>(raw: string | null, allowed: readonly T[], fallback: T): T {
-  const n = Number(raw);
-  return (allowed as readonly number[]).includes(n) ? (n as T) : fallback;
-}
 
 export function DesignStormView() {
   const sp = useSearchParams();
@@ -42,6 +39,20 @@ export function DesignStormView() {
   const stationId = kind === "eccc" && stationParam && stationIdOk(stationParam) ? stationParam : null;
   const { load, retry } = useIdfStation(stationId);
 
+  useSharePage(() => {
+    const base = { title: "Design storm builder", summary: "Build a Chicago or alternating block design storm from an ECCC station or a Metro Vancouver zone." };
+    if (kind === null || (kind === "eccc" && (!stationId || load.state !== "ok"))) return base;
+    const c = resolveStorm((k) => sp.get(k), kind, zoneRaw, kind === "eccc" && load.state === "ok" ? load.value : null);
+    if (!c.source || !c.storm) return base;
+    const { source, storm } = c;
+    const meta = kind === "eccc" && load.state === "ok" ? load.value : null;
+    return {
+      title: `${source.label}: ${c.rp} year, ${c.dur} hour design storm`,
+      summary: `A ${c.method === "chicago" ? "Chicago" : "alternating block"} design storm from ${source.label}: ${storm.totalMm.toFixed(2)} mm in ${c.dur} hours. Not a design value.`,
+      build: (url: string) => buildStormSpec({ source, storm, curveKind: c.curveKind, referenceMm: c.referenceMm, rp: c.rp, dur: c.dur, step: c.step, meta: meta?.meta ?? null, file: meta?.station.file ?? null }, url),
+    };
+  });
+
   const head = (
     <>
       <h1 className="oi-h1">Design storm builder</h1>
@@ -49,6 +60,9 @@ export function DesignStormView() {
         Turn a rainfall IDF curve into a storm: rain depth in each time step, by the Chicago or the alternating block method. Download it for EPA SWMM. Every depth comes from the published curve you pick; nothing is refitted.
       </p>
       <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
+      <div className="mt-3">
+        <ShareButton />
+      </div>
     </>
   );
 
@@ -116,28 +130,9 @@ export function DesignStormView() {
     }
   }
 
+  const ch = resolveStorm((k) => sp.get(k), kind, zoneRaw, kind === "eccc" && load.state === "ok" ? load.value : null);
+  const { source, sourceError, rp, scen, hor, method, r, curveKind, durations, dur, steps, step, storm, stormError, referenceMm, publishedMm, exact, sum } = ch;
   const rps = kind === "eccc" && load.state === "ok" ? load.value.meta.returnPeriods : RETURN_PERIODS;
-  const rp = pick(sp.get("rp"), rps, 100 as number);
-  const scenRaw = sp.get("scen");
-  const scen: Scenario | null = isScenario(scenRaw) ? scenRaw : null;
-  const horRaw = sp.get("hor");
-  const hor: Horizon = isHorizon(horRaw) ? horRaw : "midterm";
-  const method: Method = sp.get("method") === "block" ? "alternating-block" : "chicago";
-  const rRaw = Number(sp.get("r"));
-  const r = sp.get("r") !== null && rRaw >= 0.1 && rRaw <= 0.9 ? rRaw : 0.4;
-  const wantFit = sp.get("curve") === "fit";
-
-  let source: StormSource | null = null;
-  let sourceError: string | null = null;
-  try {
-    if (kind === "eccc" && load.state === "ok") source = ecccSource(load.value.meta, load.value.station, rp);
-    else if (kind === "ghd") {
-      if (!isZone(zoneRaw)) sourceError = "That is not one of the six GHD zones (1 to 6).";
-      else source = ghdSource(zoneRaw, rp, { scenario: scen, horizon: scen ? hor : null });
-    }
-  } catch (e) {
-    sourceError = e instanceof Error ? e.message : "The source could not be read.";
-  }
 
   if (!source) {
     return (
@@ -149,27 +144,8 @@ export function DesignStormView() {
     );
   }
 
-  const useFit = wantFit && source.fit !== null;
-  const curve = useFit ? source.fit! : source.published;
-  const curveKind: "published" | "fit" = useFit ? "fit" : "published";
-  const durations = DURATIONS_H.filter((h) => h * 60 <= source.published.maxMin + 1e-9 && h * 60 >= source.published.minMin);
-  const dur = pick(sp.get("dur"), durations, (durations.includes(24) ? 24 : durations[durations.length - 1]) as number);
-  const durMin = dur * 60;
-  const steps = STEPS_MIN.filter((s) => durMin % s === 0 && s >= source.published.minMin && durMin / s >= 2);
-  const step = pick(sp.get("step"), steps, (steps.includes(15) ? 15 : steps[0]) as number);
-
-  let storm: Storm | null = null;
-  let stormError: string | null = null;
-  try {
-    storm = method === "chicago" ? chicago(curve, durMin, step, r) : alternatingBlock(curve, durMin, step);
-  } catch (e) {
-    stormError = e instanceof Error ? e.message : "The storm could not be built.";
-  }
-  const referenceMm = curve.depth(durMin);
-  const publishedMm = source.published.depth(durMin);
   const ctx = { source, curveKind, referenceMm, publishedMm, build: `openidf v${VERSION} (${BUILD})` };
-  const exact = source.published.minMin <= durMin && source.publishedMinutes.includes(durMin);
-  const sum = storm ? storm.steps.reduce((a, s) => a + s.depthMm, 0) : 0;
+  const useFit = curveKind === "fit";
 
   const back = kind === "eccc" ? `/station/${encodeURIComponent(source.slug.replace(/^eccc_/, ""))}${at ? `?at=${formatAt(at.lat, at.lon)}` : ""}` : `/metro-vancouver?zone=${zoneRaw}`;
 

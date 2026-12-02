@@ -6,6 +6,7 @@ export const RELEASES: Release[] = [
     "heading": "2026-12-02",
     "date": "2026-12-02",
     "items": [
+      "Share sheet and summary pictures on every page: station curves, Metro Vancouver zone, Compare and Design storm each make a wide, square or tall picture in paper or night colours, to download, copy, or send. Every picture prints the source, the data version, \"Not a design value: check with a qualified professional.\" and the page address with your choices in it. Copy link reopens the same view, and each page now has its own share card.",
       "Citations and sharing fixes: export headers no longer read \"Source: Licence\", full references for the Chicago and alternating block methods, no unverified section numbers or report claims, a sitemap, a canonical address and share card for every page, real 404s for unknown stations, the Stormwatch link keeps your place, Back steps through choices, and the chart end labels and dark map controls are readable. The dead funding links are switched off.",
       "Design storm builder: build a Chicago (Keifer and Chu, 1957) or alternating block storm from an ECCC station or a Metro Vancouver zone, at any published return period, for 1 to 72 hours (as far as the source goes) in 5, 10, 15, 30 or 60 minute steps. The storm total is the IDF depth for the duration, matched to within 0.1 mm.",
       "Design storm downloads: an EPA SWMM 5 rain file, CSV and JSON, each opening with the source, method, return period, duration, step, units, build and the \"not a design value\" line.",

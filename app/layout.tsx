@@ -4,6 +4,7 @@ import "./globals.css";
 import "./openidf.css";
 import { Footer } from "@/components/Footer";
 import { TopBar } from "@/components/TopBar";
+import { ShareProvider } from "@/components/share/ShareProvider";
 import { ThemeSync } from "@/components/shell/ThemeSync";
 import { BASE_PATH } from "@/lib/base";
 import { bootScript } from "@/lib/settings";
@@ -47,11 +48,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sw-skip">
           Skip to content
         </a>
-        <TopBar />
-        <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto">
-          {children}
-          <Footer />
-        </main>
+        <ShareProvider>
+          <TopBar />
+          <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto">
+            {children}
+            <Footer />
+          </main>
+        </ShareProvider>
         <ThemeSync />
       </body>
     </html>

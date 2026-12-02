@@ -16,24 +16,24 @@ import { useSetParams } from "@/components/useQuery";
 import { durationLabel } from "@/lib/compare";
 import {
   AEP_LABELS, DELTA_DURATIONS, DELTA_SOURCE, DURATION_MINUTES, GHD_CITATION, HORIZON_YEARS, IDF_SOURCE, RETURN_PERIODS, ZONES,
-  buildCsv, currentGrid, deltaGrid, futureGrid, indexRain, isHorizon, isScenario, isZone,
-  type Horizon, type Metric, type Scenario,
+  buildCsv, currentGrid, deltaGrid, futureGrid, indexRain,
 } from "@/lib/ghd/ghd-idf";
+import { ShareButton } from "@/components/share/ShareButton";
+import { useSharePage } from "@/components/share/ShareProvider";
+import { buildMetroSpec } from "@/lib/share/build/metro";
+import { parseMetro } from "@/lib/share/state";
 import { BUILD, NOT_DESIGN_VALUE, VERSION } from "@/lib/suite";
 
 export function MetroView() {
   const sp = useSearchParams();
   const set = useSetParams();
   const zoneRaw = sp.get("zone");
-  const zone = isZone(zoneRaw) ? zoneRaw : "1";
-  const zoneBad = zoneRaw !== null && !isZone(zoneRaw);
-  const metric: Metric = sp.get("metric") === "intensity" ? "intensity" : "depth";
-  const rpRaw = Number(sp.get("rp"));
-  const rp = RETURN_PERIODS.includes(rpRaw) ? rpRaw : null;
-  const scenRaw = sp.get("scen");
-  const scen: Scenario | null = isScenario(scenRaw) ? scenRaw : null;
-  const horRaw = sp.get("hor");
-  const hor: Horizon = isHorizon(horRaw) ? horRaw : "midterm";
+  const { zone, zoneBad, metric, rp, scen, hor } = parseMetro((k) => sp.get(k));
+  useSharePage(() => ({
+    title: `Metro Vancouver zone ${zone}`,
+    summary: `GHD (2025) Metro Vancouver rainfall IDF curves for zone ${zone}${scen ? `, ${scen} climate scenario` : ""}. Not a design value.`,
+    build: (url) => buildMetroSpec({ zone, metric, rp, scen, hor }, url),
+  }));
   const unit = metric === "depth" ? "mm" : "mm/h";
   const metricName = metric === "depth" ? "Rainfall depth" : "Rainfall intensity";
 
@@ -71,6 +71,9 @@ export function MetroView() {
         Rainfall depth and intensity by duration and return period for the six rainfall zones of the 2025 GHD Metro Vancouver IDF Curve Update, with GHD&apos;s climate change multipliers.
       </p>
       <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
+      <div className="mt-3">
+        <ShareButton />
+      </div>
 
       <Block id="controls" title="Choose">
         <div className="oi-controls">

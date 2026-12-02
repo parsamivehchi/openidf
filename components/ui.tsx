@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { durationLabel } from "@/lib/compare";
+import { num } from "@/lib/num";
 
 export function Block({ id, title, aside, children }: { id: string; title: ReactNode; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -35,7 +36,7 @@ export function Gap({ children, action }: { children: ReactNode; action?: { labe
   );
 }
 
-export const num = (v: number | null | undefined, d: number): string => (v === null || v === undefined || !Number.isFinite(v) ? "n/a" : v.toFixed(d));
+export { num };
 
 /** Rows are durations, columns return periods. null shows as n/a and is never treated as zero. */
 export function ValueTable({
