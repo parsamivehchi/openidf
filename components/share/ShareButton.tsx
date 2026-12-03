@@ -12,13 +12,13 @@ export function ShareButton({ variant = "page", label = "Share", className = "" 
   if (variant === "bar") {
     return (
       <button type="button" onClick={open} title="Share this page, save a summary picture" aria-label="Share this page" className={`sw-tap sw-icon-btn inline-flex ${className}`}>
-        <Share2 size={17} aria-hidden />
+        <Share2 size={14} aria-hidden />
       </button>
     );
   }
   return (
     <button type="button" onClick={open} className={`oi-btn ${className}`} title="Copy the link, save a summary picture, send it">
-      <Share2 size={16} aria-hidden />
+      <Share2 size={14} aria-hidden />
       {label}
     </button>
   );

@@ -202,17 +202,17 @@ export function SiteMap(props: Props) {
   }, [lat, lon, radiusKm]);
 
   return (
-    <div className="relative h-72 overflow-hidden rounded-md border border-border bg-panel-2 sm:h-96">
+    <div className="relative h-72 overflow-hidden rounded-lg border border-border bg-panel-2 sm:h-96">
       {/* Inline position: maplibre-gl.css sets .maplibregl-map to position: relative outside any CSS
           layer, which beats Tailwind's layered "absolute inset-0" and leaves the map 0 px tall. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} role="application" aria-label="Map of the chosen place and nearby IDF stations. Click to set the place." />
-      <ul className="pointer-events-none absolute left-2 top-2 flex flex-col gap-0.5 rounded-md bg-panel/90 px-2 py-1.5 text-[11px] text-text">
+      <ul className="pointer-events-none absolute left-2 top-2 flex flex-col gap-0.5 rounded-md border border-border bg-panel/85 px-2 py-1 text-[11px] text-text">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-[#7C5CFF]" />
+          <span aria-hidden className="inline-block h-2 w-2 rounded-[2px] bg-[#7C5CFF]" />
           IDF station
         </li>
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-[#e52713]" />
+          <span aria-hidden className="inline-block h-2 w-2 rounded-[2px] bg-[#e52713]" />
           Your place
         </li>
       </ul>

@@ -53,17 +53,17 @@ export function ShareSheet({ open, target, onClose }: { open: boolean; target: S
       ref={ref}
       aria-labelledby="oi-share-title"
       data-share-sheet
-      className="m-auto max-h-[calc(100dvh-12px)] w-[min(1000px,calc(100vw-12px))] overflow-y-auto rounded-md border border-border bg-panel p-0 text-text shadow-[var(--shadow)] backdrop:bg-black/45"
+      className="m-auto max-h-[calc(100dvh-12px)] w-[min(1000px,calc(100vw-12px))] overflow-y-auto rounded-lg border border-border bg-panel p-0 text-text shadow-[var(--shadow)] backdrop:bg-black/45"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       {open && target && (
-        <div className="p-4 sm:p-5">
+        <div className="p-3">
           <div className="mb-3 flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p className="eyebrow">Share</p>
-              <h2 id="oi-share-title" className="mt-0.5 text-lg font-semibold tracking-tight">
+              <h2 id="oi-share-title" className="mt-0.5 text-[15px] font-semibold">
                 {target.title}
               </h2>
             </div>
@@ -71,9 +71,9 @@ export function ShareSheet({ open, target, onClose }: { open: boolean; target: S
               type="button"
               onClick={onClose}
               aria-label="Close the share sheet"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted transition-colors duration-150 hover:text-text"
+              className="flex h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 items-center justify-center rounded-md border border-border-strong text-muted transition-colors duration-75 hover:text-text"
             >
-              <X size={16} aria-hidden />
+              <X size={14} aria-hidden />
             </button>
           </div>
           <ShareBody target={target} />
