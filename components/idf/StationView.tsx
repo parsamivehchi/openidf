@@ -6,8 +6,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Download } from "lucide-react";
-import { Block, Gap, ValueTable, download, endSentence } from "@/components/ui";
+import { ChevronLeft, Download } from "lucide-react";
+import { Block, Gap, PageHead, ValueTable, download, endSentence } from "@/components/ui";
+import { Details } from "@/components/Disclosure";
 import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
@@ -19,7 +20,7 @@ import { stationIdOk } from "@/lib/idf/data";
 import { buildStationCsv } from "@/lib/idf/export";
 import { KNOWN_ECCC_DISCREPANCIES } from "@/lib/idf/types";
 import { parseAt, formatAt } from "@/lib/geo";
-import { BUILD, NOT_DESIGN_VALUE, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
+import { BUILD, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
 
 export function StationView({ id }: { id: string }) {
   const sp = useSearchParams();
@@ -53,11 +54,9 @@ export function StationView({ id }: { id: string }) {
   if (load.state !== "ok") {
     return (
       <div className="oi-page">
-        <p className="oi-aside">
-          <Link className="oi-link" href={back}>
-            Find a place
-          </Link>
-        </p>
+        <Link className="oi-back" href={back}>
+          <ChevronLeft size={16} aria-hidden /> Place
+        </Link>
         <h1 className="oi-h1 tnum">Station {id}</h1>
         <div className="mt-4">
           {load.state === "loading" ? (
@@ -84,28 +83,23 @@ export function StationView({ id }: { id: string }) {
   }));
   const noSubHourly = st.depth.slice(0, 4).every((r) => r === null);
   const note = KNOWN_ECCC_DISCREPANCIES[st.id];
-  const withYears = [{ head: "Years", cells: st.years.map((y) => (y === null ? "n/a" : String(y))) }];
+  const withYears = [{ head: "Years of record", cells: st.years.map((y) => (y === null ? "n/a" : String(y))) }];
 
   const csv = (metric: "depth" | "intensity") => download(`eccc-idf-${st.id}-${metric}.csv`, buildStationCsv(meta, st, metric, `openidf v${VERSION} (${BUILD})`));
 
+  const depthTable = view === "depth";
+  const years = st.firstYear !== null && st.lastYear !== null ? `${st.firstYear} to ${st.lastYear}` : null;
+
   return (
     <div className="oi-page">
-      <p className="oi-aside">
-        <Link className="oi-link" href={back}>
-          Find a place
-        </Link>
-      </p>
-      <h1 className="oi-h1">
-        {st.name} <span className="tnum text-muted">{st.id}</span>
-      </h1>
-      <p className="oi-lede">
-        Official ECCC rainfall IDF curves for this station, as published (version {meta.version}, released {meta.released}).
-      </p>
-      <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
+      <Link className="oi-back" href={back}>
+        <ChevronLeft size={16} aria-hidden /> Place
+      </Link>
+      <PageHead title={titleCase(st.name)} tag={st.id} lede={`ECCC curves, version ${meta.version}, released ${meta.released}.`} />
 
       <Block
         id="curves"
-        title="Curves"
+        label="Curves"
         aside={
           <Segmented
             name="view"
@@ -120,92 +114,82 @@ export function StationView({ id }: { id: string }) {
         }
       >
         <IdfChart title={`${st.name}: rainfall ${view === "depth" ? "depth" : "intensity"} by duration, one line per return period`} unit={unit} minutes={meta.durationsMin} series={series} decimals={decimals} />
-        <Legend items={series.map((s) => ({ label: `${s.label} return period`, color: s.color }))} />
+        <Legend items={series.map((s) => ({ label: s.label, color: s.color }))} />
         {noSubHourly && <p className="oi-aside mt-2">ECCC publishes no 5 to 30 minute values for this station, so the lines start at 1 hour.</p>}
-        <p className="oi-aside mt-2">Both axes are logarithmic. Source: {meta.source}. Times are durations of rain, not clock times.</p>
+        <p className="oi-aside mt-2">Log-log axes. Source: ECCC Engineering Climate Datasets.</p>
       </Block>
 
-      <Block id="depth" title="Rainfall depth (mm)" aside="Years: years of record behind each duration">
-        <ValueTable caption={`${st.name} rainfall depth in millimetres by duration and return period`} rowLabels={meta.durations} returnPeriods={meta.returnPeriods} values={st.depth} decimals={decimals} extraCols={withYears} />
-      </Block>
-
-      <Block id="intensity" title="Rainfall intensity (mm/h)" aside="95% limits in the table below">
-        <ValueTable caption={`${st.name} rainfall intensity in millimetres per hour by duration and return period`} rowLabels={meta.durations} returnPeriods={meta.returnPeriods} values={st.rate} decimals={decimals} />
-        <details className="mt-3">
-          <summary className="oi-link cursor-pointer text-sm">95% confidence half-width (plus or minus mm/h)</summary>
-          <div className="mt-2">
-            <ValueTable caption={`${st.name} 95 percent confidence half-width of intensity in millimetres per hour`} rowLabels={meta.durations} returnPeriods={meta.returnPeriods} values={st.ci} decimals={decimals} />
-          </div>
-        </details>
-      </Block>
-
-      <Block id="facts" title="Station facts">
-        <dl className="oi-facts tnum">
-          <dt>Station id</dt>
-          <dd>{st.id}</dd>
-          <dt>Province</dt>
-          <dd>{st.prov}</dd>
-          <dt>Position</dt>
-          <dd>
-            {st.lat}, {st.lon} (whole minutes: about 1 to 2 km)
-          </dd>
-          <dt>Elevation</dt>
-          <dd>{st.elevationM === null ? "not published" : `${st.elevationM} m`}</dd>
-          <dt>Record</dt>
-          <dd>
-            {st.firstYear ?? "n/a"} to {st.lastYear ?? "n/a"}, {st.nYears ?? "n/a"} years
-          </dd>
-          <dt>Fitting method</dt>
-          <dd>{st.method ?? "not published"}</dd>
-          <dt>Source file</dt>
-          <dd>{st.file}</dd>
-          <dt>Licence</dt>
-          <dd>{meta.licence}</dd>
-        </dl>
-        {note && <p className="oi-aside mt-3">{note}</p>}
+      <Block id="table" title={depthTable ? "Rainfall depth (mm)" : "Rainfall intensity (mm/h)"}>
+        <ValueTable
+          caption={depthTable ? `${st.name} rainfall depth in millimetres by duration and return period` : `${st.name} rainfall intensity in millimetres per hour by duration and return period`}
+          rowLabels={meta.durations}
+          returnPeriods={meta.returnPeriods}
+          values={table}
+          decimals={decimals}
+          extraCols={withYears}
+        />
         {st.warnings.length > 0 && (
-          <p className="oi-aside mt-3">
+          <p className="oi-aside mt-2">
             ECCC lists {st.warnings.length} annual maxima in this record that exceed the 100 year amount for their duration.
           </p>
         )}
+        {note && <p className="oi-aside mt-2">{note}</p>}
+        <Details summary="95% confidence (± mm/h)">
+          <ValueTable caption={`${st.name} 95 percent confidence half-width of intensity in millimetres per hour`} rowLabels={meta.durations} returnPeriods={meta.returnPeriods} values={st.ci} decimals={decimals} />
+        </Details>
       </Block>
 
-      <Block id="links" title="Go further">
-        <ul className="oi-prose">
-          <li>
-            <a className="oi-link" href={stormwatchIdfUrl({ lat: st.lat, lon: st.lon, station: st.id })}>
-              This station in Stormwatch
-            </a>{" "}
-            with its annual maxima and fitted curves.
-          </li>
-          <li>
-            <Link className="oi-link" href={`/design-storm?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
-              Build a design storm from this station
-            </Link>{" "}
-            (Chicago or alternating block, with an EPA SWMM file).
-          </li>
-          <li>
-            <a className="oi-link" href={stormwatchBuilderUrl(st.id)}>
-              Compare with real storms in Stormwatch
-            </a>{" "}
-            to see how past storms measured against these amounts.
-          </li>
-          <li>
-            <Link className="oi-link" href={`/compare?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
-              Compare this station with a Metro Vancouver zone
-            </Link>
-            .
-          </li>
-        </ul>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="oi-btn" onClick={() => csv("depth")}>
+      <Block id="facts" label="Station facts">
+        <Details summary="Station facts" hint={[st.prov, st.elevationM === null ? null : `${st.elevationM} m`, years].filter(Boolean).join(", ")}>
+          <dl className="oi-facts tnum">
+            <dt>Province</dt>
+            <dd>{st.prov}</dd>
+            <dt>Position</dt>
+            <dd>
+              {st.lat}, {st.lon} (whole minutes: about 1 to 2 km)
+            </dd>
+            <dt>Elevation</dt>
+            <dd>{st.elevationM === null ? "not published" : `${st.elevationM} m`}</dd>
+            <dt>Record</dt>
+            <dd>
+              {st.firstYear ?? "n/a"} to {st.lastYear ?? "n/a"}, {st.nYears ?? "n/a"} years
+            </dd>
+            <dt>Fitting method</dt>
+            <dd>{st.method ?? "not published"}</dd>
+            <dt>Dataset</dt>
+            <dd>{meta.source}. Times are durations of rain, not clock times.</dd>
+            <dt>Source file</dt>
+            <dd>{st.file}</dd>
+            <dt>Licence</dt>
+            <dd>{meta.licence}</dd>
+          </dl>
+        </Details>
+      </Block>
+
+      <section aria-label="Next" className="oi-block">
+        <div className="oi-chip-row !mt-0">
+          <Link className="oi-chip" href={`/design-storm?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
+            Design storm
+          </Link>
+          <Link className="oi-chip" href={`/compare?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
+            Compare
+          </Link>
+          <a className="oi-chip" href={stormwatchIdfUrl({ lat: st.lat, lon: st.lon, station: st.id })}>
+            Stormwatch
+          </a>
+          <a className="oi-chip" href={stormwatchBuilderUrl(st.id)}>
+            Real storms
+          </a>
+        </div>
+        <div className="oi-chip-row">
+          <button type="button" className="oi-chip" onClick={() => csv("depth")}>
             <Download size={15} aria-hidden /> Depth CSV
           </button>
-          <button type="button" className="oi-btn" onClick={() => csv("intensity")}>
+          <button type="button" className="oi-chip" onClick={() => csv("intensity")}>
             <Download size={15} aria-hidden /> Intensity CSV
           </button>
         </div>
-      </Block>
+      </section>
     </div>
   );
 }

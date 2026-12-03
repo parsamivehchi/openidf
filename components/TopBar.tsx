@@ -14,8 +14,8 @@ import { SUITE, stormwatchIdfUrl } from "@/lib/suite";
 // second row so nothing needs a menu. Right: the theme switcher, on every viewport.
 
 export const NAV: { href: string; label: string; short: string }[] = [
-  { href: "/", label: "Find a place", short: "Place" },
-  { href: "/metro-vancouver", label: "Metro Vancouver", short: "Metro Van" },
+  { href: "/", label: "Place", short: "Place" },
+  { href: "/metro-vancouver", label: "Metro Vancouver", short: "Metro" },
   { href: "/compare", label: "Compare", short: "Compare" },
   { href: "/design-storm", label: "Design storm", short: "Storm" },
   { href: "/about", label: "About", short: "About" },
@@ -72,7 +72,7 @@ export function TopBar() {
       <header data-shell="topbar" className="sw-topbar">
         <Link href="/" className="sw-brand" aria-label="OpenIDF, find a place">
           <LogoMark size={26} />
-          <span className="text-[15px] font-semibold tracking-tight">OpenIDF</span>
+          <span className="hidden text-[15px] font-semibold tracking-tight min-[400px]:inline">OpenIDF</span>
         </Link>
         <nav aria-label="Suite" className="oi-suite">
           <Suspense fallback={<SuiteLinks />}>

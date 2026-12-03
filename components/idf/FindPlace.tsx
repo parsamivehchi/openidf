@@ -7,7 +7,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LocateFixed } from "lucide-react";
-import { Block, Gap, endSentence } from "@/components/ui";
+import { Block, Gap, PageHead, endSentence } from "@/components/ui";
+import { ZoneCaveat } from "@/components/Disclosure";
 import { Segmented } from "@/components/shell/Segmented";
 import { SiteMap } from "@/components/idf/SiteMap";
 import { useIdfIndex } from "@/components/useIdf";
@@ -15,7 +16,7 @@ import { useSetParams } from "@/components/useQuery";
 import { formatAt, parseAt } from "@/lib/geo";
 import { DEFAULT_RADIUS_KM, nearest, RADII_KM } from "@/lib/idf/near";
 import { ZONES } from "@/lib/ghd/ghd-idf";
-import { NOT_DESIGN_VALUE, stormwatchIdfUrl } from "@/lib/suite";
+import { stormwatchIdfUrl } from "@/lib/suite";
 
 /** Public city centres, approximate, only so a visitor can try the tool with one click. */
 const EXAMPLES: { name: string; lat: number; lon: number }[] = [
@@ -70,13 +71,9 @@ export function FindPlace() {
 
   return (
     <div className="oi-page">
-      <h1 className="oi-h1">Find a place</h1>
-      <p className="oi-lede">
-        Click the map or type a location to see the nearest official rainfall intensity-duration-frequency (IDF) stations from Environment and Climate Change Canada. In Metro Vancouver you can also use the 2025 regional curves.
-      </p>
-      <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
+      <PageHead title="Place" lede="Click the map or enter coordinates to find the nearest ECCC stations." />
 
-      <Block id="place" title="Your place">
+      <section aria-label="Your place" className="mt-4">
         <form
           className="oi-controls"
           onSubmit={(e) => {
@@ -100,34 +97,33 @@ export function FindPlace() {
             />
           </div>
           <button type="submit" className="oi-btn oi-btn-primary">
-            Show stations
+            Search
           </button>
           <button type="button" className="oi-btn" onClick={locate}>
             <LocateFixed size={15} aria-hidden /> Use my location
           </button>
           <div>
             <span className="oi-label" id="radius-l">
-              Search radius
+              Radius
             </span>
             <Segmented name="radius" label="Search radius in kilometres" value={String(radius)} options={RADII_KM.map((r) => ({ value: String(r), label: `${r} km` }))} onChange={(v) => set({ r: v === String(DEFAULT_RADIUS_KM) ? null : v })} />
           </div>
         </form>
-        <p className="oi-aside mt-2" role="status">
-          {atBad ? "That location in the address could not be read. Type it again as latitude,longitude." : geoMsg ?? "Or try: "}
-          {!atBad && !geoMsg &&
-            EXAMPLES.map((x, i) => (
-              <span key={x.name}>
-                {i > 0 && ", "}
-                <button type="button" className="oi-link" onClick={() => set({ at: formatAt(x.lat, x.lon) })}>
+        {(atBad || geoMsg || !at) && (
+          <p className="oi-aside mt-2" role="status">
+            {atBad ? "That location in the address could not be read. Type it again as latitude,longitude." : geoMsg ?? "Try: "}
+            {!atBad && !geoMsg &&
+              EXAMPLES.map((x) => (
+                <button key={x.name} type="button" className="oi-link-btn" onClick={() => set({ at: formatAt(x.lat, x.lon) })}>
                   {x.name}
                 </button>
-              </span>
-            ))}
-        </p>
+              ))}
+          </p>
+        )}
         <div className="mt-4">
           <SiteMap site={site} pins={near} radiusKm={radius} onSite={(lat, lon) => set({ at: formatAt(lat, lon) })} />
         </div>
-      </Block>
+      </section>
 
       <Block id="stations" title="Nearest ECCC stations" aside={load.state === "ok" ? `${load.value.stations.length} stations, version ${load.value.meta.version}` : undefined}>
         {load.state === "loading" && <p className="oi-aside">Loading the station list...</p>}
@@ -136,7 +132,7 @@ export function FindPlace() {
             The station list did not load: {endSentence(load.message)} OpenIDF reads it from Stormwatch, and shows nothing in its place.
           </Gap>
         )}
-        {load.state === "ok" && !at && <p className="oi-aside">Pick a place above and the nearest stations will be listed here.</p>}
+        {load.state === "ok" && !at && <p className="oi-aside">Nearest stations appear here.</p>}
         {load.state === "ok" && at && near.length > 0 && (
           <>
             {near.some((n) => n.outsideRadius) && <p className="oi-aside mb-2">No station lies inside {radius} km, so the three nearest are shown. They may not describe the rain at your place.</p>}
@@ -185,25 +181,20 @@ export function FindPlace() {
                 </tbody>
               </table>
             </div>
-            <p className="oi-aside mt-2">Distances are approximate: ECCC gives station coordinates to the whole minute, about 1 to 2 km. Direction is from your place to the station.</p>
+            <p className="oi-aside mt-2">Distances are approximate: ECCC rounds station coordinates to the minute (about 1 to 2 km). Direction is from your place.</p>
           </>
         )}
         {at && (
-          <p className="mt-3 text-sm">
-            <a className="oi-link" href={stormwatchIdfUrl({ lat: at.lat, lon: at.lon, station: near[0]?.id ?? null })}>
+          <p className="mt-2 text-sm">
+            <a className="oi-link-btn" href={stormwatchIdfUrl({ lat: at.lat, lon: at.lon, station: near[0]?.id ?? null })}>
               Open this place in Stormwatch
-            </a>{" "}
-            for the annual maxima and the live storms.
+            </a>
           </p>
         )}
       </Block>
 
-      <Block id="metro" title="Metro Vancouver (GHD 2025 regional curves)">
-        <div className="oi-prose">
-          <p>
-            Metro Vancouver is covered by six rainfall zones from the 2025 GHD report. OpenIDF cannot tell you which zone a point is in: the zone boundaries are drawn on maps in the report and are not in the data files, so pick the zone from the report&apos;s map.
-          </p>
-        </div>
+      <Block id="metro" title="Metro Vancouver">
+        <p className="text-sm">Six rainfall zones (GHD 2025). Pick yours from the report&apos;s map.</p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="GHD rainfall zones">
           {ZONES.map((z) => (
             <Link key={z} className="oi-btn" href={`/metro-vancouver?zone=${z}${qs ? `&${qs}` : ""}`}>
@@ -211,9 +202,7 @@ export function FindPlace() {
             </Link>
           ))}
         </div>
-        <p className="oi-aside mt-2">
-          To set a zone against a station, open a station above and choose Compare.
-        </p>
+        <ZoneCaveat />
       </Block>
     </div>
   );

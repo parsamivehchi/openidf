@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the change was made.
 
+## 2026-12-03
+
+- Simpler pages: one short line under each title, a "Not a design value" badge beside it, extra options (return period, climate scenario, curve, station facts, sources, the full table) one tap away, one shared "Why?" for the zone caveat, a two-line footer, and 44 px tap targets on phones. Every source, licence, version and caveat is still on the page or one tap away.
+
 ## 2026-12-02
 
 - Share sheet and summary pictures on every page: station curves, Metro Vancouver zone, Compare and Design storm each make a wide, square or tall picture in paper or night colours, to download, copy, or send. Every picture prints the source, the data version, "Not a design value: check with a qualified professional." and the page address with your choices in it. Copy link reopens the same view, and each page now has its own share card.

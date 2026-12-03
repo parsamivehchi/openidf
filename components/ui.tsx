@@ -1,16 +1,40 @@
 import type { ReactNode } from "react";
 import { durationLabel } from "@/lib/compare";
 import { num } from "@/lib/num";
+import { NOT_DESIGN_SHORT, NOT_DESIGN_VALUE } from "@/lib/suite";
 
-export function Block({ id, title, aside, children }: { id: string; title: ReactNode; aside?: ReactNode; children: ReactNode }) {
+/** Page title, the "Not a design value" badge beside it, and one short line under it. */
+export function PageHead({ title, lede, tag }: { title: ReactNode; lede?: ReactNode; tag?: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="oi-block">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={id} className="oi-block-title !mb-0">
+    <>
+      <div className="oi-head">
+        <h1 className="oi-h1">
           {title}
-        </h2>
-        {aside && <div className="oi-aside">{aside}</div>}
+          {tag && <> <span className="tnum text-muted">{tag}</span></>}
+        </h1>
+        <span className="oi-badge" title={NOT_DESIGN_VALUE}>
+          <span className="sr-only">{NOT_DESIGN_VALUE} </span>
+          <span aria-hidden>{NOT_DESIGN_SHORT}</span>
+        </span>
       </div>
+      {lede && <p className="oi-lede">{lede}</p>}
+    </>
+  );
+}
+
+export function Block({ id, title, aside, label, children }: { id: string; title?: ReactNode; aside?: ReactNode; /** Spoken name when the block has no visible title. */ label?: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={title ? id : undefined} aria-label={title ? undefined : label} className="oi-block">
+      {(title || aside) && (
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          {title && (
+            <h2 id={id} className="oi-block-title !mb-0">
+              {title}
+            </h2>
+          )}
+          {aside && <div className="oi-aside">{aside}</div>}
+        </div>
+      )}
       {children}
     </section>
   );

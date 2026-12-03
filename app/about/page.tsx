@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
-import { Block } from "@/components/ui";
+import { Block, PageHead } from "@/components/ui";
 import { DataMeta } from "@/components/idf/DataMeta";
 import { GHD_CITATION } from "@/lib/ghd/ghd-idf";
 import { CHOW, KEIFER_CHU } from "@/lib/design-storm/references";
-import { BUILD, CODE_LICENCE, ECCC_LICENCE, NOT_DESIGN_VALUE, SOURCE_URL, VERSION, stormwatchIdfUrl } from "@/lib/suite";
+import { BUILD, CODE_LICENCE, ECCC_LICENCE, SOURCE_URL, VERSION, stormwatchIdfUrl } from "@/lib/suite";
 
 export const metadata: Metadata = pageMeta({
   title: "About the data",
@@ -16,9 +16,7 @@ export const metadata: Metadata = pageMeta({
 export default function Page() {
   return (
     <div className="oi-page">
-      <h1 className="oi-h1">About the data</h1>
-      <p className="oi-lede">OpenIDF shows rainfall intensity-duration-frequency (IDF) curves from two public sources, side by side, and does not change their numbers.</p>
-      <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
+      <PageHead title="About the data" lede="OpenIDF shows rainfall intensity-duration-frequency (IDF) curves from two public sources, side by side, and does not change their numbers." />
 
       <Block id="sources" title="Sources">
         <div className="oi-prose">

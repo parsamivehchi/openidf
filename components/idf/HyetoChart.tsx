@@ -60,7 +60,7 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
   const s = active === null ? null : storm.steps[active];
   const readout = s
     ? `${hourLabel(s.startMin)} to ${hourLabel(s.endMin)}: ${s.depthMm.toFixed(2)} mm in the step (${s.intensityMmH.toFixed(1)} mm/h), ${s.cumMm.toFixed(2)} mm so far`
-    : "Point at the chart, or use the arrow keys, to read one step.";
+    : "Hover, tap or use arrow keys to read a step.";
 
   return (
     <figure ref={ref} className="oi-chart">
