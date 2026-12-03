@@ -71,7 +71,7 @@ export function TopBar() {
     <>
       <header data-shell="topbar" className="sw-topbar">
         <Link href="/" className="sw-brand" aria-label="OpenIDF, find a place">
-          <LogoMark size={26} />
+          <LogoMark size={22} />
           <span className="hidden text-[15px] font-semibold tracking-tight min-[400px]:inline">OpenIDF</span>
         </Link>
         <nav aria-label="Suite" className="oi-suite">

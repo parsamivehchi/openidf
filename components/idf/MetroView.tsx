@@ -165,7 +165,7 @@ export function MetroView() {
         </Details>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className="oi-btn" onClick={csv}>
-            <Download size={15} aria-hidden /> Download CSV
+            <Download size={14} aria-hidden /> Download CSV
           </button>
           <Link className="oi-btn" href={`/compare?zone=${zone}${atQs ? `&${atQs}` : ""}`}>
             Compare with a station

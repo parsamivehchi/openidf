@@ -1,32 +1,33 @@
 /* OpenIDF page pieces. Uses only the tokens in globals.css (copied from Stormwatch), so both apps
-   keep one look. Flat ruled sections, one accent, hairlines, 4 px radius, no shadow on content. */
+   keep one look. Console spec (docs/STYLE.md): flat opaque, 13 px body, 28 px controls, 8 px panels, hairlines. */
 
 .oi-page {
   margin-inline: auto;
   width: 100%;
-  max-width: 1100px;
-  padding: var(--space-5) var(--space-4) var(--space-6);
+  max-width: 1200px;
+  padding: var(--space-4) var(--space-4) var(--space-5);
 }
 
 .oi-h1 {
-  font-size: 1.375rem;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 26px;
+  letter-spacing: -0.01em;
 }
 .oi-lede {
-  margin-top: var(--space-2);
-  max-width: 62ch;
-  font-size: 0.9375rem;
+  margin-top: var(--space-1);
+  max-width: 72ch;
+  font-size: 13px;
   color: var(--muted);
 }
 /* Back link above a title: a chevron and one word. */
 .oi-back {
   display: inline-flex;
-  min-height: 32px;
+  min-height: 28px;
   align-items: center;
   gap: 2px;
   margin-left: -4px;
-  font-size: 0.875rem;
+  font-size: 13px;
   color: var(--muted);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -45,27 +46,29 @@
 .oi-badge {
   display: inline-flex;
   align-items: center;
-  height: 24px;
-  padding-inline: 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  height: 22px;
+  padding-inline: 6px;
+  border: var(--hair-w) solid var(--hair);
+  border-radius: 4px;
   background: var(--panel-2);
-  font-size: 0.75rem;
+  font-size: 11px;
+  line-height: 14px;
   font-weight: 600;
+  color: var(--muted);
   white-space: nowrap;
 }
 
 /* One disclosure: a native details element, a chevron, the current choice beside the title. */
 .oi-details {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 .oi-details > summary {
   display: flex;
-  min-height: 40px;
+  min-height: 28px;
   cursor: pointer;
   align-items: center;
   gap: var(--space-2);
-  font-size: 0.875rem;
+  font-size: 13px;
   font-weight: 500;
   list-style: none;
 }
@@ -118,29 +121,35 @@
 /* Result tiles: the one number a page is for, large, then its caption. */
 .oi-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 .oi-stat {
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  min-height: 64px;
+  padding: 10px 12px;
+  border: var(--hair-w) solid var(--border);
+  border-radius: var(--radius-card);
   background: var(--panel);
 }
 .oi-stat dt {
-  font-size: 0.75rem;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .oi-stat dd {
   margin-top: 2px;
-  font-size: 1.25rem;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 24px;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .oi-stat dd small {
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 400;
   color: var(--muted);
 }
@@ -148,46 +157,51 @@
 .oi-range {
   width: 14rem;
   max-width: 100%;
-  height: 44px;
+  height: 28px;
 }
 .oi-headline {
   font-family: var(--font-sans);
-  margin-bottom: var(--space-3);
-  font-size: 1.125rem;
+  margin-bottom: var(--space-2);
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 20px;
 }
 
-/* Small pill-shaped links and buttons: next steps, examples. */
+/* Chips: 22 px, 4 px radius, next steps and examples. */
 .oi-chip {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 22px;
   align-items: center;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 0.875rem;
+  padding-inline: 6px;
+  border: var(--hair-w) solid var(--hair);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
   cursor: pointer;
 }
 .oi-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
 }
 @media (hover: hover) and (pointer: fine) {
   .oi-chip:hover {
-    background: var(--panel-2);
+    border-color: var(--border);
+    color: var(--text);
   }
+}
+.oi-chip:active {
+  background: var(--panel-3);
 }
 
 /* A row of selects: label over each, wrapping in pairs on a phone. */
 .oi-selects {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   align-items: start;
 }
 @media (max-width: 479px) {
@@ -209,31 +223,35 @@
   cursor: pointer;
 }
 
-/* A section: a heavy rule on top, a heading, then its content. */
+/* A section: opaque panel, 1 px border, 8 px radius, 12 px padding, strip title. */
 .oi-block {
-  margin-top: var(--space-6);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--rule);
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: var(--hair-w) solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
 }
 .oi-block-title {
-  margin-bottom: var(--space-3);
-  font-size: 1rem;
+  margin-bottom: var(--space-2);
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 600;
 }
 .oi-aside {
-  font-size: 0.8125rem;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--muted);
 }
 .oi-prose {
-  max-width: 68ch;
+  max-width: 72ch;
   overflow-wrap: anywhere;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 20px;
 }
 .oi-prose p + p,
 .oi-prose ul + p,
 .oi-prose p + ul {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 .oi-prose ul {
   padding-left: 1.2em;
@@ -260,7 +278,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-2) var(--space-3);
 }
 /* Controls that top-align, so every label sits on one line even when a control is taller. */
 .oi-controls-top {
@@ -284,15 +302,15 @@
   display: grid;
   gap: 0;
   max-width: 28rem;
-  font-size: 0.875rem;
+  font-size: 13px;
 }
 .oi-kv > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 44px;
-  border-bottom: 1px solid var(--border);
+  min-height: 26px;
+  border-bottom: var(--hair-w) solid var(--hair);
 }
 .oi-kv dt {
   color: var(--muted);
@@ -313,23 +331,23 @@
 }
 .oi-near-list li {
   min-height: 44px;
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-1) 0;
+  border-bottom: var(--hair-w) solid var(--hair);
 }
 .oi-near-name {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 28px;
   align-items: center;
   font-weight: 600;
 }
 .oi-near-meta {
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--muted);
 }
 .oi-near-links {
   display: flex;
   gap: var(--space-3);
-  font-size: 0.8125rem;
+  font-size: 12px;
 }
 @media (max-width: 639px) {
   .oi-near-table {
@@ -341,95 +359,162 @@
 }
 .oi-label {
   display: block;
-  margin-bottom: var(--space-1);
-  font-size: 0.75rem;
-  font-weight: 500;
+  margin-bottom: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .oi-field {
-  height: 40px;
+  height: 28px;
   max-width: 100%;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--border);
+  padding-inline: 8px;
+  border: var(--hair-w) solid var(--border-strong);
   border-radius: var(--radius-control);
   background: var(--panel);
   color: var(--text);
-  font-size: 0.875rem;
+  font-size: 13px;
+  transition: border-color 80ms linear;
 }
 .oi-field::placeholder {
-  color: var(--muted);
+  color: var(--faint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .oi-field:hover {
+    border-color: var(--muted);
+  }
+}
+.oi-field:focus-visible {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.oi-field:disabled {
+  background: var(--panel-2);
+  color: var(--faint);
 }
 .oi-btn {
   display: inline-flex;
-  height: 40px;
+  height: 28px;
   align-items: center;
-  gap: var(--space-2);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--border);
+  gap: 6px;
+  padding-inline: 10px;
+  border: var(--hair-w) solid var(--border-strong);
   border-radius: var(--radius-control);
   background: var(--panel);
   color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--dur-fast) ease-out;
+  transition:
+    background-color 80ms linear,
+    border-color 80ms linear;
 }
 @media (hover: hover) and (pointer: fine) {
   .oi-btn:hover {
     background: var(--panel-2);
   }
 }
+.oi-btn:active {
+  background: var(--panel-3);
+  transform: translateY(0.5px);
+}
+.oi-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
 .oi-btn-primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--on-accent, var(--bg));
+  color: var(--on-accent);
 }
 @media (hover: hover) and (pointer: fine) {
   .oi-btn-primary:hover {
-    background: var(--accent);
-    opacity: 0.9;
+    background: color-mix(in srgb, var(--accent) 92%, var(--text));
   }
 }
+.oi-btn-primary:active {
+  background: color-mix(in srgb, var(--accent) 84%, var(--text));
+}
 
-/* Tables: ruled, numbers right-aligned in mono, a rule every row group, scrolling inside its own box. */
+/* Tables: 28 px sticky head on panel-2 with 11 px caps labels, 26 px rows, hairline dividers, no zebra. */
 .oi-scroll {
   max-width: 100%;
-  overflow-x: auto;
-  border-block: 1px solid var(--border);
+  overflow: auto;
+  max-height: 70vh;
+  scrollbar-gutter: stable;
+  border: var(--hair-w) solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel);
 }
 .oi-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.8125rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
 }
 .oi-table caption {
-  padding: var(--space-2) 0;
+  padding: var(--space-1) 12px;
   text-align: left;
-  font-size: 0.8125rem;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--muted);
 }
 .oi-table th,
 .oi-table td {
-  padding: 7px 10px;
+  padding: 4px 8px;
   text-align: right;
   white-space: nowrap;
 }
+.oi-table td {
+  font-weight: 500;
+}
 .oi-table th:first-child,
 .oi-table td:first-child {
+  padding-left: 12px;
   text-align: left;
   position: sticky;
   left: 0;
-  background: var(--bg);
+  background: var(--panel);
 }
 .oi-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 28px;
+  padding-block: 0;
+  background: var(--panel-2);
   border-bottom: 1px solid var(--rule);
+  font-size: 11px;
+  line-height: 14px;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--muted);
-  vertical-align: bottom;
+  vertical-align: middle;
 }
-.oi-table tbody tr + tr td,
-.oi-table tbody tr + tr th {
-  border-top: 1px solid var(--border);
+.oi-table thead th:first-child {
+  z-index: 2;
+  background: var(--panel-2);
+}
+.oi-table tbody td,
+.oi-table tbody th {
+  box-shadow: inset 0 calc(-1 * var(--hair-w)) 0 var(--hair);
+}
+.oi-table tbody tr:last-child td,
+.oi-table tbody tr:last-child th {
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .oi-table tbody tr:hover td,
+  .oi-table tbody tr:hover th {
+    background: var(--panel-2);
+  }
 }
 .oi-table td.is-focus,
 .oi-table th.is-focus {
@@ -437,6 +522,7 @@
 }
 .oi-table td.is-gap {
   color: var(--muted);
+  font-weight: 400;
 }
 .oi-left {
   text-align: left !important;
@@ -446,14 +532,14 @@
 .oi-facts {
   display: grid;
   grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
-  gap: 0 var(--space-4);
-  border-block: 1px solid var(--border);
-  font-size: 0.875rem;
+  gap: 0 var(--space-3);
+  border-block: var(--hair-w) solid var(--hair);
+  font-size: 13px;
 }
 .oi-facts dt,
 .oi-facts dd {
-  padding: 8px 0;
-  border-top: 1px solid var(--border);
+  padding: 4px 0;
+  border-top: var(--hair-w) solid var(--hair);
 }
 .oi-facts dt:first-of-type,
 .oi-facts dd:first-of-type {
@@ -471,8 +557,8 @@
 .oi-gap {
   padding: var(--space-3);
   border: 1px dashed var(--border);
-  border-radius: var(--radius-control);
-  font-size: 0.875rem;
+  border-radius: var(--radius-card);
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -481,37 +567,39 @@
   display: inline-flex;
   align-items: center;
   height: 28px;
-  border: 1px solid var(--border);
+  border: var(--hair-w) solid var(--border);
   border-radius: var(--radius-control);
-  font-size: 0.8125rem;
-  overflow: hidden;
+  background: var(--panel-2);
+  font-size: 13px;
+  gap: 2px;
+  padding: 2px;
 }
 .oi-suite a {
   display: inline-flex;
   align-items: center;
   height: 100%;
   padding-inline: 10px;
+  border-radius: 4px;
+  border: var(--hair-w) solid transparent;
+  font-weight: 500;
   color: var(--muted);
-}
-.oi-suite a + a {
-  border-left: 1px solid var(--border);
 }
 @media (hover: hover) and (pointer: fine) {
   .oi-suite a:hover {
     color: var(--text);
-    background: var(--panel-2);
   }
 }
 .oi-suite a[aria-current="true"] {
-  background: var(--text);
-  color: var(--panel);
-  font-weight: 500;
+  background: var(--panel);
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .oi-nav-row {
   display: flex;
   padding-inline: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--hair-w) solid var(--border);
   background: var(--panel);
 }
 @media (min-width: 768px) {
@@ -522,18 +610,18 @@
 
 /* Footer: quiet, ruled top border, no cards. */
 .oi-footer {
-  margin-top: var(--space-7);
-  border-top: 1px solid var(--rule);
+  margin-top: var(--space-4);
+  border-top: var(--hair-w) solid var(--border);
   background: var(--panel);
-  font-size: 0.8125rem;
+  font-size: 12px;
   color: var(--muted);
 }
 .oi-footer-inner {
   margin-inline: auto;
   display: grid;
-  max-width: 1100px;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  max-width: 1200px;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
 }
 .oi-footer ul {
   display: flex;
@@ -541,12 +629,12 @@
   gap: 0 var(--space-4);
 }
 .oi-footer .oi-details > summary {
-  min-height: 32px;
+  min-height: 28px;
   font-weight: 400;
 }
 .oi-footer a {
   display: inline-flex;
-  min-height: 32px;
+  min-height: 28px;
   align-items: center;
   color: var(--text);
   text-decoration: underline;
@@ -577,23 +665,27 @@
 .oi-chart .oi-axis {
   stroke: var(--border);
   stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
 }
 .oi-chart .oi-grid {
-  stroke: var(--border);
+  stroke: var(--hair);
   stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
   stroke-dasharray: 2 4;
 }
 .oi-readout {
   min-height: 2.6em;
   margin-top: var(--space-2);
-  font-size: 0.8125rem;
+  font-size: 12px;
 }
 .oi-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
+  gap: var(--space-1) var(--space-3);
   margin-top: var(--space-2);
-  font-size: 0.8125rem;
+  font-size: 12px;
   list-style: none;
 }
 .oi-swatch {
@@ -601,7 +693,7 @@
   width: 18px;
   margin-right: 6px;
   vertical-align: middle;
-  border-top: 3px solid currentColor;
+  border-top: 2px solid currentColor;
 }
 .oi-swatch[data-dash] {
   border-top-style: dashed;
@@ -623,8 +715,8 @@ main:focus {
   outline: none;
 }
 
-/* Phones and touch screens (kept last so it wins over the base rules): every target is at least 44 px and inputs are 16 px so iOS does not zoom. */
-@media (max-width: 767px), (pointer: coarse) {
+/* Touch screens (kept last so it wins over the base rules): every target is at least 44 px. Narrow desktop windows keep mouse sizes. */
+@media (pointer: coarse) {
   .sw-tab,
   .sw-brand,
   .sw-seg-item,
@@ -654,11 +746,26 @@ main:focus {
   .oi-btn {
     height: 44px;
     min-height: 44px;
+    min-width: 44px;
   }
   .oi-suite {
     height: auto;
   }
+}
+/* Phones: inputs 16 px so iOS does not zoom; body steps to 15 px. */
+@media (max-width: 639px) {
   .oi-field {
-    font-size: 1rem;
+    font-size: 16px;
+  }
+  .oi-table {
+    font-size: 14px;
+  }
+  .oi-prose,
+  .oi-lede,
+  .oi-kv,
+  .oi-facts,
+  .oi-gap {
+    font-size: 15px;
+    line-height: 22px;
   }
 }

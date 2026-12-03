@@ -55,7 +55,7 @@ export function StationView({ id }: { id: string }) {
     return (
       <div className="oi-page">
         <Link className="oi-back" href={back}>
-          <ChevronLeft size={16} aria-hidden /> Place
+          <ChevronLeft size={14} aria-hidden /> Place
         </Link>
         <h1 className="oi-h1 tnum">Station {id}</h1>
         <div className="mt-4">
@@ -93,7 +93,7 @@ export function StationView({ id }: { id: string }) {
   return (
     <div className="oi-page">
       <Link className="oi-back" href={back}>
-        <ChevronLeft size={16} aria-hidden /> Place
+        <ChevronLeft size={14} aria-hidden /> Place
       </Link>
       <PageHead
         title={titleCase(st.name)}
@@ -189,10 +189,10 @@ export function StationView({ id }: { id: string }) {
         </div>
         <div className="oi-chip-row">
           <button type="button" className="oi-chip" onClick={() => csv("depth")}>
-            <Download size={15} aria-hidden /> Depth CSV
+            <Download size={14} aria-hidden /> Depth CSV
           </button>
           <button type="button" className="oi-chip" onClick={() => csv("intensity")}>
-            <Download size={15} aria-hidden /> Intensity CSV
+            <Download size={14} aria-hidden /> Intensity CSV
           </button>
         </div>
       </section>

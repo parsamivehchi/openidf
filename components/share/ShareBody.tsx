@@ -65,7 +65,7 @@ async function copyText(text: string): Promise<void> {
   if (!ok) throw new Error("copy blocked");
 }
 
-const SEG = "inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm transition-colors duration-150";
+const SEG = "inline-flex h-7 pointer-coarse:h-11 items-center gap-1.5 rounded-md border border-border-strong px-2.5 text-sm font-semibold transition-colors duration-75";
 const SEG_ON = "border-text bg-text text-panel";
 
 export function ShareBody({ target }: { target: ShareTarget }) {
@@ -188,20 +188,20 @@ export function ShareBody({ target }: { target: ShareTarget }) {
               </p>
             </>
           ) : spec === null ? (
-            <p className="rounded-md border border-border bg-panel-2 px-3 py-6 text-sm text-muted" role="status">
+            <p className="rounded-md border border-border bg-panel-2 px-3 py-3 text-sm text-muted" role="status">
               The summary picture is made as soon as this page&apos;s data has loaded. Until then, you can still send the link.
             </p>
           ) : (
-            <p className="rounded-md border border-border bg-panel-2 px-3 py-6 text-sm text-muted" role="status">
+            <p className="rounded-md border border-border bg-panel-2 px-3 py-3 text-sm text-muted" role="status">
               Drawing the picture...
             </p>
           )
         ) : target.pending ? (
-          <p className="rounded-md border border-border bg-panel-2 px-3 py-6 text-sm text-muted" role="status">
+          <p className="rounded-md border border-border bg-panel-2 px-3 py-3 text-sm text-muted" role="status">
             Drawing when data loads. You can still send the link.
           </p>
         ) : (
-          <p className="rounded-md border border-border bg-panel-2 px-3 py-4 text-sm text-muted">
+          <p className="rounded-md border border-border bg-panel-2 px-3 py-3 text-sm text-muted">
             This page has no summary picture. The link carries the whole view, and the tables have CSV downloads.
           </p>
         )}
@@ -252,12 +252,12 @@ export function ShareBody({ target }: { target: ShareTarget }) {
             </div>
             <div className="flex flex-col gap-2">
               <button type="button" onClick={actions.download} disabled={!scene} className="oi-btn oi-btn-primary justify-center">
-                <Download size={16} aria-hidden />
+                <Download size={14} aria-hidden />
                 Download PNG
               </button>
               {canCopyImage && (
                 <button type="button" onClick={actions.copyImage} disabled={!scene} className="oi-btn justify-center">
-                  <ImageIcon size={16} aria-hidden />
+                  <ImageIcon size={14} aria-hidden />
                   Copy picture
                 </button>
               )}
@@ -274,25 +274,25 @@ export function ShareBody({ target }: { target: ShareTarget }) {
             readOnly
             value={url}
             onFocus={(e) => e.currentTarget.select()}
-            className="tnum h-10 w-full rounded-md border border-border bg-panel px-3 text-xs text-text"
+            className="tnum h-7 pointer-coarse:h-11 w-full rounded-md border border-border-strong bg-panel px-2 text-xs text-text"
           />
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={actions.copyLink} className="oi-btn">
-              <Link2 size={16} aria-hidden />
+              <Link2 size={14} aria-hidden />
               Copy link
             </button>
             <button type="button" onClick={actions.copyText} className="oi-btn" title="The sentence that describes the page, then the link">
-              <Copy size={16} aria-hidden />
+              <Copy size={14} aria-hidden />
               Copy text
             </button>
             {canShareLink && (
               <button type="button" onClick={actions.send} className="oi-btn" title={canShareFiles && scene ? "Send the picture and the link with an app on this device" : "Send the link with an app on this device"}>
-                <Send size={16} aria-hidden />
+                <Send size={14} aria-hidden />
                 Send...
               </button>
             )}
             <a href={mail} className="oi-btn">
-              <Mail size={16} aria-hidden />
+              <Mail size={14} aria-hidden />
               Email
             </a>
           </div>

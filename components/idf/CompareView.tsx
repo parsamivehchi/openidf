@@ -165,7 +165,7 @@ export function CompareView() {
       </section>
 
       {!id && idx.state !== "error" && (
-        <div className="mt-6">
+        <div className="mt-4">
           <p className="oi-aside">Choose a station to compare.</p>
           <div className="oi-chip-row !mt-2">
             <Link className="oi-chip" href="/">
@@ -174,9 +174,9 @@ export function CompareView() {
           </div>
         </div>
       )}
-      {id && load.state === "loading" && <p className="oi-aside mt-6">Loading the station file...</p>}
+      {id && load.state === "loading" && <p className="oi-aside mt-4">Loading the station file...</p>}
       {id && load.state === "error" && (
-        <div className="mt-6">
+        <div className="mt-4">
           <Gap action={{ label: "Try again", onClick: retry }}>That station&apos;s file did not load: {endSentence(load.message)} No comparison is shown.</Gap>
         </div>
       )}
@@ -267,7 +267,7 @@ export function CompareView() {
             </Details>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="oi-btn" onClick={csv}>
-                <Download size={15} aria-hidden /> Download CSV
+                <Download size={14} aria-hidden /> Download CSV
               </button>
               <Link className="oi-btn" href={`/station/${encodeURIComponent(cmp.station.id)}${at ? `?at=${formatAt(at.lat, at.lon)}` : ""}`}>
                 Station curves

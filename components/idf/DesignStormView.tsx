@@ -72,7 +72,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
         }
       }}
     >
-      {done ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} {done ? "Copied" : "Copy"}
+      {done ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />} {done ? "Copied" : "Copy"}
     </button>
   );
 }
@@ -422,13 +422,13 @@ export function DesignStormView() {
           <Block id="export" title="Download">
             <div className="flex flex-wrap gap-2">
               <button type="button" className="oi-btn oi-btn-primary" onClick={() => download(files.fileName(storm, ctx, "dat"), files.swmmDat(storm, ctx), "text/plain;charset=utf-8")}>
-                <Download size={15} aria-hidden /> SWMM file (.dat)
+                <Download size={14} aria-hidden /> SWMM file (.dat)
               </button>
               <button type="button" className="oi-btn" onClick={() => download(files.fileName(storm, ctx, "csv"), files.csv(storm, ctx))}>
-                <Download size={15} aria-hidden /> CSV
+                <Download size={14} aria-hidden /> CSV
               </button>
               <button type="button" className="oi-btn" onClick={() => download(files.fileName(storm, ctx, "json"), files.json(storm, ctx), "application/json;charset=utf-8")}>
-                <Download size={15} aria-hidden /> JSON
+                <Download size={14} aria-hidden /> JSON
               </button>
             </div>
             <Details summary="SWMM rain gauge setup" defaultOpen>

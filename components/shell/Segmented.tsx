@@ -48,7 +48,7 @@ export function Segmented<T extends string>({
               onChange={() => onChange(o.value)}
               className="sr-only"
             />
-            {Icon && <Icon size={15} aria-hidden />}
+            {Icon && <Icon size={14} aria-hidden />}
             <span>{o.label}</span>
           </label>
         );

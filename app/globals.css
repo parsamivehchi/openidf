@@ -1,4 +1,4 @@
-/* Copied from Stormwatch app/globals.css at commit c62d9c9 (parsamivehchi/stormwatch). The two apps share one look: change tokens there first, then here. */
+/* Console design system (docs/STYLE.md). Values match Stormwatch app/globals.css; the two apps share one look. */
 @import "tailwindcss";
 
 /* ============================================================================================
@@ -7,29 +7,33 @@
    Motion follows the system unless the visitor picks (data-motion="reduce" | "full" on <html>).
    ============================================================================================ */
 :root {
-  /* Paper: warm white sheet, black ink, hairline rules. */
-  --bg: #f1f0eb;
-  --panel: #faf9f6;
-  --panel-2: #e9e8e2;
-  --border: #cdcbc2;
-  --rule: #14181d;
-  --text: #14181d;
-  --muted: #555b62;
-  --accent: #0a5c9e;
-  --on-accent: #fff;
+  --bg: #f3f4f6;
+  --panel: #ffffff;
+  --panel-2: #eef0f3;
+  --panel-3: #e3e7ec;
+  --border: #cdd2d9;
+  --border-strong: #b9c0c8;
+  --hair: #e2e5ea;
+  --rule: #11161c;
+  --text: #11161c;
+  --muted: #4a535e;
+  --faint: #8a939e;
+  --accent: #0b5fa5;
+  --accent-soft: #e4eef8;
+  --on-accent: #ffffff;
+  --ring: #0b5fa5;
   --water: #3d6f8e;
-  --earth: #85795f;
+  --earth: #6f654f;
   --ok: #1d6b47;
   --warn: #85560e;
   --bad: #b3321f;
-  /* Only a floating layer (menu, dialog, sheet) casts a shadow. */
-  --shadow: 0 1px 0 rgba(20, 24, 29, 0.04), 0 6px 18px rgba(20, 24, 29, 0.14);
+  --backdrop: rgba(17, 22, 28, 0.36);
+  /* Only a floating layer (menu, popover, dialog) casts a shadow. */
+  --hair-w: 1px;
+  --shadow: 0 0 0 var(--hair-w) var(--border), 0 4px 12px rgba(11, 15, 20, 0.12);
   /* Derived colours. */
-  --ring: color-mix(in srgb, var(--accent) 80%, transparent);
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --selection: color-mix(in srgb, var(--accent) 24%, transparent);
   --scrollbar: color-mix(in srgb, var(--text) 22%, transparent);
-  --backdrop: rgba(20, 24, 29, 0.38);
   color-scheme: light;
 
   /* Spacing scale (4 px steps at the small end). */
@@ -41,11 +45,11 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
-  /* Radius: one small radius for controls and cards. Sheets and pills are the only exceptions. */
-  --radius-control: 4px;
-  --radius-card: 4px;
-  --radius-panel: 4px;
-  --radius-sheet: 10px;
+  /* Radius: 6 px controls, 8 px panels, 12 px sheets; pills and dots only. */
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --radius-sheet: 12px;
   --radius-pill: 999px;
   /* Motion. */
   --sw-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -59,45 +63,57 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0c1218;
-    --panel: #121a22;
-    --panel-2: #19232d;
-    --border: #28333e;
-    --rule: #dde3e9;
-    --text: #dde3e9;
-    --muted: #8f9ca9;
-    --accent: #6cb0e8;
-    --on-accent: #0c1218;
+    --bg: #0b0f14;
+    --panel: #11171e;
+    --panel-2: #171e26;
+    --panel-3: #1f2832;
+    --border: #2b3540;
+    --border-strong: #3a4654;
+    --hair: #1e2630;
+    --rule: #e4e9ee;
+    --text: #e4e9ee;
+    --muted: #9aa6b2;
+    --faint: #667381;
+    --accent: #6db3ec;
+    --accent-soft: #14283a;
+    --on-accent: #0b0f14;
+    --ring: #6db3ec;
     --water: #7aa5c2;
     --earth: #a89d86;
     --ok: #4cb98a;
     --warn: #d9a044;
     --bad: #ef7564;
-    --shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
     --scrollbar: color-mix(in srgb, var(--text) 20%, transparent);
-    --backdrop: rgba(0, 0, 0, 0.6);
+    --backdrop: rgba(0, 0, 0, 0.56);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0c1218;
-  --panel: #121a22;
-  --panel-2: #19232d;
-  --border: #28333e;
-  --rule: #dde3e9;
-  --text: #dde3e9;
-  --muted: #8f9ca9;
-  --accent: #6cb0e8;
-  --on-accent: #0c1218;
+  --bg: #0b0f14;
+  --panel: #11171e;
+  --panel-2: #171e26;
+  --panel-3: #1f2832;
+  --border: #2b3540;
+  --border-strong: #3a4654;
+  --hair: #1e2630;
+  --rule: #e4e9ee;
+  --text: #e4e9ee;
+  --muted: #9aa6b2;
+  --faint: #667381;
+  --accent: #6db3ec;
+  --accent-soft: #14283a;
+  --on-accent: #0b0f14;
+  --ring: #6db3ec;
   --water: #7aa5c2;
   --earth: #a89d86;
   --ok: #4cb98a;
   --warn: #d9a044;
   --bad: #ef7564;
-  --shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
   --scrollbar: color-mix(in srgb, var(--text) 20%, transparent);
-  --backdrop: rgba(0, 0, 0, 0.6);
+  --backdrop: rgba(0, 0, 0, 0.56);
   color-scheme: dark;
 }
 
@@ -115,26 +131,63 @@
   --color-water: var(--water);
   --color-earth: var(--earth);
   --color-rule: var(--rule);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+  --color-panel-3: var(--panel-3);
+  --color-hair: var(--hair);
+  --color-faint: var(--faint);
+  --color-border-strong: var(--border-strong);
+  --text-xs: 11px;
+  --text-xs--line-height: 14px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 13px;
+  --text-base--line-height: 18px;
+  --text-lg: 15px;
+  --text-lg--line-height: 20px;
+  --text-xl: 15px;
+  --text-xl--line-height: 20px;
+  --text-2xl: 20px;
+  --text-2xl--line-height: 26px;
+  --text-3xl: 20px;
+  --text-3xl--line-height: 26px;
+  --text-4xl: 28px;
+  --text-4xl--line-height: 32px;
+  --text-5xl: 32px;
+  --text-5xl--line-height: 36px;
+  --text-6xl: 32px;
+  --text-7xl: 32px;
+  --text-8xl: 32px;
+  --text-9xl: 32px;
   /* rounded-control, rounded-card, rounded-panel, rounded-sheet */
-  --radius-control: 4px;
-  --radius-card: 4px;
-  --radius-panel: 4px;
-  --radius-sheet: 10px;
-  /* The stock Tailwind steps collapse onto the one small radius (pills use rounded-pill / rounded-full). */
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --radius-sheet: 12px;
+  /* Tailwind steps remapped to the Console radii. */
   --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 12px;
 }
 
 /* ============================================================================================
    Base
    ============================================================================================ */
+@media (min-resolution: 2dppx) {
+  :root {
+    --hair-w: 0.5px;
+  }
+}
+@media (min-resolution: 3dppx) {
+  :root {
+    --hair-w: 0.333px;
+  }
+}
+
 html,
 body {
   height: 100%;
@@ -150,10 +203,22 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-synthesis: none;
+  background-image: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 639px) {
+  body {
+    font-size: 15px;
+    line-height: 22px;
+  }
 }
 
 /* Mobile browsers: the visible height, so bottom bars are never hidden behind the toolbar. */
@@ -173,24 +238,39 @@ body {
 }
 
 /* Every number, unit, station id and timestamp is set in the mono face so values line up and read as data. */
+/* Numbers are tabular in the sans (docs/STYLE.md section 2); mono is only for ids, coordinates and code (.oi-mono, code, kbd). */
 .tnum {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Small mono label above a group of things. */
+/* Label step: 11 px caps above a group of things. */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-h1,
+h1 {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
 h2 {
-  letter-spacing: -0.02em;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
 }
 
 :focus-visible {
@@ -200,9 +280,6 @@ h2 {
 /* Button cells in a clipped strip: ring drawn inside (unlayered, to beat the global rule above), paper-coloured on the ink fill. */
 .sw-seg-item:focus-visible {
   outline-offset: -2px;
-}
-.sw-seg-item[data-checked]:focus-visible {
-  outline-color: var(--panel);
 }
 main:focus {
   outline: none;
@@ -218,7 +295,7 @@ main:focus {
   border-radius: var(--radius-control);
   background: var(--accent);
   color: var(--on-accent, #fff);
-  font-size: 0.875rem;
+  font-size: 13px;
   font-weight: 500;
   transform: translateY(-160%);
 }
@@ -230,7 +307,7 @@ main:focus {
    popovers, the drawer) floats and casts a shadow. */
 .glass {
   background: var(--panel);
-  border: 1px solid var(--border);
+  border: var(--hair-w) solid var(--border);
 }
 .glass-strong {
   background: var(--panel);
@@ -280,7 +357,7 @@ main:focus {
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  border: 3px solid var(--accent);
+  border: 2px solid var(--accent);
   box-shadow: 0 0 0 2px var(--panel);
   pointer-events: none;
   animation: sw-ring 1.8s ease-out infinite;
@@ -320,7 +397,7 @@ main:focus {
   }
 }
 .maplibregl-ctrl-attrib {
-  background: color-mix(in srgb, var(--panel) 82%, transparent) !important;
+  background: color-mix(in srgb, var(--panel) 85%, transparent) !important;
   color: var(--muted);
   font-size: 11px;
 }
@@ -367,8 +444,8 @@ main:focus {
     min-width: 0;
     flex-shrink: 0;
     align-items: center;
-    gap: 9px;
-    min-height: 40px;
+    gap: 8px;
+    min-height: 28px;
     padding-right: var(--space-1);
     border-radius: var(--radius-control);
   }
@@ -376,11 +453,11 @@ main:focus {
   .sw-navlink {
     position: relative;
     display: inline-flex;
-    height: 36px;
+    height: 28px;
     align-items: center;
     padding-inline: 10px;
     border-radius: var(--radius-control);
-    font-size: 0.875rem;
+    font-size: 13px;
     white-space: nowrap;
     color: var(--muted);
     transition:
@@ -409,11 +486,12 @@ main:focus {
   .sw-tab {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 32px;
     padding-inline: var(--space-3);
     margin-bottom: -1px;
     border-bottom: 2px solid transparent;
-    font-size: 0.875rem;
+    font-size: 13px;
+    font-weight: 500;
     white-space: nowrap;
     color: var(--muted);
     transition: color var(--dur-fast) ease-out;
@@ -450,17 +528,16 @@ main:focus {
 
   .sw-icon-btn {
     display: inline-flex;
-    height: 36px;
-    width: 36px;
+    height: 28px;
+    width: 28px;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-control);
     color: var(--muted);
     transition:
-      color var(--dur-fast) ease-out,
-      background-color var(--dur-fast) ease-out,
-      transform var(--dur-fast) ease-out;
+      color 80ms linear,
+      background-color 80ms linear;
   }
   @media (hover: hover) and (pointer: fine) {
     .sw-icon-btn:hover {
@@ -473,7 +550,7 @@ main:focus {
     background: var(--accent-soft);
   }
   .sw-icon-btn:active {
-    transform: scale(0.94);
+    background: var(--panel-3);
   }
   .sw-icon-swap {
     animation: sw-icon-swap var(--dur) var(--sw-ease-out);
@@ -481,15 +558,15 @@ main:focus {
 
   /* Touch screens get 40 px targets. */
   .sw-tap {
-    min-height: 36px;
-    min-width: 36px;
+    min-height: 28px;
+    min-width: 28px;
   }
   @media (pointer: coarse) {
     .sw-tap,
     .sw-icon-btn,
     .sw-navlink {
-      min-height: 40px;
-      min-width: 40px;
+      min-height: 44px;
+      min-width: 44px;
     }
   }
 
@@ -498,13 +575,12 @@ main:focus {
     display: inline-flex;
     max-width: 100%;
     flex-wrap: wrap;
-    gap: 0;
-    padding: 0;
-    border: 1px solid var(--border);
+    gap: 2px;
+    padding: 2px;
+    border: var(--hair-w) solid var(--border);
     border-radius: var(--radius-control);
-    background: var(--panel);
+    background: var(--panel-2);
     justify-self: start;
-    overflow: hidden;
   }
   .sw-seg-full {
     display: flex;
@@ -517,42 +593,38 @@ main:focus {
   .sw-seg-item {
     position: relative;
     display: inline-flex;
-    min-height: 40px;
+    min-height: 24px;
     min-width: 0;
     cursor: pointer;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding-inline: 12px;
-    border-radius: 0;
-    font-size: 0.875rem;
+    padding-inline: 10px;
+    border: var(--hair-w) solid transparent;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--muted);
     user-select: none;
     transition:
-      color var(--dur-fast) ease-out,
-      background-color var(--dur-fast) ease-out;
-  }
-  .sw-seg-item + .sw-seg-item {
-    border-left: 1px solid var(--border);
+      color 80ms linear,
+      background-color 80ms linear,
+      border-color 80ms linear;
   }
   @media (hover: hover) and (pointer: fine) {
     .sw-seg-item:hover {
       color: var(--text);
-      background: var(--panel-2);
     }
   }
   .sw-seg-item[data-checked] {
-    background: var(--text);
-    color: var(--panel);
-    font-weight: 500;
+    background: var(--panel);
+    border-color: var(--border);
+    color: var(--text);
+    font-weight: 600;
   }
   .sw-seg-item:has(input:focus-visible) {
     outline: 2px solid var(--ring);
     outline-offset: -2px;
-  }
-  /* On the ink fill the accent ring has no contrast; use the paper colour. */
-  .sw-seg-item[data-checked]:has(input:focus-visible) {
-    outline-color: var(--panel);
   }
 
   /* "This follows your settings" tag. */
@@ -563,9 +635,9 @@ main:focus {
     height: 20px;
     padding-inline: 6px;
     border: 1px solid var(--border);
-    border-radius: 2px;
+    border-radius: 4px;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 11px;
     letter-spacing: 0.02em;
     color: var(--muted);
     white-space: nowrap;
@@ -595,7 +667,7 @@ main:focus {
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     background: var(--panel);
     color: var(--text);
-    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 -8px 24px rgba(11, 15, 20, 0.16);
     overscroll-behavior: contain;
     transition: transform var(--dur) var(--sw-ease-out);
   }
@@ -634,8 +706,8 @@ main:focus {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
-    border-radius: var(--radius-card);
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+    border-radius: 4px;
     transition: background-color var(--dur-fast) ease-out;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -652,12 +724,12 @@ main:focus {
   }
   .sw-menurow-icon {
     display: inline-flex;
-    height: 36px;
-    width: 36px;
+    height: 28px;
+    width: 28px;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-card);
+    border-radius: 4px;
     color: var(--muted);
   }
   .sw-menurow[aria-current="page"] .sw-menurow-icon {
@@ -675,9 +747,9 @@ main:focus {
   .sw-choice {
     position: relative;
     display: block;
-    min-height: 44px;
+    min-height: 32px;
     cursor: pointer;
-    padding: 10px 12px 10px 38px;
+    padding: 6px 12px 6px 38px;
     border: 0;
     border-left: 2px solid transparent;
     border-radius: 0;
@@ -691,7 +763,7 @@ main:focus {
     content: "";
     position: absolute;
     left: 14px;
-    top: 14px;
+    top: 9px;
     width: 14px;
     height: 14px;
     border: 1.5px solid var(--muted);
@@ -769,7 +841,7 @@ main:focus {
 
 /* Content that rises in once when it appears. */
 .sw-rise {
-  animation: sw-rise var(--dur-slow) var(--sw-ease-out) backwards;
+  animation: none;
 }
 /* A soft expanding pulse for one "latest value" dot (SVG or HTML). */
 .sw-pulse {
@@ -789,7 +861,7 @@ main:focus {
   animation: 120ms ease-in both sw-fade-out;
 }
 ::view-transition-new(.sw-page-enter) {
-  animation: var(--dur-slow) var(--sw-ease-out) 60ms both sw-rise;
+  animation: 120ms ease-out both sw-fade-in;
 }
 
 /* ============================================================================================
@@ -844,7 +916,11 @@ main:focus {
     --bg: #ffffff;
     --panel: #ffffff;
     --panel-2: #f3f5f8;
-    --border: #c9d0d9;
+    --panel-3: #e8ebef;
+    --border: #999999;
+    --border-strong: #999999;
+    --hair: #cccccc;
+    --hair-w: 1px;
     --text: #000000;
     --rule: #000000;
     --water: #3d6f8e;

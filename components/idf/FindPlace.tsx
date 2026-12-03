@@ -118,7 +118,7 @@ export function FindPlace() {
             Search
           </button>
           <button type="button" className="oi-btn" onClick={locate}>
-            <LocateFixed size={15} aria-hidden /> Use my location
+            <LocateFixed size={14} aria-hidden /> Use my location
           </button>
           <div>
             <span className="oi-label" id="radius-l">
