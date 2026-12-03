@@ -25,9 +25,10 @@ export interface ExportContext {
 export const CLIMATE_NOTE = "Under 24 h, OpenIDF applies the GHD 24 h multiplier. GHD gives multipliers for 24, 48 and 72 h only.";
 
 /** Said under the chart and in every file when a published-curve Chicago storm has small steps away from the peak. */
+export const REVERSAL_NOTE = "Small steps away from the peak sit where the curve passes a published duration.";
 export function reversalNote(storm: Storm, source: StormSource, curveKind: "published" | "fit"): string | null {
   if (curveKind !== "published" || reversals(storm).length === 0) return null;
-  return `Small steps away from the peak sit where the curve passes a published duration.${source.fit ? " Use Fitted for a smooth storm." : ""}`;
+  return `${REVERSAL_NOTE}${source.fit ? " Use Fitted for a smooth storm." : ""}`;
 }
 
 export function txt(s: string): string {
@@ -43,6 +44,12 @@ export function fmt(v: number, d = 4): string {
 
 export function methodName(m: Storm["method"]): string {
   return m === "chicago" ? `Chicago (${KEIFER_CHU.short})` : "Alternating block";
+}
+
+/** Minutes from the start as a clock reading: 570 -> "9:30", 715 -> "11:55". Files keep minutes. */
+export function hm(min: number): string {
+  const t = Math.round(min);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 }
 
 function hours(min: number): string {
