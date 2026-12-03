@@ -6,6 +6,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Storm } from "@/lib/design-storm";
+import { hm } from "@/lib/design-storm/export";
 
 const M = { l: 44, r: 48, t: 24, b: 34 };
 
@@ -18,7 +19,7 @@ function niceMax(v: number): { max: number; ticks: number[] } {
   return { max: n * step, ticks: Array.from({ length: n + 1 }, (_, i) => i * step) };
 }
 
-const hourLabel = (min: number) => (min % 60 === 0 ? `${min / 60}h` : `${+(min / 60).toFixed(2)}h`);
+const hourLabel = hm;
 
 export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
