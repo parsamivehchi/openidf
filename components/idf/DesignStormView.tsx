@@ -20,6 +20,7 @@ import { useSetParams } from "@/components/useQuery";
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildStormSpec } from "@/lib/share/build/storm";
 import { stationIdOk } from "@/lib/idf/data";
+import { exactStation, matchStations } from "@/lib/idf/match";
 import { formatAt, parseAt } from "@/lib/geo";
 import { HORIZONS, RETURN_PERIODS, SCENARIOS, ZONES } from "@/lib/ghd/ghd-idf";
 import { files } from "@/lib/design-storm";
@@ -84,12 +85,9 @@ function SourceChooser({ atQuery }: { atQuery: string }) {
   const [msg, setMsg] = useState<string | null>(null);
   const stations = useMemo(() => (idx.state === "ok" ? idx.value.stations : []), [idx]);
 
-  function find(text: string) {
-    const t = text.trim().toLowerCase();
-    return t === "" ? undefined : stations.find((s) => `${s.name} (${s.id})`.toLowerCase() === t || s.id.toLowerCase() === t);
-  }
-  function choose(text: string) {
-    const hit = find(text);
+  /** While typing, only an exact label or id selects (a datalist pick); Enter takes the first partial match. */
+  function choose(text: string, partial = false) {
+    const hit = partial ? matchStations(stations, text, 1)[0] : exactStation(stations, text);
     if (hit) {
       setMsg(null);
       set({ station: hit.id, zone: null });
@@ -106,12 +104,12 @@ function SourceChooser({ atQuery }: { atQuery: string }) {
             e.preventDefault();
             const v = typed.trim();
             if (v === "") return;
-            if (choose(v)) return;
-            if (stationIdOk(v)) {
+            if (choose(v, true)) return;
+            if (idx.state !== "ok" && stationIdOk(v)) {
               set({ station: v, zone: null });
               return;
             }
-            setMsg("No station by that name. Pick one from the list.");
+            setMsg("No station matches.");
           }}
         >
           <label className="oi-label" htmlFor="station-pick">
