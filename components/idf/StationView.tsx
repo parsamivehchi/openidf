@@ -95,7 +95,16 @@ export function StationView({ id }: { id: string }) {
       <Link className="oi-back" href={back}>
         <ChevronLeft size={16} aria-hidden /> Place
       </Link>
-      <PageHead title={titleCase(st.name)} tag={st.id} lede={`ECCC curves, version ${meta.version}, released ${meta.released}.`} />
+      <PageHead
+        title={titleCase(st.name)}
+        tag={st.id}
+        lede={`ECCC curves, version ${meta.version}, released ${meta.released}.`}
+        action={
+          <Link className="oi-btn oi-btn-primary" href={`/design-storm?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
+            Build design storm
+          </Link>
+        }
+      />
 
       <Block
         id="curves"
@@ -168,9 +177,6 @@ export function StationView({ id }: { id: string }) {
 
       <section aria-label="Next" className="oi-block">
         <div className="oi-chip-row !mt-0">
-          <Link className="oi-chip" href={`/design-storm?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
-            Design storm
-          </Link>
           <Link className="oi-chip" href={`/compare?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
             Compare
           </Link>
