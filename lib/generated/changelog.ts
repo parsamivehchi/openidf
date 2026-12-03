@@ -3,6 +3,13 @@ import type { Release } from "../changelog.ts";
 
 export const RELEASES: Release[] = [
   {
+    "heading": "2026-12-03",
+    "date": "2026-12-03",
+    "items": [
+      "Simpler pages: one short line under each title, a \"Not a design value\" badge beside it, extra options (return period, climate scenario, curve, station facts, sources, the full table) one tap away, one shared \"Why?\" for the zone caveat, a two-line footer, and 44 px tap targets on phones. Every source, licence, version and caveat is still on the page or one tap away."
+    ]
+  },
+  {
     "heading": "2026-12-02",
     "date": "2026-12-02",
     "items": [
