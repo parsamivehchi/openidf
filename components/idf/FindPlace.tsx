@@ -14,7 +14,8 @@ import { SiteMap } from "@/components/idf/SiteMap";
 import { useIdfIndex } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
 import { formatAt, parseAt } from "@/lib/geo";
-import { DEFAULT_RADIUS_KM, nearest, RADII_KM } from "@/lib/idf/near";
+import { DEFAULT_RADIUS_KM, nearest, parsePlaceText, RADII_KM, searchStations } from "@/lib/idf/near";
+import { titleCase } from "@/lib/share/format";
 import { ZONES } from "@/lib/ghd/ghd-idf";
 import { stormwatchIdfUrl } from "@/lib/suite";
 
@@ -42,10 +43,18 @@ export function FindPlace() {
   const shown = draft ?? atText;
   const qs = at ? `at=${formatAt(at.lat, at.lon)}` : "";
 
+  const typed = draft !== null ? parsePlaceText(draft) : null;
+  const matches = useMemo(
+    () => (typed && typed.kind === "name" && typed.query.length >= 2 && load.state === "ok" ? searchStations(load.value.stations, typed.query, 8) : []),
+    [typed, load],
+  );
+
   function apply(value: string) {
-    const p = parseAt(value);
-    if (!p) {
-      setGeoMsg("Type latitude and longitude as two numbers with a comma, for example 49.2827,-123.1207.");
+    const p = parsePlaceText(value);
+    if (p.kind === "name") {
+      if (p.query.length < 2) setGeoMsg("Type a station name, or latitude and longitude, for example 49.2827, -123.1207.");
+      else if (load.state === "ok" && searchStations(load.value.stations, p.query, 1).length === 0) setGeoMsg(`No station is named like "${p.query}".`);
+      else setGeoMsg(null);
       return;
     }
     setGeoMsg(null);
@@ -71,7 +80,7 @@ export function FindPlace() {
 
   return (
     <div className="oi-page">
-      <PageHead title="Place" lede="Click the map or enter coordinates to find the nearest ECCC stations." />
+      <PageHead title="Place" lede="Search a station, or click the map." />
 
       <section aria-label="Your place" className="mt-4">
         <form
@@ -83,14 +92,18 @@ export function FindPlace() {
         >
           <div>
             <label htmlFor="at" className="oi-label">
-              Latitude, longitude
+              Station name or lat, lon
             </label>
             <input
               id="at"
-              className="oi-field tnum w-64 max-w-full"
-              inputMode="decimal"
+              className="oi-field w-72 max-w-full"
+              inputMode="text"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
               autoComplete="off"
-              placeholder="49.2827,-123.1207"
+              placeholder="Hope, or 49.28, -123.12"
               value={shown}
               onChange={(e) => setDraft(e.target.value)}
               aria-invalid={atBad || undefined}
@@ -109,9 +122,20 @@ export function FindPlace() {
             <Segmented name="radius" label="Search radius in kilometres" value={String(radius)} options={RADII_KM.map((r) => ({ value: String(r), label: `${r} km` }))} onChange={(v) => set({ r: v === String(DEFAULT_RADIUS_KM) ? null : v })} />
           </div>
         </form>
+        {matches.length > 0 && (
+          <ul className="mt-2" aria-label="Stations that match">
+            {matches.map((m) => (
+              <li key={m.id}>
+                <Link className="oi-link oi-standalone-link" href={`/station/${encodeURIComponent(m.id)}${qs ? `?${qs}` : ""}`}>
+                  {titleCase(m.name)} ({m.prov}) <span className="tnum text-muted">{m.id}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
         {(atBad || geoMsg || !at) && (
           <p className="oi-aside mt-2" role="status">
-            {atBad ? "That location in the address could not be read. Type it again as latitude,longitude." : geoMsg ?? "Try: "}
+            {atBad ? "That location in the address could not be read. Type it again as latitude, longitude." : geoMsg ?? "Try: "}
             {!atBad && !geoMsg &&
               EXAMPLES.map((x) => (
                 <button key={x.name} type="button" className="oi-link-btn" onClick={() => set({ at: formatAt(x.lat, x.lon) })}>
@@ -136,7 +160,7 @@ export function FindPlace() {
         {load.state === "ok" && at && near.length > 0 && (
           <>
             {near.some((n) => n.outsideRadius) && <p className="oi-aside mb-2">No station lies inside {radius} km, so the three nearest are shown. They may not describe the rain at your place.</p>}
-            <div className="oi-scroll" tabIndex={0} role="region" aria-label="Nearest IDF stations">
+            <div className="oi-scroll oi-near-table" tabIndex={0} role="region" aria-label="Nearest IDF stations">
               <table className="oi-table tnum">
                 <thead>
                   <tr>
@@ -160,7 +184,10 @@ export function FindPlace() {
                   {near.map((n) => (
                     <tr key={n.id}>
                       <th scope="row" className="!font-medium" style={{ fontFamily: "var(--font-sans)" }}>
-                        {n.name} <span className="text-muted">({n.prov})</span>
+                        <Link className="oi-link" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>
+                          {n.name}
+                        </Link>{" "}
+                        <span className="text-muted">({n.prov})</span>
                       </th>
                       <td>{n.id}</td>
                       <td>{n.distanceKm.toFixed(1)}</td>
@@ -174,6 +201,9 @@ export function FindPlace() {
                         </Link>{" "}
                         <Link className="oi-link" href={`/compare?station=${encodeURIComponent(n.id)}&${qs}`}>
                           Compare
+                        </Link>{" "}
+                        <Link className="oi-link" href={`/design-storm?station=${encodeURIComponent(n.id)}&${qs}`}>
+                          Storm
                         </Link>
                       </td>
                     </tr>
@@ -181,6 +211,26 @@ export function FindPlace() {
                 </tbody>
               </table>
             </div>
+            <ul className="oi-near-list" aria-label="Nearest IDF stations">
+              {near.map((n) => (
+                <li key={n.id}>
+                  <Link className="oi-link oi-near-name" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>
+                    {titleCase(n.name)} ({n.prov})
+                  </Link>
+                  <div className="oi-near-meta tnum">
+                    {n.distanceKm.toFixed(1)} km {n.compass}, {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years
+                  </div>
+                  <div className="oi-near-links">
+                    <Link className="oi-link oi-standalone-link" href={`/compare?station=${encodeURIComponent(n.id)}&${qs}`}>
+                      Compare
+                    </Link>
+                    <Link className="oi-link oi-standalone-link" href={`/design-storm?station=${encodeURIComponent(n.id)}&${qs}`}>
+                      Storm
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
             <p className="oi-aside mt-2">Distances are approximate: ECCC rounds station coordinates to the minute (about 1 to 2 km). Direction is from your place.</p>
           </>
         )}

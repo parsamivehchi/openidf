@@ -1,6 +1,7 @@
 // Files for a design storm: EPA SWMM 5 rain gauge time series, CSV and JSON. Every file opens with
 // the source, method, return period, duration, step, units, build and "Not a design value".
 // Plain module. Dashes are written as plain hyphens.
+import { reversals } from "./methods.ts";
 import type { Storm } from "./methods.ts";
 import type { StormSource } from "./sources.ts";
 import { CHOW, KEIFER_CHU } from "./references.ts";
@@ -20,6 +21,16 @@ export interface ExportContext {
   build: string;
 }
 
+/** Said on the page and in every file when a climate scenario is on. */
+export const CLIMATE_NOTE = "Under 24 h, OpenIDF applies the GHD 24 h multiplier. GHD gives multipliers for 24, 48 and 72 h only.";
+
+/** Said under the chart and in every file when a published-curve Chicago storm has small steps away from the peak. */
+export const REVERSAL_NOTE = "Small steps away from the peak sit where the curve passes a published duration.";
+export function reversalNote(storm: Storm, source: StormSource, curveKind: "published" | "fit"): string | null {
+  if (curveKind !== "published" || reversals(storm).length === 0) return null;
+  return `${REVERSAL_NOTE}${source.fit ? " Use Fitted for a smooth storm." : ""}`;
+}
+
 export function txt(s: string): string {
   return String(s).replace(new RegExp("[\\u2013\\u2014]", "g"), "-").replace(/\s+/g, " ").trim();
 }
@@ -35,6 +46,12 @@ export function methodName(m: Storm["method"]): string {
   return m === "chicago" ? `Chicago (${KEIFER_CHU.short})` : "Alternating block";
 }
 
+/** Minutes from the start as a clock reading: 570 -> "9:30", 715 -> "11:55". Files keep minutes. */
+export function hm(min: number): string {
+  const t = Math.round(min);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+}
+
 function hours(min: number): string {
   return `${fmt(min / 60, 3)} h`;
 }
@@ -42,7 +59,12 @@ function hours(min: number): string {
 export function headerLines(storm: Storm, c: ExportContext): string[] {
   const L: string[] = [];
   c.source.provenance.forEach((p, i) => L.push(i === 0 ? `Source: ${txt(p)}` : txt(p)));
-  L.push(`Curve: ${c.curveKind === "published" ? "published depths joined in log-log" : "ECCC fitted relation R = A * T^B (Table 3)"}`);
+  L.push(`Curve: ${c.curveKind === "published" ? `${c.source.climate ? "climate-adjusted" : "published"} depths joined in log-log` : "ECCC fitted relation R = A * T^B (Table 3)"}`);
+  const cl = c.source.climate;
+  if (cl) {
+    L.push(`Climate: ${cl.scenario} scenario, ${cl.horizon} horizon (${cl.years}); multipliers ${cl.multipliers.map((m) => `${m.duration.replace("hr", " h")} ${m.value === null ? "n/a" : fmt(m.value, 3)}`).join(", ")}`);
+    L.push(CLIMATE_NOTE);
+  }
   L.push(`Method: ${methodName(storm.method)}${storm.peakR === null ? "" : `, peak position r = ${fmt(storm.peakR, 3)} (0 = start, 1 = end)`}`);
   L.push(`Reference: ${storm.method === "chicago" ? `${KEIFER_CHU.full} ${KEIFER_CHU.url}` : CHOW.full}`);
   L.push(`Return period: ${c.source.returnPeriod} years`);
@@ -51,6 +73,8 @@ export function headerLines(storm: Storm, c: ExportContext): string[] {
   L.push("Units: depth in mm per step, intensity in mm/h");
   L.push(`IDF depth for the duration on the curve used: ${fmt(c.referenceMm, 3)} mm; storm total: ${fmt(storm.totalMm, 3)} mm`);
   if (c.curveKind === "fit") L.push(`Published depth for the same duration: ${fmt(c.publishedMm, 3)} mm (the fitted relation does not reproduce it exactly)`);
+  const rn = reversalNote(storm, c.source, c.curveKind);
+  if (rn) L.push(rn);
   if (storm.extendedBelowMin) L.push("The curve's first published slope was carried below the shortest published duration for the part of the storm nearest the peak.");
   L.push(`Build: ${txt(c.build)}`);
   L.push(NOT_DESIGN);
@@ -125,6 +149,9 @@ export function json(storm: Storm, c: ExportContext): string {
         source: c.source.provenance.map(txt),
         label: txt(c.source.label),
         curve: c.curveKind,
+        climate: c.source.climate
+          ? { scenario: c.source.climate.scenario, horizon: c.source.climate.horizon, horizonYears: c.source.climate.years, multipliers: Object.fromEntries(c.source.climate.multipliers.map((m) => [m.duration, m.value])), note: CLIMATE_NOTE }
+          : null,
         method: storm.method,
         peakPosition: storm.peakR,
         returnPeriodYears: c.source.returnPeriod,
@@ -134,6 +161,7 @@ export function json(storm: Storm, c: ExportContext): string {
         idfDepthMm: c.referenceMm,
         publishedDepthMm: c.publishedMm,
         totalMm: storm.totalMm,
+        note: reversalNote(storm, c.source, c.curveKind),
         extendedBelowShortestPublished: storm.extendedBelowMin,
         steps: storm.steps.map((s) => ({ startMin: s.startMin, endMin: s.endMin, depthMm: Number(fmt(s.depthMm, 4)), intensityMmH: Number(fmt(s.intensityMmH, 4)), cumulativeMm: Number(fmt(s.cumMm, 4)) })),
       },

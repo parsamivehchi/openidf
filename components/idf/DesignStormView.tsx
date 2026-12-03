@@ -9,28 +9,32 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { Download } from "lucide-react";
-import { Block, Gap, PageHead, download, endSentence } from "@/components/ui";
+import { useMemo, useState } from "react";
+import { Check, Copy, Download } from "lucide-react";
+import { Block, Gap, PageHead, download, endSentence, rpOptions } from "@/components/ui";
 import { Details } from "@/components/Disclosure";
 import { HyetoChart } from "@/components/idf/HyetoChart";
 import { Segmented } from "@/components/shell/Segmented";
-import { useIdfStation } from "@/components/useIdf";
+import { useIdfIndex, useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildStormSpec } from "@/lib/share/build/storm";
 import { stationIdOk } from "@/lib/idf/data";
+import { exactStation, matchStations } from "@/lib/idf/match";
 import { formatAt, parseAt } from "@/lib/geo";
 import { HORIZONS, RETURN_PERIODS, SCENARIOS, ZONES } from "@/lib/ghd/ghd-idf";
 import { files } from "@/lib/design-storm";
+import { CLIMATE_NOTE, REVERSAL_NOTE, hm, reversalNote, NOMINAL_START } from "@/lib/design-storm/export";
+import { horizonLabel, scenarioLabel } from "@/lib/design-storm/sources";
+import { titleCase } from "@/lib/share/format";
 import { resolveStorm } from "@/lib/design-storm/resolve";
 import { CHOW, KEIFER_CHU } from "@/lib/design-storm/references";
 import { BUILD, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
 
 /** One labelled select: the same control for every list of numbers, so seven return periods never wrap. */
-function Pick({ id, label, value, options, onChange }: { id: string; label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
+function Pick({ id, label, value, options, onChange, hint, wide }: { wide?: boolean; id: string; label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; hint?: string }) {
   return (
-    <div>
+    <div className={wide ? "oi-pick-wide" : undefined}>
       <label className="oi-label" htmlFor={id}>
         {label}
       </label>
@@ -41,14 +45,121 @@ function Pick({ id, label, value, options, onChange }: { id: string; label: stri
           </option>
         ))}
       </select>
+      {hint && <p className="oi-aside mt-1">{hint}</p>}
     </div>
+  );
+}
+
+/** Copies one value to the clipboard and says so. Quiet when the browser refuses. */
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="oi-btn"
+      aria-label={label}
+      onClick={() => {
+        try {
+          void navigator.clipboard.writeText(text).then(
+            () => {
+              setDone(true);
+              setTimeout(() => setDone(false), 1500);
+            },
+            () => {},
+          );
+        } catch {
+          /* clipboard not available */
+        }
+      }}
+    >
+      {done ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />} {done ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+/** The source choice: a station by name or id (the same list Compare uses), or a Metro Vancouver zone. */
+function SourceChooser({ atQuery }: { atQuery: string }) {
+  const set = useSetParams();
+  const { load: idx } = useIdfIndex();
+  const [typed, setTyped] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const stations = useMemo(() => (idx.state === "ok" ? idx.value.stations : []), [idx]);
+
+  /** While typing, only an exact label or id selects (a datalist pick); Enter takes the first partial match. */
+  function choose(text: string, partial = false) {
+    const hit = partial ? matchStations(stations, text, 1)[0] : exactStation(stations, text);
+    if (hit) {
+      setMsg(null);
+      set({ station: hit.id, zone: null });
+      return true;
+    }
+    return false;
+  }
+
+  return (
+    <Block id="source" title="Source">
+      <div className="oi-controls">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const v = typed.trim();
+            if (v === "") return;
+            if (choose(v, true)) return;
+            if (idx.state !== "ok" && stationIdOk(v)) {
+              set({ station: v, zone: null });
+              return;
+            }
+            setMsg("No station matches.");
+          }}
+        >
+          <label className="oi-label" htmlFor="station-pick">
+            Station
+          </label>
+          <input
+            id="station-pick"
+            className="oi-field w-72 max-w-full"
+            list="storm-station-list"
+            value={typed}
+            onChange={(e) => {
+              setTyped(e.target.value);
+              setMsg(null);
+              choose(e.target.value);
+            }}
+            placeholder={idx.state === "loading" ? "Loading stations..." : "Type a name, e.g. Hope"}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+          />
+          <datalist id="storm-station-list">
+            {stations.map((s) => (
+              <option key={s.id} value={`${s.name} (${s.id})`} />
+            ))}
+          </datalist>
+        </form>
+        <div>
+          <span className="oi-label">Metro Vancouver zone</span>
+          <Segmented name="zonepick" label="GHD rainfall zone" value={"" as string} options={ZONES.map((z) => ({ value: z, label: z }))} onChange={(v) => set({ zone: v, station: null })} />
+        </div>
+      </div>
+      {msg && (
+        <p className="oi-aside mt-2" role="status">
+          {msg}
+        </p>
+      )}
+      <div className="oi-chip-row">
+        <Link className="oi-chip" href={`/${atQuery}`}>
+          Find a station
+        </Link>
+      </div>
+    </Block>
   );
 }
 
 export function DesignStormView() {
   const sp = useSearchParams();
   const set = useSetParams();
-  const [idDraft, setIdDraft] = useState("");
   const at = parseAt(sp.get("at"));
   const stationParam = sp.get("station");
   const zoneRaw = sp.get("zone");
@@ -73,38 +184,7 @@ export function DesignStormView() {
 
   const head = <PageHead title="Design storm" lede="Build a design storm from a published IDF curve." />;
 
-  const chooser = (
-    <Block id="source" title="Source">
-      <div className="oi-controls">
-        <div>
-          <span className="oi-label">Metro Vancouver zone</span>
-          <Segmented name="zonepick" label="GHD rainfall zone" value={"" as string} options={ZONES.map((z) => ({ value: z, label: z }))} onChange={(v) => set({ zone: v, station: null })} />
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const v = idDraft.trim();
-            if (v) set({ station: v, zone: null });
-          }}
-        >
-          <label className="oi-label" htmlFor="station-id">
-            ECCC station id
-          </label>
-          <div className="flex gap-2">
-            <input id="station-id" className="oi-field tnum" value={idDraft} onChange={(e) => setIdDraft(e.target.value)} placeholder="1113543" inputMode="text" autoComplete="off" spellCheck={false} />
-            <button type="submit" className="oi-btn oi-btn-primary">
-              Use station
-            </button>
-          </div>
-        </form>
-      </div>
-      <div className="oi-chip-row">
-        <Link className="oi-chip" href={`/${at ? `?at=${formatAt(at.lat, at.lon)}` : ""}`}>
-          Find a station
-        </Link>
-      </div>
-    </Block>
-  );
+  const chooser = <SourceChooser atQuery={at ? `?at=${formatAt(at.lat, at.lon)}` : ""} />;
 
   if (kind === null) {
     return (
@@ -156,19 +236,36 @@ export function DesignStormView() {
   const ctx = { source, curveKind, referenceMm, publishedMm, build: `openidf v${VERSION} (${BUILD})` };
   const useFit = curveKind === "fit";
 
+  const blockTitle =
+    kind === "eccc" && load.state === "ok" ? (
+      <>
+        {titleCase(load.value.station.name)} <span className="tnum text-muted">({stationId})</span>
+      </>
+    ) : (
+      source.label
+    );
+  const revNote = storm ? reversalNote(storm, source, curveKind) : null;
+  const gauge = files.swmmStation(source.slug);
+  const startText = `${NOMINAL_START.year}-${String(NOMINAL_START.month).padStart(2, "0")}-${String(NOMINAL_START.day).padStart(2, "0")} ${String(NOMINAL_START.hour).padStart(2, "0")}:${String(NOMINAL_START.minute).padStart(2, "0")}`;
+
   const back = kind === "eccc" ? `/station/${encodeURIComponent(source.slug.replace(/^eccc_/, ""))}${at ? `?at=${formatAt(at.lat, at.lon)}` : ""}` : `/metro-vancouver?zone=${zoneRaw}`;
 
   return (
     <div className="oi-page">
       {head}
 
-      <Block id="source" title={source.label} aside={<Link className="oi-link oi-standalone-link" href={back}>{kind === "eccc" ? "View station" : "View zone"}</Link>}>
+      <Block id="source" title={blockTitle} aside={<Link className="oi-link oi-standalone-link" href={back}>{kind === "eccc" ? "View station" : "View zone"}</Link>}>
+        {kind === "ghd" && (
+          <Details summary={`GHD zone ${zoneRaw ?? "1"}, change`} className="!mt-0 mb-3">
+            <Segmented name="zone" label="GHD rainfall zone" value={zoneRaw ?? "1"} options={ZONES.map((z) => ({ value: z, label: z }))} onChange={(v) => set({ zone: v })} />
+          </Details>
+        )}
         <div className="oi-selects">
-          <Pick id="rp" label="Return period" value={String(rp)} options={rps.map((x) => ({ value: String(x), label: `${x} y` }))} onChange={(v) => set({ rp: v === "100" ? null : v })} />
+          <Pick id="rp" label="Return period" value={String(rp)} options={rpOptions(rps)} wide onChange={(v) => set({ rp: v === "100" ? null : v })} />
           <Pick id="dur" label="Total duration" value={String(dur)} options={durations.map((x) => ({ value: String(x), label: `${x} h` }))} onChange={(v) => set({ dur: v === "24" ? null : v })} />
-          <Pick id="step" label="Time step" value={String(step)} options={steps.map((x) => ({ value: String(x), label: `${x} min` }))} onChange={(v) => set({ step: v === "15" ? null : v })} />
+          <Pick id="step" label="Time step" value={String(step)} options={steps.map((x) => ({ value: String(x), label: `${x} min` }))} onChange={(v) => set({ step: v === "15" ? null : v })} hint="Shorter step, sharper peak." />
         </div>
-        <div className="oi-controls mt-3">
+        <div className="oi-controls oi-controls-top mt-3">
           <div>
             <span className="oi-label">Method</span>
             <Segmented
@@ -185,9 +282,19 @@ export function DesignStormView() {
           {method === "chicago" && (
             <div>
               <label className="oi-label" htmlFor="peak-r">
-                Peak at <span className="tnum">{Math.round(r * 100)}%</span>
+                Peak at <span className="tnum">{Math.round(r * 100)}%</span> of duration (r = <span className="tnum">{r.toFixed(2)}</span>)
               </label>
-              <input id="peak-r" type="range" min={0.1} max={0.9} step={0.05} value={r} onChange={(e) => set({ r: Number(e.target.value) === 0.4 ? null : e.target.value }, { replace: true })} className="oi-range" />
+              <input
+                id="peak-r"
+                type="range"
+                min={0.1}
+                max={0.9}
+                step={0.05}
+                value={r}
+                aria-valuetext={`Peak at ${Math.round(r * 100)}% of duration (r = ${r.toFixed(2)})`}
+                onChange={(e) => set({ r: Number(e.target.value) === 0.4 ? null : e.target.value }, { replace: true })}
+                className="oi-range"
+              />
             </div>
           )}
           {kind === "ghd" && (
@@ -198,23 +305,20 @@ export function DesignStormView() {
                   name="scen"
                   label="GHD climate scenario"
                   value={scen ?? "none"}
-                  options={[{ value: "none", label: "Current" }, ...SCENARIOS.map((s) => ({ value: s, label: s }))]}
+                  options={[{ value: "none", label: "Current" }, ...SCENARIOS.map((s) => ({ value: s, label: scenarioLabel(s) }))]}
                   onChange={(v) => set({ scen: v === "none" ? null : v })}
                 />
               </div>
               {scen && (
                 <div>
                   <span className="oi-label">Horizon</span>
-                  <Segmented name="hor" label="GHD horizon" value={hor} options={HORIZONS.map((x) => ({ value: x, label: x }))} onChange={(v) => set({ hor: v === "midterm" ? null : v })} />
+                  <Segmented name="hor" label="GHD horizon" value={hor} options={HORIZONS.map((x) => ({ value: x, label: horizonLabel(x) }))} onChange={(v) => set({ hor: v === "midterm" ? null : v })} />
                 </div>
               )}
-              <div>
-                <span className="oi-label">Zone</span>
-                <Segmented name="zone" label="GHD rainfall zone" value={zoneRaw ?? "1"} options={ZONES.map((z) => ({ value: z, label: z }))} onChange={(v) => set({ zone: v })} />
-              </div>
             </>
           )}
         </div>
+        {kind === "ghd" && scen && <p className="oi-aside mt-2">{CLIMATE_NOTE}</p>}
         {kind === "eccc" && source.fit && (
           <Details summary="More options" hint={useFit ? "Fitted curve" : "Published depths"} defaultOpen={useFit}>
             <span className="oi-label">Curve</span>
@@ -239,17 +343,31 @@ export function DesignStormView() {
         <>
           <Block id="storm" title="Storm" aside={method === "chicago" ? "Chicago (Keifer and Chu, 1957)" : "Alternating block"}>
             <HyetoChart storm={storm} title={`${source.label}: ${rp} year, ${dur} hour ${method === "chicago" ? "Chicago" : "alternating block"} storm, rain depth per ${step} minutes and cumulative depth`} />
+            {revNote && (
+              <p className="oi-aside mt-2">
+                {REVERSAL_NOTE}
+                {source.fit && (
+                  <>
+                    {" "}Use{" "}
+                    <button type="button" className="oi-link-btn" onClick={() => set({ curve: "fit" })}>
+                      Fitted
+                    </button>{" "}
+                    for a smooth storm.
+                  </>
+                )}
+              </p>
+            )}
             <dl className="oi-stats tnum">
               <div className="oi-stat">
                 <dt>Total</dt>
                 <dd>{storm.totalMm.toFixed(2)} mm</dd>
               </div>
               <div className="oi-stat">
-                <dt>Peak step</dt>
+                <dt>Peak intensity</dt>
                 <dd>
-                  {storm.peakStep.depthMm.toFixed(2)} mm{" "}
+                  {storm.peakStep.intensityMmH.toFixed(1)} mm/h{" "}
                   <small>
-                    in {step} min ({storm.peakStep.intensityMmH.toFixed(1)} mm/h), from {(storm.peakStep.startMin / 60).toFixed(2)} h
+                    {storm.peakStep.depthMm.toFixed(2)} mm in {step} min, at {hm(storm.peakStep.startMin)}
                   </small>
                 </dd>
               </div>
@@ -258,7 +376,7 @@ export function DesignStormView() {
                 <dd>
                   {referenceMm.toFixed(2)} mm{" "}
                   <small>
-                    {curveKind === "fit" ? "fitted" : "published"} curve, {Math.abs(storm.totalMm - referenceMm) <= 0.1 ? "matched to within 0.1 mm" : "NOT matched"}
+                    {curveKind === "fit" ? "fitted" : source.climate ? "climate-adjusted" : "published"} curve, {Math.abs(storm.totalMm - referenceMm) <= 0.1 ? "matched to within 0.1 mm" : "NOT matched"}
                   </small>
                 </dd>
               </div>
@@ -280,8 +398,7 @@ export function DesignStormView() {
                 <caption className="sr-only">Design storm: time, depth, intensity and cumulative depth for each step</caption>
                 <thead>
                   <tr>
-                    <th scope="col">From (h)</th>
-                    <th scope="col">To (h)</th>
+                    <th scope="col">Time</th>
                     <th scope="col">Depth (mm)</th>
                     <th scope="col">Intensity (mm/h)</th>
                     <th scope="col">Total so far (mm)</th>
@@ -290,8 +407,7 @@ export function DesignStormView() {
                 <tbody>
                   {storm.steps.map((s) => (
                     <tr key={s.index}>
-                      <th scope="row">{(s.startMin / 60).toFixed(2)}</th>
-                      <td>{(s.endMin / 60).toFixed(2)}</td>
+                      <th scope="row">{hm(s.startMin)} to {hm(s.endMin)}</th>
                       <td className={s.index === storm.peakStep.index ? "is-focus" : undefined}>{s.depthMm.toFixed(2)}</td>
                       <td>{s.intensityMmH.toFixed(1)}</td>
                       <td>{s.cumMm.toFixed(2)}</td>
@@ -315,10 +431,33 @@ export function DesignStormView() {
                 <Download size={15} aria-hidden /> JSON
               </button>
             </div>
-            <p className="oi-aside mt-2">Set rain format to VOLUME, interval {step} min.</p>
-            <Details summary="SWMM setup">
-              <p className="oi-aside">
-                Add the file as a rain gauge time series with a file source. The start date, 2000-01-01, is a stand-in because a design storm has no calendar date. Each file starts with its source, method, return period, duration, step, units and build.
+            <Details summary="SWMM rain gauge setup" defaultOpen>
+              <dl className="oi-kv">
+                <div>
+                  <dt>Rain format</dt>
+                  <dd>VOLUME</dd>
+                </div>
+                <div>
+                  <dt>Interval</dt>
+                  <dd className="tnum">{hm(step)}</dd>
+                </div>
+                <div>
+                  <dt>Data source</dt>
+                  <dd>FILE</dd>
+                </div>
+                <div>
+                  <dt>Station ID</dt>
+                  <dd>
+                    <span className="tnum">{gauge}</span> <CopyButton text={gauge} label="Copy the SWMM station ID" />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Rain units</dt>
+                  <dd>MM</dd>
+                </div>
+              </dl>
+              <p className="oi-aside mt-2">
+                Start the simulation at <span className="tnum">{startText}</span>.
               </p>
             </Details>
           </Block>

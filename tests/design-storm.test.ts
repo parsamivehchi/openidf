@@ -5,7 +5,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { alternatingBlock, chicago, ecccSource, files, fitCurve, ghdSource, publishedCurve } from "../lib/design-storm/index.ts";
+import { alternatingBlock, chicago, ecccSource, files, fitCurve, ghdSource, publishedCurve, reversals } from "../lib/design-storm/index.ts";
 import { parseStationFile } from "../lib/idf/data.ts";
 
 const f = parseStationFile(JSON.parse(readFileSync(new URL("./fixtures/idf/v3-40/stations/1113543.json", import.meta.url), "utf8")));
@@ -125,5 +125,55 @@ describe("exports", () => {
   it("no en or em dashes in any file", () => {
     const re = new RegExp("[\\u2013\\u2014]");
     for (const text of [files.swmmDat(storm, ctx), files.csv(storm, ctx), files.json(storm, ctx)]) assert.ok(!re.test(text));
+  });
+});
+
+describe("Chicago reversals", () => {
+  const src = ecccSource(meta, station, 100);
+  const r = 0.4;
+  const D = 1440;
+  it("the fitted curve gives a storm that only falls away from the peak, at every step", () => {
+    assert.ok(src.fit);
+    for (const step of [5, 10, 15, 30, 60]) assert.deepEqual(reversals(chicago(src.fit!, D, step, r)), [], `step ${step}`);
+  });
+  it("on the published curve each reversal sits where the stretched duration crosses a published duration", () => {
+    let total = 0;
+    for (const step of [5, 15]) {
+      const s = chicago(src.published, D, step, r);
+      const tp = r * D;
+      for (const i of reversals(s)) {
+        const t = s.steps[i].startMin;
+        const stretched = t <= tp ? (tp - t) / r : (t - tp) / (1 - r);
+        const slack = step / Math.min(r, 1 - r) + 1e-6;
+        assert.ok(src.publishedMinutes.some((m) => Math.abs(m - stretched) <= slack), `step ${step}, t=${t}, stretched=${stretched}`);
+        total++;
+      }
+    }
+    assert.ok(total > 0, "the published curve is expected to show reversals for this station");
+  });
+  it("the export carries the sentence only for a published Chicago storm that has reversals", () => {
+    const s = chicago(src.published, D, 5, r);
+    const ctx = { source: src, curveKind: "published" as const, referenceMm: 1, publishedMm: 1, build: "t" };
+    assert.ok(files.csv(s, ctx).includes("Small steps away from the peak"));
+    assert.ok(files.json(s, ctx).includes("Small steps away from the peak"));
+    const sf = chicago(src.fit!, D, 5, r);
+    assert.ok(!files.csv(sf, { ...ctx, curveKind: "fit" }).includes("Small steps away"));
+  });
+});
+
+describe("climate scenario export", () => {
+  const g = ghdSource("1", 100, { scenario: "high", horizon: "midterm" });
+  const s = chicago(g.published, 1440, 15, 0.4);
+  const ctx = { source: g, curveKind: "published" as const, referenceMm: g.published.depth(1440), publishedMm: g.published.depth(1440), build: "t" };
+  it("says what happens under 24 h in every file and lists the multipliers from the data", () => {
+    for (const text of [files.swmmDat(s, ctx), files.csv(s, ctx), files.json(s, ctx)]) assert.ok(text.includes("Under 24 h, OpenIDF applies the GHD 24 h multiplier"));
+    const j = JSON.parse(files.json(s, ctx));
+    assert.equal(j.climate.scenario, "high");
+    assert.equal(typeof j.climate.multipliers["24hr"], "number");
+    assert.ok(g.climate && g.climate.multipliers.length === 3);
+  });
+  it("a current-climate source has none of it", () => {
+    const c = ghdSource("1", 100, { scenario: null, horizon: null });
+    assert.ok(!files.csv(chicago(c.published, 1440, 15, 0.4), { ...ctx, source: c }).includes("Under 24 h"));
   });
 });

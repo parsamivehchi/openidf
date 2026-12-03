@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseIndex, parseStationFile, readIndex } from "../lib/idf/data.ts";
-import { nearest } from "../lib/idf/near.ts";
+import { nearest, parsePlaceText, searchStations } from "../lib/idf/near.ts";
 import { compareGrids, ratio } from "../lib/compare.ts";
 import { currentGrid } from "../lib/ghd/ghd-idf.ts";
 
@@ -70,5 +70,21 @@ describe("station CSV", () => {
     assert.ok(lines.includes("# Not a design value: check with a qualified professional."));
     assert.equal(lines.find((l) => l.startsWith("5 min"))!, "5 min,,,,,,,");
     assert.ok(!/[\u2013\u2014]/.test(csv));
+  });
+});
+
+describe("place search", () => {
+  it("two numbers with a comma or a space are a place, anything else is a name", () => {
+    assert.deepEqual(parsePlaceText("49.28, -123.12"), { kind: "coords", lat: 49.28, lon: -123.12 });
+    assert.deepEqual(parsePlaceText("49.28 -123.12"), { kind: "coords", lat: 49.28, lon: -123.12 });
+    assert.deepEqual(parsePlaceText(" Hope "), { kind: "name", query: "Hope" });
+    assert.equal(parsePlaceText("95, 10").kind, "name");
+  });
+  it("finds stations by part of the name, starts first, and returns none for nonsense", () => {
+    const hits = searchStations(stations, "hope");
+    assert.ok(hits.length > 0 && hits.every((s) => s.name.toLowerCase().includes("hope")));
+    assert.ok(hits.length <= 8);
+    assert.equal(searchStations(stations, "zzzzqqq").length, 0);
+    assert.equal(searchStations(stations, "   ").length, 0);
   });
 });

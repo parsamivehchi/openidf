@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { durationLabel } from "@/lib/compare";
 import { num } from "@/lib/num";
+import { aepLabelFor } from "@/lib/ghd/ghd-idf";
 import { NOT_DESIGN_SHORT, NOT_DESIGN_VALUE } from "@/lib/suite";
 
 /** Page title, the "Not a design value" badge beside it, and one short line under it. */
-export function PageHead({ title, lede, tag }: { title: ReactNode; lede?: ReactNode; tag?: ReactNode }) {
+export function PageHead({ title, lede, tag, action }: { title: ReactNode; lede?: ReactNode; tag?: ReactNode; /** One primary action, beside the title. */ action?: ReactNode }) {
   return (
     <>
       <div className="oi-head">
@@ -16,6 +17,7 @@ export function PageHead({ title, lede, tag }: { title: ReactNode; lede?: ReactN
           <span className="sr-only">{NOT_DESIGN_VALUE} </span>
           <span aria-hidden>{NOT_DESIGN_SHORT}</span>
         </span>
+        {action && <div className="oi-head-action">{action}</div>}
       </div>
       {lede && <p className="oi-lede">{lede}</p>}
     </>
@@ -38,6 +40,17 @@ export function Block({ id, title, aside, label, children }: { id: string; title
       {children}
     </section>
   );
+}
+
+/** "100 y (1% AEP)" when the return period has an annual exceedance probability on record, else "100 y". Every return period list uses this one. */
+export function rpLabel(years: number): string {
+  const aep = aepLabelFor(years);
+  return aep ? `${years} y (${aep} AEP)` : `${years} y`;
+}
+
+/** Options for a return period select, one wording on every page. */
+export function rpOptions(years: number[]): { value: string; label: string }[] {
+  return years.map((y) => ({ value: String(y), label: rpLabel(y) }));
 }
 
 /** Adds a full stop to an error message that has none, so the sentence after it does not run on. */

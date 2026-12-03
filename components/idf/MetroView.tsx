@@ -9,14 +9,14 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
-import { Block, PageHead, ValueTable, download, num } from "@/components/ui";
+import { Block, PageHead, ValueTable, download, num, rpLabel } from "@/components/ui";
 import { Details, ZoneCaveat } from "@/components/Disclosure";
 import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useSetParams } from "@/components/useQuery";
 import { durationLabel } from "@/lib/compare";
 import {
-  AEP_LABELS, DELTA_DURATIONS, DELTA_SOURCE, DURATION_MINUTES, GHD_CITATION, HORIZON_YEARS, IDF_SOURCE, RETURN_PERIODS, ZONES,
+  DELTA_DURATIONS, DELTA_SOURCE, DURATION_MINUTES, GHD_CITATION, HORIZON_YEARS, IDF_SOURCE, RETURN_PERIODS, ZONES,
   buildCsv, currentGrid, deltaGrid, futureGrid, indexRain,
 } from "@/lib/ghd/ghd-idf";
 import { useSharePage } from "@/components/share/ShareProvider";
@@ -87,9 +87,9 @@ export function MetroView() {
               </label>
               <select id="rp" className="oi-field" value={rp ? String(rp) : "all"} onChange={(e) => set({ rp: e.target.value === "all" ? null : e.target.value })}>
                 <option value="all">All return periods</option>
-                {RETURN_PERIODS.map((r, k) => (
+                {RETURN_PERIODS.map((r) => (
                   <option key={r} value={r}>
-                    {r} y ({AEP_LABELS[k]} AEP)
+                    {rpLabel(r)}
                   </option>
                 ))}
               </select>

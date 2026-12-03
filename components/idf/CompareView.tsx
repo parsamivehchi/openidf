@@ -8,7 +8,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
-import { Block, Gap, PageHead, ValueTable, download, endSentence, num } from "@/components/ui";
+import { Block, Gap, PageHead, ValueTable, download, endSentence, num, rpLabel } from "@/components/ui";
+import { titleCase } from "@/lib/share/format";
 import { Details, ZoneCaveat } from "@/components/Disclosure";
 import { IdfChart, Legend } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
@@ -135,7 +136,7 @@ export function CompareView() {
               <select id="rp" className="oi-field" value={rp} onChange={(e) => set({ rp: e.target.value === "100" ? null : e.target.value })}>
                 {rps.map((r) => (
                   <option key={r} value={r}>
-                    {r} y
+                    {rpLabel(r)}
                   </option>
                 ))}
               </select>
@@ -182,7 +183,7 @@ export function CompareView() {
 
       {cmp && (
         <>
-          <Block id="chart" title={`${cmp.station.name} and zone ${zone}, ${rp} year return period`}>
+          <Block id="chart" title={`${titleCase(cmp.station.name)} and zone ${zone}, ${rp} year return period`}>
             {(() => {
               const row = cmp.c.rows.find((r) => r.minutes === 1440 && r.ratio[k] !== null) ?? [...cmp.c.rows].reverse().find((r) => r.ratio[k] !== null);
               const ratio = row ? row.ratio[k] : null;
@@ -195,7 +196,7 @@ export function CompareView() {
               );
             })()}
             <IdfChart
-              title={`${metric === "depth" ? "Rainfall depth" : "Rainfall intensity"} by duration: ${cmp.station.name} (ECCC) and GHD zone ${zone}`}
+              title={`${metric === "depth" ? "Rainfall depth" : "Rainfall intensity"} by duration: ${titleCase(cmp.station.name)} (ECCC) and GHD zone ${zone}`}
               unit={unit}
               minutes={cmp.c.rows.map((r) => r.minutes)}
               decimals={1}

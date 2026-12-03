@@ -1,6 +1,6 @@
 // Stations near a point, from the index. Distances are approximate: the files give coordinates to
 // the whole minute (about 1 to 2 km). Plain module.
-import { bearingDeg, compass, distanceKm } from "../geo.ts";
+import { bearingDeg, compass, distanceKm, parseAt } from "../geo.ts";
 import type { IdfStationSummary } from "./types.ts";
 
 export interface Near extends IdfStationSummary {
@@ -21,4 +21,31 @@ export function nearest(stations: IdfStationSummary[], lat: number, lon: number,
   while (inside < all.length && all[inside].distanceKm <= radiusKm) inside++;
   if (inside >= 3) return all.slice(0, Math.min(inside, limit));
   return all.slice(0, Math.min(3, limit, all.length)).map((c) => (c.distanceKm > radiusKm ? { ...c, outsideRadius: true } : c));
+}
+
+/** What a search box holds: a place as two numbers (comma or space between), or part of a station name. */
+export function parsePlaceText(text: string): { kind: "coords"; lat: number; lon: number } | { kind: "name"; query: string } {
+  const t = text.trim();
+  const direct = parseAt(t);
+  if (direct) return { kind: "coords", ...direct };
+  const m = /^(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)$/.exec(t);
+  if (m) {
+    const p = parseAt(`${m[1]},${m[2]}`);
+    if (p) return { kind: "coords", ...p };
+  }
+  return { kind: "name", query: t };
+}
+
+/** Stations whose name holds every word typed, names that start with the text first, then by name. */
+export function searchStations(stations: IdfStationSummary[], query: string, limit = 8): IdfStationSummary[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const q = words.join(" ");
+  return stations
+    .filter((s) => {
+      const n = s.name.toLowerCase();
+      return words.every((w) => n.includes(w));
+    })
+    .sort((a, b) => Number(b.name.toLowerCase().startsWith(q)) - Number(a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1))
+    .slice(0, limit);
 }

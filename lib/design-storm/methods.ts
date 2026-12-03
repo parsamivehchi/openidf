@@ -117,3 +117,18 @@ export function alternatingBlock(curve: DepthCurve, durationMin: number, stepMin
 export function buildStorm(curve: DepthCurve, method: Method, durationMin: number, stepMin: number, r: number): Storm {
   return method === "chicago" ? chicago(curve, durationMin, stepMin, r) : alternatingBlock(curve, durationMin, stepMin);
 }
+
+/**
+ * Steps where the rain rises after the peak or falls before it (a Chicago storm should only fall away from
+ * the peak). Returns the step indexes. Always empty for the alternating block method, which is not a
+ * monotonic design.
+ */
+export function reversals(storm: Storm): number[] {
+  if (storm.method !== "chicago") return [];
+  const d = storm.steps.map((s) => s.depthMm);
+  const p = storm.peakStep.index;
+  const out: number[] = [];
+  for (let i = 1; i <= p; i++) if (d[i] < d[i - 1] - 1e-9) out.push(i);
+  for (let i = p + 1; i < d.length; i++) if (d[i] > d[i - 1] + 1e-9) out.push(i);
+  return out;
+}
