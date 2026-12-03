@@ -6,6 +6,7 @@ export const RELEASES: Release[] = [
     "heading": "2026-12-03",
     "date": "2026-12-03",
     "items": [
+      "Places in the United States: picking a place in the US now shows NOAA Atlas 14 for that point (intensity and depth for 5 minutes to 24 hours, 2 to 100 years, annual maximum series like the ECCC files), with the atlas volume, version and region, a link to the same place on NOAA's site, and \"Not a design value\". NOAA's numbers are a grid estimate, not a gauge, and the page says so. Washington and Oregon have no NOAA Atlas 14 estimate: the page says that plainly instead of only listing Canadian stations far away. Chicago is one of the places to try.",
       "Simpler pages: one short line under each title, a \"Not a design value\" badge beside it, extra options (return period, climate scenario, curve, station facts, sources, the full table) one tap away, one shared \"Why?\" for the zone caveat, a two-line footer, and 44 px tap targets on phones. Every source, licence, version and caveat is still on the page or one tap away."
     ]
   },

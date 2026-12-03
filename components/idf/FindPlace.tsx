@@ -11,6 +11,7 @@ import { Block, Gap, PageHead, endSentence } from "@/components/ui";
 import { ZoneCaveat } from "@/components/Disclosure";
 import { Segmented } from "@/components/shell/Segmented";
 import { SiteMap } from "@/components/idf/SiteMap";
+import { NoaaPoint, noaaShown, useNoaaPoint } from "@/components/idf/NoaaPoint";
 import { useIdfIndex } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
 import { formatAt, parseAt } from "@/lib/geo";
@@ -24,6 +25,7 @@ const EXAMPLES: { name: string; lat: number; lon: number }[] = [
   { name: "Vancouver", lat: 49.2827, lon: -123.1207 },
   { name: "Calgary", lat: 51.0447, lon: -114.0719 },
   { name: "Halifax", lat: 44.6488, lon: -63.5752 },
+  { name: "Chicago", lat: 41.8781, lon: -87.6298 },
 ];
 
 export function FindPlace() {
@@ -39,6 +41,9 @@ export function FindPlace() {
 
   const near = useMemo(() => (load.state === "ok" && at ? nearest(load.value.stations, at.lat, at.lon, radius, 10) : []), [load, at, radius]);
   const site = useMemo(() => (at ? { lat: at.lat, lon: at.lon } : null), [at]);
+  // NOAA Atlas 14 for places in the United States, where no ECCC station describes the rain.
+  const noaa = useNoaaPoint(site);
+  const noaaCovered = noaa.load.state === "ok" && noaa.load.value.point.covered;
   const atText = at ? formatAt(at.lat, at.lon) : "";
   const shown = draft ?? atText;
   const qs = at ? `at=${formatAt(at.lat, at.lon)}` : "";
@@ -149,6 +154,8 @@ export function FindPlace() {
         </div>
       </section>
 
+      {site && noaaShown(noaa.load, site) && <NoaaPoint load={noaa.load} retry={noaa.retry} at={site} />}
+
       <Block id="stations" title="Nearest ECCC stations" aside={load.state === "ok" ? `${load.value.stations.length} stations, version ${load.value.meta.version}` : undefined}>
         {load.state === "loading" && <p className="oi-aside">Loading the station list...</p>}
         {load.state === "error" && (
@@ -159,7 +166,12 @@ export function FindPlace() {
         {load.state === "ok" && !at && <p className="oi-aside">Nearest stations appear here.</p>}
         {load.state === "ok" && at && near.length > 0 && (
           <>
-            {near.some((n) => n.outsideRadius) && <p className="oi-aside mb-2">No station lies inside {radius} km, so the three nearest are shown. They may not describe the rain at your place.</p>}
+            {near.some((n) => n.outsideRadius) && (
+              <p className="oi-aside mb-2">
+                No station lies inside {radius} km, so the three nearest are shown. They may not describe the rain at your place.
+                {noaaCovered && " For this place, NOAA Atlas 14 above is the local source."}
+              </p>
+            )}
             <div className="oi-scroll oi-near-table" tabIndex={0} role="region" aria-label="Nearest IDF stations">
               <table className="oi-table tnum">
                 <thead>
