@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseIndex, parseStationFile, readIndex } from "../lib/idf/data.ts";
-import { nearest, parsePlaceText, searchStations } from "../lib/idf/near.ts";
+import { FAR_KM, farNearest, nearest, parsePlaceText, searchStations } from "../lib/idf/near.ts";
 import { compareGrids, ratio } from "../lib/compare.ts";
 import { currentGrid } from "../lib/ghd/ghd-idf.ts";
 
@@ -21,6 +21,16 @@ describe("nearest stations", () => {
     const near = nearest(stations, 45, -140, 25);
     assert.equal(near.length, 3);
     assert.ok(near.every((n) => n.outsideRadius));
+  });
+  it("a place in Idaho is far from every ECCC station, so none is called nearest", () => {
+    const near = nearest(stations, 45.03235, -115.82771, 25);
+    const far = farNearest(near);
+    assert.ok(far, "the closest ECCC station is over 100 km away");
+    assert.ok((far?.distanceKm ?? 0) > FAR_KM);
+  });
+  it("Vancouver has a station within 100 km, so the list stays", () => {
+    assert.equal(farNearest(nearest(stations, 49.2606, -123.114, 25)), null);
+    assert.equal(farNearest([]), null);
   });
 });
 

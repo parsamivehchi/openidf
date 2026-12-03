@@ -13,6 +13,17 @@ export interface Near extends IdfStationSummary {
 export const RADII_KM = [10, 25, 50, 100] as const;
 export const DEFAULT_RADIUS_KM = 25;
 
+/**
+ * Beyond this distance an ECCC station is not "near" a place in any useful sense (a place in the
+ * United States, say): the page stops listing it as nearest and says how far the closest one is.
+ */
+export const FAR_KM = 100;
+
+/** The closest station when even it is farther than `km`, else null. */
+export function farNearest<T extends { distanceKm: number }>(near: readonly T[], km: number = FAR_KM): T | null {
+  return near.length > 0 && near[0].distanceKm > km ? near[0] : null;
+}
+
 export function nearest(stations: IdfStationSummary[], lat: number, lon: number, radiusKm: number, limit = 10): Near[] {
   const all = stations
     .map((s) => ({ ...s, distanceKm: distanceKm(lat, lon, s.lat, s.lon), compass: compass(bearingDeg(lat, lon, s.lat, s.lon)), outsideRadius: false }))

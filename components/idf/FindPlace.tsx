@@ -3,7 +3,7 @@
 // Home page: find a place. State lives in the address: ?at=<lat>,<lon>&r=<km>. Shows the nearest
 // ECCC stations and, as a separate section, the GHD zone picker for Metro Vancouver.
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LocateFixed } from "lucide-react";
@@ -15,7 +15,9 @@ import { NoaaPoint, noaaShown, useNoaaPoint } from "@/components/idf/NoaaPoint";
 import { useIdfIndex } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
 import { formatAt, parseAt } from "@/lib/geo";
-import { DEFAULT_RADIUS_KM, nearest, parsePlaceText, RADII_KM, searchStations } from "@/lib/idf/near";
+import { DEFAULT_RADIUS_KM, FAR_KM, farNearest, nearest, parsePlaceText, RADII_KM, searchStations, type Near } from "@/lib/idf/near";
+import { inNoaaGap } from "@/lib/noaa/pf";
+import { Details } from "@/components/Disclosure";
 import { titleCase } from "@/lib/share/format";
 import { ZONES } from "@/lib/ghd/ghd-idf";
 import { stormwatchIdfUrl } from "@/lib/suite";
@@ -27,6 +29,19 @@ const EXAMPLES: { name: string; lat: number; lon: number }[] = [
   { name: "Halifax", lat: 44.6488, lon: -63.5752 },
   { name: "Chicago", lat: 41.8781, lon: -87.6298 },
 ];
+
+/** No pins: the map keeps to the place when every ECCC station is far away. */
+const NO_PINS: Near[] = [];
+
+/** The station list, folded away when even the closest station is too far to be called near. */
+function FarFold({ far, children }: { far: boolean; children: ReactNode }) {
+  if (!far) return <>{children}</>;
+  return (
+    <Details summary="Show the 3 closest Canadian stations anyway" className="mt-2">
+      {children}
+    </Details>
+  );
+}
 
 export function FindPlace() {
   const sp = useSearchParams();
@@ -44,6 +59,8 @@ export function FindPlace() {
   // NOAA Atlas 14 for places in the United States, where no ECCC station describes the rain.
   const noaa = useNoaaPoint(site);
   const noaaCovered = noaa.load.state === "ok" && noaa.load.value.point.covered;
+  // Every ECCC station is over FAR_KM away (a place in the United States, say): none is "nearest".
+  const far = farNearest(near);
   const atText = at ? formatAt(at.lat, at.lon) : "";
   const shown = draft ?? atText;
   const qs = at ? `at=${formatAt(at.lat, at.lon)}` : "";
@@ -150,13 +167,13 @@ export function FindPlace() {
           </p>
         )}
         <div className="mt-4">
-          <SiteMap site={site} pins={near} radiusKm={radius} onSite={(lat, lon) => set({ at: formatAt(lat, lon) })} />
+          <SiteMap site={site} pins={far ? NO_PINS : near} radiusKm={radius} onSite={(lat, lon) => set({ at: formatAt(lat, lon) })} />
         </div>
       </section>
 
       {site && noaaShown(noaa.load, site) && <NoaaPoint load={noaa.load} retry={noaa.retry} at={site} />}
 
-      <Block id="stations" title="Nearest ECCC stations" aside={load.state === "ok" ? `${load.value.stations.length} stations, version ${load.value.meta.version}` : undefined}>
+      <Block id="stations" title={far ? "Canadian (ECCC) stations" : "Nearest ECCC stations"} aside={load.state === "ok" ? `${load.value.stations.length} stations, version ${load.value.meta.version}` : undefined}>
         {load.state === "loading" && <p className="oi-aside">Loading the station list...</p>}
         {load.state === "error" && (
           <Gap action={{ label: "Try again", onClick: retry }}>
@@ -166,12 +183,18 @@ export function FindPlace() {
         {load.state === "ok" && !at && <p className="oi-aside">Nearest stations appear here.</p>}
         {load.state === "ok" && at && near.length > 0 && (
           <>
-            {near.some((n) => n.outsideRadius) && (
+            {far ? (
+              <p className="text-sm">
+                No ECCC station lies within {FAR_KM} km of this place. The closest, {titleCase(far.name)} ({far.prov}), is <span className="tnum">{far.distanceKm.toFixed(0)}</span> km {far.compass}. ECCC curves describe rain in Canada
+                {noaaCovered ? "; for this place, NOAA Atlas 14 above is the source." : site && inNoaaGap(site.lat, site.lon) ? ", and NOAA Atlas 14 has no estimate here either." : "."}
+              </p>
+            ) : near.some((n) => n.outsideRadius) && (
               <p className="oi-aside mb-2">
                 No station lies inside {radius} km, so the three nearest are shown. They may not describe the rain at your place.
                 {noaaCovered && " For this place, NOAA Atlas 14 above is the local source."}
               </p>
             )}
+            <FarFold far={!!far}>
             <div className="oi-scroll oi-near-table" tabIndex={0} role="region" aria-label="Nearest IDF stations">
               <table className="oi-table tnum">
                 <thead>
@@ -244,6 +267,7 @@ export function FindPlace() {
               ))}
             </ul>
             <p className="oi-aside mt-2">Distances are approximate: ECCC rounds station coordinates to the minute (about 1 to 2 km). Direction is from your place.</p>
+            </FarFold>
           </>
         )}
         {at && (
