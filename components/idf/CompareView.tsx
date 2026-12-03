@@ -8,7 +8,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
-import { Block, Gap, ValueTable, download, endSentence, num } from "@/components/ui";
+import { Block, Gap, PageHead, ValueTable, download, endSentence, num } from "@/components/ui";
+import { Details, ZoneCaveat } from "@/components/Disclosure";
 import { IdfChart, Legend } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfIndex, useIdfStation } from "@/components/useIdf";
@@ -20,7 +21,7 @@ import { formatAt, parseAt } from "@/lib/geo";
 import { stationIdOk } from "@/lib/idf/data";
 import { nearest } from "@/lib/idf/near";
 import { GHD_CITATION, ZONES, currentGrid, isZone, type Metric } from "@/lib/ghd/ghd-idf";
-import { BUILD, NOT_DESIGN_VALUE, VERSION } from "@/lib/suite";
+import { BUILD, VERSION } from "@/lib/suite";
 
 function csvField(v: string | number | null): string {
   if (v === null) return "";
@@ -94,24 +95,20 @@ export function CompareView() {
 
   return (
     <div className="oi-page">
-      <h1 className="oi-h1">Compare an ECCC station with a Metro Vancouver zone</h1>
-      <p className="oi-lede">
-        The same durations and return periods, side by side. The ratio is the GHD value divided by the ECCC value: 1.10 means GHD is 10 percent higher.
-      </p>
-      <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
+      <PageHead title="Compare" lede="ECCC station vs GHD zone. A ratio above 1 means GHD is higher." />
 
-      <Block id="choose" title="Choose">
+      <section aria-label="Choose" className="mt-4">
         <div className="oi-controls">
           <div>
             <label className="oi-label" htmlFor="station">
-              ECCC station (name or id)
+              ECCC station
             </label>
             <input
               id="station"
               className="oi-field w-72 max-w-full"
               list="station-list"
               autoComplete="off"
-              placeholder={idx.state === "loading" ? "Loading stations..." : "Start typing a station name"}
+              placeholder={idx.state === "loading" ? "Loading stations..." : "Name or id"}
               value={typed ?? (cmp ? `${cmp.station.name} (${cmp.station.id})` : (id ?? ""))}
               onChange={(e) => pickStation(e.target.value)}
               disabled={idx.state !== "ok"}
@@ -150,7 +147,7 @@ export function CompareView() {
             <Gap action={{ label: "Try again", onClick: retryIdx }}>The station list did not load: {endSentence(idx.message)} You can still open a station by its id in the address.</Gap>
           </div>
         )}
-        <p className="oi-aside mt-3">OpenIDF cannot tell which GHD zone a place is in: the zone boundaries are in the report&apos;s maps, not in the data. Choose the zone from the report.</p>
+        <ZoneCaveat />
         {!id && nearby.length > 0 && (
           <p className="mt-2 text-sm">
             Nearest stations to your place:{" "}
@@ -164,12 +161,17 @@ export function CompareView() {
             ))}
           </p>
         )}
-      </Block>
+      </section>
 
       {!id && idx.state !== "error" && (
-        <p className="oi-aside mt-6">
-          Choose a station to see the comparison, or <Link className="oi-link" href="/">find a place</Link> first.
-        </p>
+        <div className="mt-6">
+          <p className="oi-aside">Choose a station to compare.</p>
+          <div className="oi-chip-row !mt-2">
+            <Link className="oi-chip" href="/">
+              Find a place
+            </Link>
+          </div>
+        </div>
       )}
       {id && load.state === "loading" && <p className="oi-aside mt-6">Loading the station file...</p>}
       {id && load.state === "error" && (
@@ -181,6 +183,17 @@ export function CompareView() {
       {cmp && (
         <>
           <Block id="chart" title={`${cmp.station.name} and zone ${zone}, ${rp} year return period`}>
+            {(() => {
+              const row = cmp.c.rows.find((r) => r.minutes === 1440 && r.ratio[k] !== null) ?? [...cmp.c.rows].reverse().find((r) => r.ratio[k] !== null);
+              const ratio = row ? row.ratio[k] : null;
+              if (!row || ratio === null) return null;
+              const pct = Math.round(Math.abs(ratio - 1) * 100);
+              return (
+                <p className="oi-headline tnum">
+                  {pct < 1 ? "GHD is about equal to ECCC" : `GHD is ${pct}% ${ratio > 1 ? "higher" : "lower"} than ECCC`} at {durationLabel(row.minutes)}, {rp} y
+                </p>
+              );
+            })()}
             <IdfChart
               title={`${metric === "depth" ? "Rainfall depth" : "Rainfall intensity"} by duration: ${cmp.station.name} (ECCC) and GHD zone ${zone}`}
               unit={unit}
@@ -193,13 +206,13 @@ export function CompareView() {
             />
             <Legend
               items={[
-                { label: `ECCC ${cmp.station.name} (${cmp.station.id}), ${cmp.meta.version}`, color: "var(--accent)" },
-                { label: `GHD (2025) zone ${zone}`, color: "var(--oi-ref)", dashed: true },
+                { label: `ECCC ${cmp.meta.version}`, color: "var(--accent)" },
+                { label: `GHD zone ${zone}`, color: "var(--oi-ref)", dashed: true },
               ]}
             />
             <p className="oi-aside mt-2">
-              Shared durations: {cmp.c.rows.map((r) => durationLabel(r.minutes)).join(", ")}.
-              {cmp.c.ghdOnly.length > 0 && ` GHD also gives ${cmp.c.ghdOnly.map(durationLabel).join(" and ")}, which ECCC does not publish.`}
+              {cmp.c.rows.length > 0 && `Durations both sources publish: ${durationLabel(cmp.c.rows[0].minutes)} to ${durationLabel(cmp.c.rows[cmp.c.rows.length - 1].minutes)}.`}
+              {cmp.c.ghdOnly.length > 0 && ` GHD also gives ${cmp.c.ghdOnly.map(durationLabel).join(" and ")}.`}
               {cmp.c.ecccOnly.length > 0 && ` ECCC also gives ${cmp.c.ecccOnly.map(durationLabel).join(" and ")}.`}
             </p>
           </Block>
@@ -230,18 +243,27 @@ export function CompareView() {
             </div>
           </Block>
 
-          <Block id="ratio" title="Ratio, GHD divided by ECCC" aside="All return periods both publish">
-            <ValueTable caption="Ratio of the GHD value to the ECCC value by duration and return period" rowLabels={cmp.c.rows.map((r) => durationLabel(r.minutes))} returnPeriods={cmp.c.returnPeriods} values={cmp.c.rows.map((r) => r.ratio)} decimals={2} focusRp={rp} />
-            <p className="oi-aside mt-2">n/a means one side, or both, publishes no value there. A ratio is never computed from a missing value.</p>
+          <Block id="ratio" label="All return periods">
+            {cmp.c.rows.some((r) => r.ratio.some((x) => x === null) || r.eccc[k] === null || r.ghd[k] === null) && (
+              <p className="oi-aside mb-2">n/a means one side, or both, publishes no value there. A ratio is never computed from a missing value.</p>
+            )}
+            <Details summary="Ratio at all return periods" hint="GHD divided by ECCC" className="!mt-0">
+              <ValueTable caption="Ratio of the GHD value to the ECCC value by duration and return period" rowLabels={cmp.c.rows.map((r) => durationLabel(r.minutes))} returnPeriods={cmp.c.returnPeriods} values={cmp.c.rows.map((r) => r.ratio)} decimals={2} focusRp={rp} />
+            </Details>
           </Block>
 
           <Block id="sources" title="Sources">
-            <div className="oi-prose">
-              <p>
-                ECCC: {cmp.meta.source}, version {cmp.meta.version}, released {cmp.meta.released}. Licence: {endSentence(cmp.meta.licence)}
-              </p>
-              <p>{GHD_CITATION}</p>
-            </div>
+            <p className="text-sm">
+              ECCC {cmp.meta.version} ({cmp.meta.released}), GHD (2025).
+            </p>
+            <Details summary="Full sources">
+              <div className="oi-prose">
+                <p>
+                  ECCC: {cmp.meta.source}, version {cmp.meta.version}, released {cmp.meta.released}. Licence: {endSentence(cmp.meta.licence)}
+                </p>
+                <p>{GHD_CITATION}</p>
+              </div>
+            </Details>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="oi-btn" onClick={csv}>
                 <Download size={15} aria-hidden /> Download CSV
