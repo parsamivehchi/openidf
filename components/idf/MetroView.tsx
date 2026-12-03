@@ -9,7 +9,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
-import { Block, ValueTable, download, num } from "@/components/ui";
+import { Block, PageHead, ValueTable, download, num } from "@/components/ui";
+import { Details, ZoneCaveat } from "@/components/Disclosure";
 import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
 import { useSetParams } from "@/components/useQuery";
@@ -21,7 +22,7 @@ import {
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildMetroSpec } from "@/lib/share/build/metro";
 import { parseMetro } from "@/lib/share/state";
-import { BUILD, NOT_DESIGN_VALUE, VERSION } from "@/lib/suite";
+import { BUILD, VERSION } from "@/lib/suite";
 
 export function MetroView() {
   const sp = useSearchParams();
@@ -65,13 +66,9 @@ export function MetroView() {
 
   return (
     <div className="oi-page">
-      <h1 className="oi-h1">Metro Vancouver IDF curves</h1>
-      <p className="oi-lede">
-        Rainfall depth and intensity by duration and return period for the six rainfall zones of the 2025 GHD Metro Vancouver IDF Curve Update, with GHD&apos;s climate change multipliers.
-      </p>
-      <p className="oi-notdesign">{NOT_DESIGN_VALUE}</p>
+      <PageHead title="Metro Vancouver" lede="GHD 2025 rainfall curves for six zones." />
 
-      <Block id="controls" title="Choose">
+      <section aria-label="Choose" className="mt-4">
         <div className="oi-controls">
           <div>
             <span className="oi-label">Zone</span>
@@ -81,52 +78,57 @@ export function MetroView() {
             <span className="oi-label">Show</span>
             <Segmented name="metric" label="Depth or intensity" value={metric} options={[{ value: "depth", label: "Depth (mm)" }, { value: "intensity", label: "Intensity (mm/h)" }]} onChange={(v) => set({ metric: v === "depth" ? null : v })} />
           </div>
-          <div>
-            <label className="oi-label" htmlFor="rp">
-              Return period
-            </label>
-            <select id="rp" className="oi-field" value={rp ? String(rp) : "all"} onChange={(e) => set({ rp: e.target.value === "all" ? null : e.target.value })}>
-              <option value="all">All return periods</option>
-              {RETURN_PERIODS.map((r, k) => (
-                <option key={r} value={r}>
-                  {r} y ({AEP_LABELS[k]} AEP)
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="oi-label" htmlFor="scen">
-              Climate scenario
-            </label>
-            <select id="scen" className="oi-field" value={scen ?? "none"} onChange={(e) => set({ scen: e.target.value === "none" ? null : e.target.value })}>
-              <option value="none">None (current climate)</option>
-              <option value="moderate">Moderate</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-          <div>
-            <label className="oi-label" htmlFor="hor">
-              Horizon
-            </label>
-            <select id="hor" className="oi-field" value={hor} disabled={!scen} onChange={(e) => set({ hor: e.target.value === "midterm" ? null : e.target.value })}>
-              <option value="midterm">Mid-term ({HORIZON_YEARS.midterm})</option>
-              <option value="longterm">Long-term ({HORIZON_YEARS.longterm})</option>
-            </select>
-          </div>
         </div>
+        <Details summary="More options" hint={`${rp ? `${rp} y` : "All return periods"}, ${scen ? `${scen} climate, ${HORIZON_YEARS[hor]}` : "current climate"}`} defaultOpen={!!(rp || scen)}>
+          <div className="oi-selects">
+            <div>
+              <label className="oi-label" htmlFor="rp">
+                Return period
+              </label>
+              <select id="rp" className="oi-field" value={rp ? String(rp) : "all"} onChange={(e) => set({ rp: e.target.value === "all" ? null : e.target.value })}>
+                <option value="all">All return periods</option>
+                {RETURN_PERIODS.map((r, k) => (
+                  <option key={r} value={r}>
+                    {r} y ({AEP_LABELS[k]} AEP)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="oi-label" htmlFor="scen">
+                Climate scenario
+              </label>
+              <select id="scen" className="oi-field" value={scen ?? "none"} onChange={(e) => set({ scen: e.target.value === "none" ? null : e.target.value })}>
+                <option value="none">None (current climate)</option>
+                <option value="moderate">Moderate</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            {scen && (
+              <div>
+                <label className="oi-label" htmlFor="hor">
+                  Horizon
+                </label>
+                <select id="hor" className="oi-field" value={hor} onChange={(e) => set({ hor: e.target.value === "midterm" ? null : e.target.value })}>
+                  <option value="midterm">Mid-term ({HORIZON_YEARS.midterm})</option>
+                  <option value="longterm">Long-term ({HORIZON_YEARS.longterm})</option>
+                </select>
+              </div>
+            )}
+          </div>
+          {!scen && <p className="oi-aside mt-2">Pick a climate scenario for adjusted values.</p>}
+        </Details>
         {zoneBad && <p className="oi-aside mt-2">Zone &quot;{zoneRaw}&quot; does not exist, so zone 1 is shown. The zones are 1 to 6.</p>}
-        <p className="oi-aside mt-3">
-          OpenIDF cannot tell which zone a place is in: the zone boundaries are drawn on maps in the GHD report and are not in the data files. Pick the zone from the report&apos;s map.
-        </p>
-      </Block>
+        <ZoneCaveat />
+      </section>
 
       <Block id="curves" title={`${metricName} curves, zone ${zone}`}>
         <IdfChart title={`Zone ${zone}: ${metricName.toLowerCase()} by duration`} unit={unit} minutes={DURATION_MINUTES} series={series} decimals={2} />
         <Legend items={series.filter((s) => !s.dashed).map((s) => ({ label: s.label, color: s.color })).concat(fut ? [{ label: `Dashed: ${scen} scenario, ${HORIZON_YEARS[hor]}`, color: "var(--text)" }] : [])} />
-        <p className="oi-aside mt-2">Both axes are logarithmic. Durations run from 5 minutes to 72 hours.</p>
+        <p className="oi-aside mt-2">Log-log axes, 5 min to 72 h.</p>
       </Block>
 
-      <Block id="current" title={`${metricName}, current climate (${unit})`} aside="Mean: weighted-average annual maximum for that duration, in mm">
+      <Block id="current" title={`${metricName}, current climate (${unit})`}>
         <ValueTable
           caption={`Zone ${zone} ${metricName.toLowerCase()} in ${unit}, current climate`}
           rowLabels={rowLabels}
@@ -136,7 +138,7 @@ export function MetroView() {
           focusRp={rp}
           extraCols={[{ head: "Mean (mm)", cells: indexRain(zone).map((m) => num(m, 2)) }]}
         />
-        <p className="oi-aside mt-2">Each value is a dimensionless quantile times the mean annual maximum for that duration, as GHD gives them.</p>
+        <p className="oi-aside mt-2">Mean is the weighted-average annual maximum for that duration. Each value is GHD&apos;s quantile times that mean.</p>
       </Block>
 
       {fut && deltas && (
@@ -151,28 +153,25 @@ export function MetroView() {
           </Block>
         </>
       )}
-      {!fut && (
-        <p className="oi-aside mt-6">
-          Choose a climate scenario above to see GHD&apos;s climate-adjusted values and multipliers.
-        </p>
-      )}
-
-      <Block id="source" title="Source and download">
-        <div className="oi-prose">
-          <p>{GHD_CITATION}</p>
-          <p className="oi-aside">
-            IDF values: {IDF_SOURCE.description} ({IDF_SOURCE.pages}).
-          </p>
-        </div>
+      <Block id="source" title="Source">
+        <p className="text-sm">GHD (2025), Metro Vancouver IDF Curve Update.</p>
+        <Details summary="Full citation">
+          <div className="oi-prose">
+            <p>{GHD_CITATION}</p>
+            <p className="oi-aside">
+              IDF values: {IDF_SOURCE.description} ({IDF_SOURCE.pages}).
+            </p>
+          </div>
+        </Details>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className="oi-btn" onClick={csv}>
             <Download size={15} aria-hidden /> Download CSV
           </button>
           <Link className="oi-btn" href={`/compare?zone=${zone}${atQs ? `&${atQs}` : ""}`}>
-            Compare with an ECCC station
+            Compare with a station
           </Link>
           <Link className="oi-btn" href={`/design-storm?zone=${zone}${rp ? `&rp=${rp}` : ""}${scen ? `&scen=${scen}&hor=${hor}` : ""}${atQs ? `&${atQs}` : ""}`}>
-            Build a design storm
+            Design storm
           </Link>
         </div>
       </Block>
