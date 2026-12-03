@@ -8,6 +8,8 @@ const list = [
   { id: "1108380", name: "VANCOUVER INTL A" },
   { id: "7016294", name: "MONTRÉAL/PIERRE ELLIOTT TRUDEAU" },
   { id: "10253G0", name: "HOPE SLIDE" },
+  { id: "2100LRP", name: "DAWSON" },
+  { id: "1182285", name: "DAWSON CREEK A" },
 ];
 
 describe("station picker match", () => {
@@ -23,5 +25,13 @@ describe("station picker match", () => {
     assert.equal(exactStation(list, "1108380")?.id, "1108380");
   });
   it("a partial name is not an exact pick while typing", () => assert.equal(exactStation(list, "hope"), undefined));
+  it("typing a longer name does not jump to a shorter one on the way", () => {
+    assert.equal(exactStation(list, "dawson"), undefined);
+    assert.equal(exactStation(list, "dawson creek"), undefined);
+  });
+  it("Enter on a full name picks that station first", () => {
+    assert.equal(matchStations(list, "dawson")[0]?.id, "2100LRP");
+    assert.equal(matchStations(list, "dawson creek a")[0]?.id, "1182285");
+  });
   it("no match gives an empty list", () => assert.deepEqual(matchStations(list, "zzzz"), []));
 });
