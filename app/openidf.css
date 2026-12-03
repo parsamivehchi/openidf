@@ -151,6 +151,7 @@
   height: 44px;
 }
 .oi-headline {
+  font-family: var(--font-sans);
   margin-bottom: var(--space-3);
   font-size: 1.125rem;
   font-weight: 600;
