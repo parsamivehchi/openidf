@@ -58,6 +58,8 @@ export const ECCC_LICENCE = { name: "Open Government Licence - Canada", url: "ht
 
 /** The words that go beside every design number. */
 export const NOT_DESIGN_VALUE = "Not a design value: check with a qualified professional.";
+/** The short form shown as a badge beside every page title. The full sentence is its tooltip and stays in the footer. */
+export const NOT_DESIGN_SHORT = "Not a design value";
 
 // Deep links into Stormwatch. They carry the place (?at=lat,lon) and station ids the way Stormwatch
 // reads them on its IDF page (at, pick, focus; see components/idf/useIdfParams.ts there).

@@ -122,7 +122,7 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) 
 
   const readout =
     active === null
-      ? "Point at the chart, or use the arrow keys, to read the values at one duration."
+      ? "Hover, tap or use arrow keys to read a value."
       : `${durationLabel(minutes[active])}: ` + series.map((s) => `${s.label} ${fmt(s.values[active], decimals)}`).join(", ") + ` (${unit})`;
 
   if (geo.empty) return <div className="oi-gap">No values are published for this selection, so there is nothing to draw.</div>;

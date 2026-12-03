@@ -384,9 +384,11 @@ main:focus {
       color var(--dur-fast) ease-out,
       background-color var(--dur-fast) ease-out;
   }
-  .sw-navlink:hover {
-    color: var(--text);
-    background: var(--panel-2);
+  @media (hover: hover) {
+    .sw-navlink:hover {
+      color: var(--text);
+      background: var(--panel-2);
+    }
   }
   .sw-navlink[aria-current="page"] {
     color: var(--text);
@@ -416,8 +418,10 @@ main:focus {
   .sw-tab:first-child {
     padding-left: 0;
   }
-  .sw-tab:hover {
-    color: var(--text);
+  @media (hover: hover) {
+    .sw-tab:hover {
+      color: var(--text);
+    }
   }
   .sw-tab[aria-current="page"] {
     color: var(--text);
@@ -455,9 +459,11 @@ main:focus {
       background-color var(--dur-fast) ease-out,
       transform var(--dur-fast) ease-out;
   }
-  .sw-icon-btn:hover {
-    color: var(--text);
-    background: var(--panel-2);
+  @media (hover: hover) {
+    .sw-icon-btn:hover {
+      color: var(--text);
+      background: var(--panel-2);
+    }
   }
   .sw-icon-btn[aria-current="page"] {
     color: var(--accent);
@@ -526,9 +532,11 @@ main:focus {
   .sw-seg-item + .sw-seg-item {
     border-left: 1px solid var(--border);
   }
-  .sw-seg-item:hover {
-    color: var(--text);
-    background: var(--panel-2);
+  @media (hover: hover) {
+    .sw-seg-item:hover {
+      color: var(--text);
+      background: var(--panel-2);
+    }
   }
   .sw-seg-item[data-checked] {
     background: var(--text);
