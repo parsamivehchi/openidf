@@ -1,7 +1,7 @@
 // Where a storm's depth curve comes from: one ECCC station or one GHD (2025) Metro Vancouver zone,
 // at one of the return periods that source publishes. Nothing is refitted and no return period
 // between the published ones is offered.
-import { AEP_LABELS, DURATION_MINUTES, HORIZON_YEARS, RETURN_PERIODS, aepLabelFor, futureCell, idfCell, isHorizon, isScenario, isZone, GHD_CITATION } from "../ghd/ghd-idf.ts";
+import { AEP_LABELS, DELTA_DURATIONS, DURATION_MINUTES, HORIZON_YEARS, RETURN_PERIODS, aepLabelFor, delta, futureCell, idfCell, isHorizon, isScenario, isZone, GHD_CITATION } from "../ghd/ghd-idf.ts";
 import type { Horizon, Scenario } from "../ghd/ghd-idf.ts";
 import type { IdfMeta, IdfStation } from "../idf/types.ts";
 import { fitCurve, publishedCurve } from "./curve.ts";
@@ -25,6 +25,20 @@ export interface StormSource {
   publishedMinutes: number[];
   /** Mean percent error of the fit at this return period, as ECCC publishes it. */
   fitMeanPctError: number | null;
+  /** Set for a GHD climate-adjusted curve: the scenario, the horizon with its years, and GHD's multiplier per delta duration (24, 48, 72 h). */
+  climate: { scenario: string; horizon: string; years: string; multipliers: { duration: string; value: number | null }[] } | null;
+}
+
+/** Horizon name as the page and files print it: "Mid-term (2050s)". Years come from the GHD data. */
+export function horizonLabel(horizon: string): string {
+  const name = horizon === "midterm" ? "Mid-term" : horizon === "longterm" ? "Long-term" : horizon;
+  const years = HORIZON_YEARS[horizon];
+  return years ? `${name} (${years})` : name;
+}
+
+/** "Moderate", "High". */
+export function scenarioLabel(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 export function ecccSource(meta: IdfMeta, st: IdfStation, returnPeriod: number): StormSource {
@@ -53,6 +67,7 @@ export function ecccSource(meta: IdfMeta, st: IdfStation, returnPeriod: number):
     fitGap,
     publishedMinutes: meta.durationsMin.filter((_, i) => depths[i] !== null),
     fitMeanPctError: st.fit?.meanPctError?.[k] ?? null,
+    climate: null,
   };
 }
 
@@ -74,7 +89,7 @@ export function ghdSource(zone: string, returnPeriod: number, choice: GhdChoice)
   const climate = future ? `climate-adjusted, ${choice.scenario} scenario, ${choice.horizon} (${HORIZON_YEARS[choice.horizon as string]})` : "current climate";
   return {
     kind: "ghd",
-    label: `GHD zone ${zone}${future ? `, ${choice.scenario}, ${choice.horizon}` : ""}`,
+    label: `GHD zone ${zone}${future ? `, ${scenarioLabel(choice.scenario as string)}, ${horizonLabel(choice.horizon as string)}` : ""}`,
     slug: `ghd_zone${zone}${future ? `_${choice.scenario}_${choice.horizon}` : ""}`,
     returnPeriod,
     provenance: [`${GHD_CITATION}`, `Zone ${zone}, ${climate}; depth = quantile x weighted-average mean, each depth rounded to two decimals`],
@@ -83,6 +98,14 @@ export function ghdSource(zone: string, returnPeriod: number, choice: GhdChoice)
     fitGap: "GHD publishes depths, not a fitted relation.",
     publishedMinutes: DURATION_MINUTES.filter((_, i) => depths[i] !== null),
     fitMeanPctError: null,
+    climate: future
+      ? {
+          scenario: choice.scenario as string,
+          horizon: choice.horizon as string,
+          years: HORIZON_YEARS[choice.horizon as string] ?? "",
+          multipliers: DELTA_DURATIONS.map((dd) => ({ duration: dd, value: delta(zone, dd, aep, choice.horizon as Horizon, choice.scenario as Scenario) })),
+        }
+      : null,
   };
 }
 
