@@ -194,38 +194,6 @@
   width: 100%;
 }
 
-/* Phones and touch screens: every target is at least 44 px and inputs are 16 px so iOS does not zoom. */
-@media (max-width: 767px), (pointer: coarse) {
-  .sw-tab,
-  .sw-brand,
-  .sw-seg-item,
-  .oi-chip,
-  .oi-details > summary,
-  .oi-footer a,
-  .oi-back,
-  .oi-link-btn {
-    min-height: 44px;
-  }
-  .oi-table .oi-link {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    padding-inline: 4px;
-  }
-  .sw-icon-btn {
-    min-height: 44px;
-    min-width: 44px;
-    height: 44px;
-    width: 44px;
-  }
-  .oi-field,
-  .oi-btn {
-    height: 44px;
-  }
-  .oi-field {
-    font-size: 1rem;
-  }
-}
 .oi-link-btn {
   display: inline-flex;
   align-items: center;
@@ -565,4 +533,44 @@
 
 main:focus {
   outline: none;
+}
+
+/* Phones and touch screens (kept last so it wins over the base rules): every target is at least 44 px and inputs are 16 px so iOS does not zoom. */
+@media (max-width: 767px), (pointer: coarse) {
+  .sw-tab,
+  .sw-brand,
+  .sw-seg-item,
+  .oi-chip,
+  .oi-details > summary,
+  .oi-footer .oi-details > summary,
+  .oi-footer a,
+  .oi-back,
+  .oi-link-btn,
+  .oi-suite a {
+    min-height: 44px;
+  }
+  .oi-table .oi-link,
+  .oi-standalone-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding-inline: 4px;
+  }
+  .sw-icon-btn {
+    min-height: 44px;
+    min-width: 44px;
+    height: 44px;
+    width: 44px;
+  }
+  .oi-field,
+  .oi-btn {
+    height: 44px;
+    min-height: 44px;
+  }
+  .oi-suite {
+    height: auto;
+  }
+  .oi-field {
+    font-size: 1rem;
+  }
 }

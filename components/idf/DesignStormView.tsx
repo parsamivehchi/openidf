@@ -162,7 +162,7 @@ export function DesignStormView() {
     <div className="oi-page">
       {head}
 
-      <Block id="source" title={source.label} aside={<Link className="oi-link" href={back}>{kind === "eccc" ? "View station" : "View zone"}</Link>}>
+      <Block id="source" title={source.label} aside={<Link className="oi-link oi-standalone-link" href={back}>{kind === "eccc" ? "View station" : "View zone"}</Link>}>
         <div className="oi-selects">
           <Pick id="rp" label="Return period" value={String(rp)} options={rps.map((x) => ({ value: String(x), label: `${x} y` }))} onChange={(v) => set({ rp: v === "100" ? null : v })} />
           <Pick id="dur" label="Total duration" value={String(dur)} options={durations.map((x) => ({ value: String(x), label: `${x} h` }))} onChange={(v) => set({ dur: v === "24" ? null : v })} />

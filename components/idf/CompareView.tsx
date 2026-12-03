@@ -154,7 +154,7 @@ export function CompareView() {
             {nearby.map((n, i) => (
               <span key={n.id}>
                 {i > 0 && ", "}
-                <button type="button" className="oi-link" onClick={() => set({ station: n.id })}>
+                <button type="button" className="oi-link oi-standalone-link" onClick={() => set({ station: n.id })}>
                   {n.name} ({n.distanceKm.toFixed(0)} km)
                 </button>
               </span>
