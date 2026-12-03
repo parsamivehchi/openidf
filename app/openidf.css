@@ -188,7 +188,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
   gap: var(--space-3);
-  align-items: end;
+  align-items: start;
+}
+@media (max-width: 479px) {
+  .oi-selects .oi-pick-wide {
+    grid-column: 1 / -1;
+  }
 }
 .oi-selects .oi-field {
   width: 100%;
@@ -257,6 +262,83 @@
   align-items: flex-end;
   gap: var(--space-3) var(--space-4);
 }
+/* Controls that top-align, so every label sits on one line even when a control is taller. */
+.oi-controls-top {
+  align-items: flex-start;
+}
+.oi-head-action {
+  margin-left: auto;
+}
+@media (max-width: 479px) {
+  .oi-head-action {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .oi-head-action .oi-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+/* A short list of label and value rows, as in a dialog. */
+.oi-kv {
+  display: grid;
+  gap: 0;
+  max-width: 28rem;
+  font-size: 0.875rem;
+}
+.oi-kv > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+}
+.oi-kv dt {
+  color: var(--muted);
+}
+.oi-kv dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Nearest stations: a table from 640 px, a list of rows under it. */
+.oi-near-list {
+  display: none;
+}
+.oi-near-list li {
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.oi-near-name {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+}
+.oi-near-meta {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.oi-near-links {
+  display: flex;
+  gap: var(--space-3);
+  font-size: 0.8125rem;
+}
+@media (max-width: 639px) {
+  .oi-near-table {
+    display: none;
+  }
+  .oi-near-list {
+    display: block;
+  }
+}
 .oi-label {
   display: block;
   margin-bottom: var(--space-1);
@@ -300,7 +382,7 @@
 .oi-btn-primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent, var(--bg));
 }
 @media (hover: hover) {
   .oi-btn-primary:hover {
@@ -471,9 +553,15 @@
   text-underline-offset: 3px;
   text-decoration-color: var(--border);
 }
-.oi-footer a:hover {
-  text-decoration-color: var(--accent);
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .oi-footer a:hover {
+    text-decoration-color: var(--accent);
+    color: var(--accent);
+  }
+}
+.oi-footer a:active {
+  background: var(--panel-2);
+  transition: background-color 100ms ease-out;
 }
 
 /* Chart */
