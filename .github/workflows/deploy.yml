@@ -57,4 +57,4 @@ jobs:
         run: npx opennextjs-cloudflare deploy
       - name: Check the live site serves this commit
         if: steps.gate.outputs.ready == 'true'
-        run: node scripts/check-live.mjs "https://mivehchi.app/openidf" "${BUILD_SHA:0:7}"
+        run: node scripts/check-live.mjs "https://mivehchi.app/openidf" "${BUILD_SHA:0:7}" openidf
