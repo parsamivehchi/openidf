@@ -769,3 +769,9 @@ main:focus {
     line-height: 22px;
   }
 }
+
+/* The page while it loads (route fallback and the station file). It is a full screen tall, so the
+   footer starts below the fold and nothing near the top of the screen moves when the page fills in. */
+.oi-pending {
+  min-height: 100dvh;
+}

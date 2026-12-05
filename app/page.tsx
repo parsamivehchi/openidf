@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { Suspense } from "react";
 import { FindPlace } from "@/components/idf/FindPlace";
+import { PageHead } from "@/components/ui";
 
 export const metadata: Metadata = pageMeta({
   title: "Find a place",
@@ -11,7 +12,16 @@ export const metadata: Metadata = pageMeta({
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="oi-page text-sm text-muted">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="oi-page oi-pending">
+          <PageHead title="Place" lede="Search a station, or click the map." />
+          <p className="oi-aside mt-4" role="status">
+            Loading...
+          </p>
+        </div>
+      }
+    >
       <FindPlace />
     </Suspense>
   );

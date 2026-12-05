@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { Suspense } from "react";
 import { StationView } from "@/components/idf/StationView";
 import { stationIdOk } from "@/lib/idf/data";
@@ -32,7 +34,19 @@ export default async function Page({ params }: Props) {
   const stations = await serverStations();
   if (stations && !stations.some((s) => s.id === id)) notFound();
   return (
-    <Suspense fallback={<div className="oi-page text-sm text-muted">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="oi-page oi-pending">
+          <Link className="oi-back" href="/">
+            <ChevronLeft size={14} aria-hidden /> Place
+          </Link>
+          <h1 className="oi-h1 tnum">Station {id}</h1>
+          <p className="oi-aside mt-4" role="status">
+            Loading the station file...
+          </p>
+        </div>
+      }
+    >
       <StationView id={id} />
     </Suspense>
   );

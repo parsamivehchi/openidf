@@ -41,7 +41,7 @@ Costs are Lighthouse lab values (4x CPU throttle) from the median-LCP run; "unus
 
 | Route | Budget (uncompressed first-load JS, bytes) |
 |---|---|
-| `/` | 1608895 |
+| `/` | 548359 |
 | `/design-storm` | 561874 |
 | `/compare` | 546600 |
 | `/metro-vancouver` | 538680 |

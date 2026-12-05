@@ -13,6 +13,7 @@ import { asset } from "@/lib/base";
 import { basemapStyle } from "@/lib/basemaps";
 import { useResolvedTheme } from "@/components/ThemeToggle";
 import type { Near } from "@/lib/idf/near";
+import { MapBox } from "@/components/idf/MapBox";
 
 let workerSet = false;
 
@@ -202,7 +203,7 @@ export function SiteMap(props: Props) {
   }, [lat, lon, radiusKm]);
 
   return (
-    <div className="relative h-72 overflow-hidden rounded-lg border border-border bg-panel-2 sm:h-96">
+    <MapBox>
       {/* Inline position: maplibre-gl.css sets .maplibregl-map to position: relative outside any CSS
           layer, which beats Tailwind's layered "absolute inset-0" and leaves the map 0 px tall. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} role="application" aria-label="Map of the chosen place and nearby IDF stations. Click to set the place." />
@@ -216,6 +217,6 @@ export function SiteMap(props: Props) {
           Your place
         </li>
       </ul>
-    </div>
+    </MapBox>
   );
 }
