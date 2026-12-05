@@ -25,7 +25,18 @@ import { stormwatchIdfUrl } from "@/lib/suite";
 
 // The map library is the biggest script on the site. It loads in its own file, after the page
 // renders, into a box that already has the map's final size, so nothing moves when it arrives.
-const SiteMap = dynamic(() => import("@/components/idf/SiteMap").then((m) => m.SiteMap), {
+// If the download fails, only the map box degrades; search and the station list keep working.
+function MapFailed() {
+  return (
+    <MapBox>
+      <p className="oi-aside absolute inset-0 grid place-items-center px-4 text-center" role="status">
+        The map did not load. Search by station name or coordinates still works. Reload the page to try the map again.
+      </p>
+    </MapBox>
+  );
+}
+
+const SiteMap = dynamic(() => import("@/components/idf/SiteMap").then((m) => m.SiteMap).catch(() => MapFailed), {
   ssr: false,
   loading: () => (
     <MapBox>
