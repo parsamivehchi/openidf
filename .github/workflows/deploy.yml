@@ -52,6 +52,9 @@ jobs:
       - name: Build the Worker
         if: steps.gate.outputs.ready == 'true'
         run: npx opennextjs-cloudflare build
+      - name: Check the route JS budget
+        if: steps.gate.outputs.ready == 'true'
+        run: node scripts/perf-budget.mjs
       - name: Deploy to Cloudflare
         if: steps.gate.outputs.ready == 'true'
         run: npx opennextjs-cloudflare deploy
