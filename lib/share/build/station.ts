@@ -23,7 +23,7 @@ export function buildStationSpec(meta: IdfMeta, st: IdfStation, view: StationVie
     last: meta.durations[meta.durations.length - 1],
     w: 2,
     h: 2,
-    narrowH: 2,
+    narrowH: 4,
     fullRowIn: ["square", "tall"],
     og: { w: 4, h: 2 },
   });
@@ -36,7 +36,8 @@ export function buildStationSpec(meta: IdfMeta, st: IdfStation, view: StationVie
     note: "n/a = not published",
     w: 2,
     h: 2,
-    narrowH: 3,
+    narrowH: 5,
+    hideIn: ["square"],
     fullRowIn: ["square", "tall"],
   });
   tiles.push({
@@ -49,7 +50,8 @@ export function buildStationSpec(meta: IdfMeta, st: IdfStation, view: StationVie
     ],
     w: 4,
     h: 1,
-    narrowH: 1,
+    narrowH: 2,
+    hideIn: ["square"],
     fullRowIn: ["square", "tall"],
   });
   return {
