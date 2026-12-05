@@ -4,7 +4,7 @@ import type { IdfMeta, IdfStation } from "../../idf/types.ts";
 import { num } from "../../num.ts";
 import { titleCase } from "../format.ts";
 import type { BentoSpec, Tile } from "../types.ts";
-import { ecccSourceLine, ecccVersionLine } from "./common.ts";
+import { ECCC_LICENCE_LINE, ecccSourceLine } from "./common.ts";
 
 export type StationView = "intensity" | "depth";
 
@@ -58,10 +58,11 @@ export function buildStationSpec(meta: IdfMeta, st: IdfStation, view: StationVie
     kind: "Station curves",
     title: `${titleCase(st.name)}, ${st.prov}`,
     where: `Environment and Climate Change Canada IDF station ${st.id}`,
-    when: `Published values, version ${meta.version}, released ${meta.released}. Unit: ${unit}`,
+    when: `Published values. Unit: ${unit}`,
     tiles,
-    source: ecccSourceLine(meta, st),
-    retrieved: ecccVersionLine(meta),
+    source: ecccSourceLine(meta),
+    licence: ECCC_LICENCE_LINE,
+    retrieved: "",
     url,
     fileStem: `station-${st.name}-${st.id}-${view}`,
   };

@@ -4,7 +4,7 @@ import type { Storm, StormSource } from "../../design-storm/index.ts";
 import { CHOW, KEIFER_CHU } from "../../design-storm/references.ts";
 import { clean, titleCase } from "../format.ts";
 import type { BentoSpec, Tile } from "../types.ts";
-import { ecccVersionLine, ghdVersionLine } from "./common.ts";
+import { ECCC_LICENCE_LINE, ecccSourceLine, ghdVersionLine } from "./common.ts";
 import type { IdfMeta } from "../../idf/types.ts";
 
 export interface StormShare {
@@ -39,7 +39,7 @@ export function buildStormSpec(s: StormShare, url: string): BentoSpec {
     h: 2,
     narrowH: 3,
     fullRowIn: ["square", "tall"],
-    og: { w: 4, h: 2 },
+    og: { w: 3, h: 2 },
   });
   tiles.push({
     id: "total",
@@ -52,6 +52,7 @@ export function buildStormSpec(s: StormShare, url: string): BentoSpec {
     w: 1,
     h: 1,
     narrowH: 2,
+    og: { w: 1, h: 1 },
   });
   tiles.push({
     id: "peak",
@@ -63,6 +64,7 @@ export function buildStormSpec(s: StormShare, url: string): BentoSpec {
     w: 1,
     h: 1,
     narrowH: 2,
+    og: { w: 1, h: 1 },
   });
   tiles.push({
     id: "params",
@@ -82,10 +84,12 @@ export function buildStormSpec(s: StormShare, url: string): BentoSpec {
     kind: "Design storm",
     title: `${source.kind === "eccc" ? titleCase(source.label) : source.label}: ${s.rp} year, ${s.dur} hour storm`,
     where: `${methodName}, ${s.step} minute steps`,
-    when: `${s.meta ? ecccVersionLine(s.meta) : "GHD (2025) data files"}`,
+    when: s.meta ? "ECCC rainfall IDF data" : "GHD (2025) data files",
     tiles,
-    source: clean(`Source: ${source.provenance.map((x) => x.replace(/\.$/, "")).join(". ")}${s.file ? `. File: ${s.file}` : ""}. Method: ${chicagoM ? KEIFER_CHU.full : CHOW.full}`),
-    retrieved: s.meta ? ecccVersionLine(s.meta) : ghdVersionLine(),
+    // An ECCC storm names the agency, the data set and its version once; the licence is its own line. A GHD storm cites GHD.
+    source: clean(`${s.meta ? ecccSourceLine(s.meta) : `Source: ${source.provenance.map((x) => x.replace(/\.$/, "")).join(". ")}.`} Method: ${chicagoM ? KEIFER_CHU.full : CHOW.full}`),
+    ...(s.meta ? { licence: ECCC_LICENCE_LINE } : {}),
+    retrieved: s.meta ? "" : ghdVersionLine(),
     url,
     fileStem: `storm-${source.slug}-${s.rp}y-${s.dur}h-${chicagoM ? "chicago" : "block"}`,
   };
