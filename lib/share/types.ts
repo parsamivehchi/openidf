@@ -104,6 +104,8 @@ export interface TextTile extends TileBase {
   kind: "text";
   lines: string[];
   foot?: string;
+  /** A plain card with a sentence or two and nothing else: the text is set large so it fills the tile. */
+  big?: boolean;
 }
 
 export interface TableTile extends TileBase {
@@ -128,8 +130,10 @@ export interface BentoSpec {
   tiles: Tile[];
   /** The source line, printed in full. */
   source: string;
-  /** When or how the numbers were built (the data version and date). */
+  /** The data version, when the source line does not already carry it (empty: no line is printed). */
   retrieved: string;
+  /** One short licence line (empty or absent: no line is printed). */
+  licence?: string;
   /** Full address of the page the picture came from, state in the query. */
   url: string;
   /** File name stem, no extension. */

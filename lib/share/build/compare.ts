@@ -5,7 +5,7 @@ import type { IdfMeta, IdfStation } from "../../idf/types.ts";
 import { num } from "../../num.ts";
 import { clean, titleCase } from "../format.ts";
 import type { BentoSpec, Tile } from "../types.ts";
-import { ecccVersionLine, ghdSourceLine, ghdVersionLine } from "./common.ts";
+import { ECCC_LICENCE_LINE, ecccSourceLine, ghdSourceLine, ghdVersionLine } from "./common.ts";
 
 export interface CompareChoice {
   zone: string;
@@ -94,10 +94,11 @@ export function buildCompareSpec(meta: IdfMeta, st: IdfStation, c: CompareChoice
     kind: "ECCC beside GHD",
     title: `${name}, ${st.prov} beside Metro Vancouver zone ${c.zone}`,
     where: `ECCC station ${st.id} and GHD rainfall zone ${c.zone}, ${rp} year return period`,
-    when: `ECCC version ${meta.version}, released ${meta.released}. GHD (2025). Ratio is GHD divided by ECCC`,
+    when: "Ratio is GHD divided by ECCC",
     tiles,
-    source: clean(`Source (ECCC): ${meta.source}, version ${meta.version}, released ${meta.released}. File: ${st.file}. ${ghdSourceLine(false).replace(/^Source: /, "Source (GHD): ")}`),
-    retrieved: `${ecccVersionLine(meta)}; ${ghdVersionLine()}`,
+    source: clean(`${ecccSourceLine(meta).replace(/^Source: /, "Source (ECCC): ")} ${ghdSourceLine(false).replace(/^Source: /, "Source (GHD): ")}`),
+    retrieved: ghdVersionLine(),
+    licence: ECCC_LICENCE_LINE,
     url,
     fileStem: `compare-${st.name}-${st.id}-zone-${c.zone}-${c.metric}`,
   };

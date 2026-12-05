@@ -158,10 +158,11 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
   const fs = (narrow ? 11.5 : 13.5) * T;
   const srcLines = wrap(spec.source, innerW, fs, 99);
   const cs = (narrow ? 12.5 : 14.5) * T;
-  const metaLines = wrap(spec.retrieved, innerW, fs, 99, 400, true);
+  const licenceLines = spec.licence ? wrap(spec.licence, innerW, fs, 99) : [];
+  const metaLines = spec.retrieved ? wrap(spec.retrieved, innerW, fs, 99, 400, true) : [];
   const urlLines = wrap(displayUrl(spec.url), innerW, fs, 99, 400, true);
   const lh = 1.36;
-  const footH = (srcLines.length + metaLines.length + urlLines.length) * fs * lh + cs * 1.5 + pad * 0.72;
+  const footH = (srcLines.length + licenceLines.length + metaLines.length + urlLines.length) * fs * lh + cs * 1.5 + pad * 0.72;
   const footTop = H - footH;
   prims.push({ t: "line", x1: pad, y1: footTop - 6 * T, x2: W - pad, y2: footTop - 6 * T, color: P.border, sw: 1 * u });
   let fy = footTop;
@@ -171,6 +172,10 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
   }
   fy += cs * 1.5;
   text(pad, fy - cs * 0.5, NOT_DESIGN_VALUE, cs, P.warn, { weight: 600 });
+  for (const l of licenceLines) {
+    fy += fs * lh;
+    text(pad, fy - fs * 0.28, l, fs, P.muted);
+  }
   for (const l of metaLines) {
     fy += fs * lh;
     text(pad, fy - fs * 0.28, l, fs, P.muted, { mono: true });
@@ -381,7 +386,7 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
     const footH2 = t.foot ? 20 * T : 0;
     const avail = b.h - footH2;
     // The text is set at its normal size and shrunk until all of it fits, so no line is ever dropped.
-    let ts = (og ? 16 : 14.5) * T;
+    let ts = (t.big ? (og ? 38 : 30) : og ? 16 : 14.5) * T;
     const layout = (size: number) => t.lines.map((para) => wrap(para, b.w, size, 12));
     const heightOf = (size: number) => layout(size).reduce((acc, ls) => acc + ls.length * size * 1.38 + size * 0.4, 0) - size * 0.4;
     while (ts > 12 * T && heightOf(ts) > avail) ts *= 0.94;
@@ -441,6 +446,6 @@ export function altText(spec: BentoSpec, placed: readonly Tile[]): string {
     else if (t.kind === "text") parts.push(`${t.label}: ${t.lines[0] ?? ""}`);
     else if (t.kind === "table") parts.push(`${t.label}: a table of ${t.rows.length} rows.`);
   }
-  parts.push(`Source: ${spec.source}`, NOT_DESIGN_VALUE, `Page: ${displayUrl(spec.url)}.`);
+  parts.push(`Source: ${spec.source}`, NOT_DESIGN_VALUE, ...(spec.licence ? [spec.licence] : []), `Page: ${displayUrl(spec.url)}.`);
   return parts.join(" ").replace(/\s+/g, " ");
 }

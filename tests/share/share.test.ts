@@ -189,12 +189,20 @@ test("station picture: chart series are the page's series, null stays null", () 
   assert.equal(c.series.length, A.meta.returnPeriods.length);
 });
 
-test("station picture cites the file and the version as the page does", () => {
+test("station picture: one short source line (agency, data set, version), one short licence line, no file name or address", () => {
   const spec = buildStationSpec(A.meta, A.station, "depth", URL0);
-  assert.ok(spec.source.includes(A.station.file));
-  assert.ok(spec.source.includes(A.meta.source));
+  assert.ok(spec.source.includes("Environment and Climate Change Canada"));
   assert.ok(spec.source.includes(`version ${A.meta.version}`));
-  assert.ok(spec.retrieved.includes(A.meta.released));
+  assert.ok(spec.source.includes(A.meta.released));
+  assert.ok(!spec.source.includes(A.station.file), "the archive file name is on the page, not on the picture");
+  assert.ok(!/https?:/.test(spec.source + (spec.licence ?? "")), "no address in the source or licence line");
+  assert.ok(spec.licence && spec.licence.includes("Open Government Licence - Canada") && spec.licence.length < 90, "short licence line");
+  assert.equal(spec.retrieved, "", "the version is in the source line, not repeated");
+  assert.ok(!spec.when.includes(A.meta.version), "the version is not repeated in the subtitle");
+  // the whole picture says the version once
+  const sc = buildScene(spec, { format: "og", theme: "light", measure: estimateMeasure });
+  const all = sc.prims.flatMap((p) => (p.t === "text" ? [p.s] : [])).join(" ");
+  assert.equal(all.split(A.meta.released).length - 1, 1, "version date printed once");
 });
 
 test("metro picture: table cells equal the grids the page uses (2 decimals)", () => {
@@ -229,7 +237,7 @@ test("compare picture: values and ratios equal the comparison the page shows", (
   const r0 = cmp.rows[0];
   assert.equal(num(r0.ratio[k], 2), num((r0.ghd[k] as number) / (r0.eccc[k] as number), 2));
   assert.ok(spec.source.includes(GHD_CITATION));
-  assert.ok(spec.source.includes(A.station.file));
+  assert.ok(spec.source.includes(`version ${A.meta.version}`) && !spec.source.includes(A.station.file));
 });
 
 test("compare falls back to 100 years, then the first shared period, as the page does", () => {
@@ -264,7 +272,8 @@ test("storm picture names the method, parameters and source of an ECCC storm", (
   assert.ok(p && p.kind === "text");
   const text = p.lines.join(" ");
   assert.ok(text.includes("Alternating block") && text.includes("10 year") && text.includes("6 hour") && text.includes("5 minute"));
-  assert.ok(spec.source.includes(A.station.file));
+  assert.ok(spec.source.includes(`version ${A.meta.version}`) && !spec.source.includes(A.station.file));
+  assert.ok(spec.licence?.includes("Open Government Licence - Canada"));
 });
 
 test("address state: the same choices the page reads", () => {
