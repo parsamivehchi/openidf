@@ -105,6 +105,22 @@ for (const [name, spec] of specs) {
             const hit = a.x < b.x + b.w - 0.01 && a.x + a.w > b.x + 0.01 && a.y < b.y + b.h - 0.01 && a.y + a.h > b.y + 0.01;
             assert.ok(!hit, "two tiles overlap");
           }
+        // every text drawn inside a tile stays inside that tile's frame, and no tile text lands on the footer
+        {
+          const ruleAt = sc.prims.indexOf(rule as (typeof sc.prims)[number]);
+          let cur: (typeof frames)[number] | null = null;
+          sc.prims.forEach((p, k) => {
+            if (p.t === "rect" && frames.includes(p)) cur = p;
+            if (p.t !== "text" || !cur) return;
+            const inTiles = ruleAt < 0 || k < ruleAt || p.y < (rule as { y1: number }).y1;
+            if (!inTiles) return;
+            const [x0, x1] = textWidth(p);
+            const f = cur as (typeof frames)[number];
+            const ok = x0 >= f.x - 0.5 && x1 <= f.x + f.w + 0.5 && p.y >= f.y && p.y <= f.y + f.h + 0.5;
+            assert.ok(ok, `text outside its tile in ${format}: ${p.s}`);
+            assert.ok(p.y <= (rule as { y1: number }).y1, `tile text below the footer rule: ${p.s}`);
+          });
+        }
         // the tiles keep a usable height (link preview included)
         for (const a of frames) assert.ok(a.h >= 60, `tile too short: ${a.h}`);
         // the footer carries the source, the sentence in full and the whole address, in every size

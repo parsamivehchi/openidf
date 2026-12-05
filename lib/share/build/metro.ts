@@ -66,7 +66,7 @@ export function buildMetroSpec(c: MetroChoice, url: string): BentoSpec {
     ],
     w: 4,
     h: 1,
-    narrowH: 1,
+    narrowH: 2,
     hideIn: ["square"],
     fullRowIn: ["square", "tall"],
   });

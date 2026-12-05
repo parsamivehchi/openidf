@@ -51,7 +51,7 @@ export function buildStormSpec(s: StormShare, url: string): BentoSpec {
     tone: "accent",
     w: 1,
     h: 1,
-    narrowH: 1,
+    narrowH: 2,
   });
   tiles.push({
     id: "peak",
@@ -62,7 +62,7 @@ export function buildStormSpec(s: StormShare, url: string): BentoSpec {
     note: `in ${s.step} min, ${storm.peakStep.intensityMmH.toFixed(1)} mm/h, from ${(storm.peakStep.startMin / 60).toFixed(2)} h`,
     w: 1,
     h: 1,
-    narrowH: 1,
+    narrowH: 2,
   });
   tiles.push({
     id: "params",
