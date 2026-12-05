@@ -2,7 +2,6 @@
 // proof that the numbers printed on a picture are the numbers the page shows.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { packTiles, placeRects } from "../../lib/share/layout.ts";
 import { buildScene, estimateMeasure, mix } from "../../lib/share/scene.ts";
 import { clean, displayUrl, pageUrl, pictureFileName, shareText, wrapText } from "../../lib/share/format.ts";
@@ -10,46 +9,13 @@ import { FORMAT_IDS, FORMATS, type BentoSpec, type FormatId, type Scene, type Ta
 import { buildStationSpec } from "../../lib/share/build/station.ts";
 import { buildMetroSpec } from "../../lib/share/build/metro.ts";
 import { buildCompareSpec, compareFor } from "../../lib/share/build/compare.ts";
-import { buildStormSpec } from "../../lib/share/build/storm.ts";
 import { parseCompare, parseMetro } from "../../lib/share/state.ts";
-import { resolveStorm } from "../../lib/design-storm/resolve.ts";
 import { GHD_CITATION, currentGrid, futureGrid, RETURN_PERIODS, DURATION_MINUTES } from "../../lib/ghd/ghd-idf.ts";
 import { durationLabel } from "../../lib/compare.ts";
 import { num } from "../../lib/num.ts";
 import { NOT_DESIGN_VALUE } from "../../lib/suite.ts";
-import { parseStationFile } from "../../lib/idf/data.ts";
 
-const read = (f: string) => parseStationFile(JSON.parse(readFileSync(new URL(`../fixtures/${f}`, import.meta.url), "utf8")));
-const f1 = read("eccc-1108380.json");
-const f2 = read("eccc-1084490.json");
-const split = (f: ReturnType<typeof read>) => {
-  const { station, ...meta } = f;
-  return { station, meta };
-};
-const A = split(f1);
-const B = split(f2);
-const URL0 = "https://mivehchi.app/openidf/station/1108380?view=depth&at=49.19,-123.18";
-
-function stormSpec(zone: boolean, qs: Record<string, string>) {
-  const q = new URLSearchParams(qs);
-  const ch = resolveStorm((k) => q.get(k), zone ? "ghd" : "eccc", q.get("zone"), zone ? null : A);
-  assert.ok(ch.source && ch.storm, "storm built");
-  return {
-    ch,
-    spec: buildStormSpec({ source: ch.source!, storm: ch.storm!, curveKind: ch.curveKind, referenceMm: ch.referenceMm, rp: ch.rp, dur: ch.dur, step: ch.step, meta: zone ? null : A.meta, file: zone ? null : A.station.file }, "https://mivehchi.app/openidf/design-storm?zone=2&rp=100"),
-  };
-}
-
-const specs: [string, BentoSpec][] = [
-  ["station intensity", buildStationSpec(A.meta, A.station, "intensity", URL0)],
-  ["station depth", buildStationSpec(A.meta, A.station, "depth", URL0)],
-  ["station without sub-hourly", buildStationSpec(B.meta, B.station, "depth", URL0)],
-  ["metro all", buildMetroSpec({ zone: "3", metric: "depth", rp: null, scen: null, hor: "midterm" }, "https://mivehchi.app/openidf/metro-vancouver?zone=3")],
-  ["metro future", buildMetroSpec({ zone: "6", metric: "intensity", rp: 100, scen: "high", hor: "longterm" }, "https://mivehchi.app/openidf/metro-vancouver?zone=6&metric=intensity&rp=100&scen=high&hor=longterm")],
-  ["compare", buildCompareSpec(A.meta, A.station, { zone: "2", metric: "depth", rp: 100 }, "https://mivehchi.app/openidf/compare?station=1108380&zone=2")],
-  ["storm ghd", stormSpec(true, { zone: "2", rp: "100", dur: "24", step: "15" }).spec],
-  ["storm eccc block", stormSpec(false, { station: "1108380", method: "block", dur: "6", step: "5", rp: "10" }).spec],
-];
+import { specs, A, B, URL0, stormSpec } from "./fixtures.ts";
 
 // ---------- layout math ----------
 
@@ -118,7 +84,7 @@ for (const [name, spec] of specs) {
         const F = FORMATS[format];
         assert.equal(sc.w, F.w);
         assert.equal(sc.h, F.h);
-        if (format !== "og") assert.deepEqual(sc.dropped, [], "tiles left out");
+        assert.deepEqual(sc.dropped, [], "tiles left out");
         const texts = sc.prims.filter((p): p is Extract<typeof p, { t: "text" }> => p.t === "text");
         assert.ok(texts.every((t) => !t.s.includes("...")), "a text was cut with an ellipsis: " + texts.find((t) => t.s.includes("..."))?.s);
         for (const t of texts) {
@@ -152,7 +118,7 @@ for (const [name, spec] of specs) {
         // every note and line of the tiles that were drawn is drawn in full
         const ids = new Set(frames.length ? spec.tiles.map((t) => t.id) : []);
         for (const tile of spec.tiles) {
-          if (!ids.has(tile.id) || sc.dropped.includes(tile.id)) continue;
+          if (!ids.has(tile.id) || (sc.dropped as string[]).includes(tile.id) || tile.hideIn?.includes(format)) continue;
           const inOg = format === "og" ? !!tile.og : true;
           if (!inOg) continue;
           const want = tile.kind === "stat" ? [tile.note, tile.note2] : tile.kind === "text" ? tile.lines : [];

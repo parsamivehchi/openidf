@@ -75,7 +75,7 @@ export function buildStormSpec(s: StormShare, url: string): BentoSpec {
     ],
     w: 2,
     h: 1,
-    narrowH: 1,
+    narrowH: 2,
     fullRowIn: ["square", "tall"],
   });
   return {

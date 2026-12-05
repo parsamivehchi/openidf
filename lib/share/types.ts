@@ -31,8 +31,8 @@ export interface FormatSpec {
 
 export const FORMATS: Record<FormatId, FormatSpec> = {
   wide: { id: "wide", label: "Wide", use: "slides, reports, email", w: 1600, h: 900, cols: 4, maxRows: 3 },
-  square: { id: "square", label: "Square", use: "posts, chat, photo feeds", w: 1200, h: 1200, cols: 2, maxRows: 6 },
-  tall: { id: "tall", label: "Tall", use: "phones, stories", w: 1080, h: 1350, cols: 2, maxRows: 8 },
+  square: { id: "square", label: "Square", use: "posts, chat, photo feeds", w: 1200, h: 1200, cols: 2, maxRows: 10 },
+  tall: { id: "tall", label: "Tall", use: "phones, stories", w: 1080, h: 1350, cols: 2, maxRows: 12 },
   og: { id: "og", label: "Link preview", use: "the picture shown when the link is pasted", w: 1200, h: 630, cols: 4, maxRows: 2 },
 };
 export const FORMAT_IDS: FormatId[] = ["wide", "square", "tall", "og"];
@@ -48,6 +48,8 @@ interface TileBase {
   narrowH?: number;
   /** Formats where the tile takes a full row, so a half-width tile does not leave an empty half beside it. */
   fullRowIn?: FormatId[];
+  /** Formats where the tile is left out on purpose (its facts are in the footer or on the page). */
+  hideIn?: FormatId[];
   /** When set, the tile is used in the link preview, with this size. */
   og?: { w: number; h: number };
   label: string;
