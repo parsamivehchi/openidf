@@ -6,7 +6,8 @@ import { BASE_PATH } from "../base.ts";
 import { fetchStation } from "../idf/data.ts";
 import { resolveStorm } from "../design-storm/resolve.ts";
 import { pageUrl } from "./format.ts";
-import { buildCardSpec } from "./build/card.ts";
+import { buildCardSpec, buildIntroSpec } from "./build/card.ts";
+import { ECCC_LICENCE_LINE } from "./build/common.ts";
 import { buildCompareSpec } from "./build/compare.ts";
 import { buildMetroSpec } from "./build/metro.ts";
 import { buildStationSpec } from "./build/station.ts";
@@ -44,13 +45,31 @@ export function canonicalAddress(kind: OgKind, get: (k: string) => string | null
   return pageUrl(SITE_ORIGIN, BASE_PATH, path, q);
 }
 
-const NO_NUMBERS_SOURCE = "Source: Environment and Climate Change Canada, Engineering Climate Datasets, short duration rainfall IDF data, and GHD (2025) Metro Vancouver IDF Curve Update.";
+const NO_NUMBERS_SOURCE = "Source: Environment and Climate Change Canada, rainfall IDF data; GHD (2025) Metro Vancouver IDF Curve Update.";
+/** The kind line at the top right of a card: what the page is, not the brand (the brand mark is beside it). */
+const CARD_KIND: Record<OgKind, string> = { station: "Station curves", metro: "Metro Vancouver IDF", compare: "ECCC beside GHD", storm: "Design storm" };
 
 export async function ogSpec(kind: OgKind, get: (k: string) => string | null, fetcher: typeof fetch = fetch): Promise<BentoSpec> {
   const id = kind === "station" ? get("id") : null;
   const url = canonicalAddress(kind, get, id);
   const card = (title: string, what: string[]): BentoSpec =>
-    buildCardSpec({ kind: "OpenIDF", title, where: "Rainfall intensity-duration-frequency curves for Canada", what, source: NO_NUMBERS_SOURCE, retrieved: "Values are read when the page opens", url, fileStem: `og-${kind}` });
+    buildCardSpec({ kind: CARD_KIND[kind], title, where: "Rainfall intensity-duration-frequency curves for Canada", what, source: NO_NUMBERS_SOURCE, licence: ECCC_LICENCE_LINE, url, fileStem: `og-${kind}` });
+  // The design storm page with no settings in its address: three short facts, each in a tile of its own.
+  const stormIntro = (): BentoSpec =>
+    buildIntroSpec({
+      kind: CARD_KIND.storm,
+      title: "Design storm builder",
+      where: "Chicago and alternating block storms from published IDF curves",
+      facts: [
+        { label: "Method", value: "Chicago", note: "Or alternating block" },
+        { label: "Rain depths from", value: "ECCC", note: "Or a Metro Vancouver zone" },
+        { label: "Download for", value: "EPA SWMM", note: "Pick the settings on the page", w: 4 },
+      ],
+      source: NO_NUMBERS_SOURCE,
+      licence: ECCC_LICENCE_LINE,
+      url,
+      fileStem: `og-${kind}`,
+    });
 
   if (kind === "metro") return buildMetroSpec(parseMetro(get), url);
 
@@ -78,10 +97,10 @@ export async function ogSpec(kind: OgKind, get: (k: string) => string | null, fe
   if (kind === "storm") {
     const zoneRaw = get("zone");
     const isEccc = stationId !== null && stationId !== "";
-    if (!isEccc && zoneRaw === null) return card("Design storm builder", ["Build a Chicago or alternating block storm from an ECCC station or a Metro Vancouver zone, and download it for EPA SWMM."]);
+    if (!isEccc && zoneRaw === null) return stormIntro();
     const meta = loaded ? (({ station, ...m }) => ({ station, meta: m }))(loaded) : null;
     const ch = resolveStorm(get, isEccc ? "eccc" : "ghd", zoneRaw, meta);
-    if (!ch.source || !ch.storm) return card("Design storm builder", ["Build a Chicago or alternating block storm from an ECCC station or a Metro Vancouver zone, and download it for EPA SWMM."]);
+    if (!ch.source || !ch.storm) return stormIntro();
     return buildStormSpec({ source: ch.source, storm: ch.storm, curveKind: ch.curveKind, referenceMm: ch.referenceMm, rp: ch.rp, dur: ch.dur, step: ch.step, meta: meta?.meta ?? null, file: meta?.station.file ?? null }, url);
   }
   return card("OpenIDF", ["Official rainfall IDF curves and design storms."]);
