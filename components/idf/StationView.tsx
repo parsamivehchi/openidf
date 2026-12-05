@@ -53,7 +53,7 @@ export function StationView({ id }: { id: string }) {
 
   if (load.state !== "ok") {
     return (
-      <div className="oi-page">
+      <div className={load.state === "loading" ? "oi-page oi-pending" : "oi-page"}>
         <Link className="oi-back" href={back}>
           <ChevronLeft size={14} aria-hidden /> Place
         </Link>

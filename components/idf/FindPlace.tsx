@@ -4,13 +4,14 @@
 // ECCC stations and, as a separate section, the GHD zone picker for Metro Vancouver.
 
 import { useMemo, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LocateFixed } from "lucide-react";
 import { Block, Gap, PageHead, endSentence } from "@/components/ui";
 import { ZoneCaveat } from "@/components/Disclosure";
 import { Segmented } from "@/components/shell/Segmented";
-import { SiteMap } from "@/components/idf/SiteMap";
+import { MapBox } from "@/components/idf/MapBox";
 import { NoaaPoint, noaaShown, useNoaaPoint } from "@/components/idf/NoaaPoint";
 import { useIdfIndex } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
@@ -21,6 +22,30 @@ import { Details } from "@/components/Disclosure";
 import { titleCase } from "@/lib/share/format";
 import { ZONES } from "@/lib/ghd/ghd-idf";
 import { stormwatchIdfUrl } from "@/lib/suite";
+
+// The map library is the biggest script on the site. It loads in its own file, after the page
+// renders, into a box that already has the map's final size, so nothing moves when it arrives.
+// If the download fails, only the map box degrades; search and the station list keep working.
+function MapFailed() {
+  return (
+    <MapBox>
+      <p className="oi-aside absolute inset-0 grid place-items-center px-4 text-center" role="status">
+        The map did not load. Search by station name or coordinates still works. Reload the page to try the map again.
+      </p>
+    </MapBox>
+  );
+}
+
+const SiteMap = dynamic(() => import("@/components/idf/SiteMap").then((m) => m.SiteMap).catch(() => MapFailed), {
+  ssr: false,
+  loading: () => (
+    <MapBox>
+      <p className="oi-aside absolute inset-0 grid place-items-center" role="status">
+        Loading the map...
+      </p>
+    </MapBox>
+  ),
+});
 
 /** Public city centres, approximate, only so a visitor can try the tool with one click. */
 const EXAMPLES: { name: string; lat: number; lon: number }[] = [
