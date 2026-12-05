@@ -43,7 +43,7 @@ export function buildCompareSpec(meta: IdfMeta, st: IdfStation, c: CompareChoice
     tone: "accent",
     w: 1,
     h: 1,
-    narrowH: 1,
+    narrowH: 3,
     og: { w: 1, h: 2 },
   });
   tiles.push({
@@ -56,7 +56,7 @@ export function buildCompareSpec(meta: IdfMeta, st: IdfStation, c: CompareChoice
     note2: last >= 0 && cmp.rows[last].ratio[k] !== null ? `GHD / ECCC = ${num(cmp.rows[last].ratio[k], 2)}` : "No ratio: not published",
     w: 1,
     h: 1,
-    narrowH: 1,
+    narrowH: 3,
     og: { w: 1, h: 2 },
   });
   tiles.push({
@@ -73,7 +73,7 @@ export function buildCompareSpec(meta: IdfMeta, st: IdfStation, c: CompareChoice
     last: durationLabel(cmp.rows[cmp.rows.length - 1].minutes),
     w: 2,
     h: 2,
-    narrowH: 2,
+    narrowH: 4,
     fullRowIn: ["square", "tall"],
     og: { w: 2, h: 2 },
   });
@@ -86,7 +86,8 @@ export function buildCompareSpec(meta: IdfMeta, st: IdfStation, c: CompareChoice
     note: "n/a = not published on a side",
     w: 2,
     h: 2,
-    narrowH: 3,
+    narrowH: 5,
+    hideIn: ["square"],
     fullRowIn: ["square", "tall"],
   });
   return {

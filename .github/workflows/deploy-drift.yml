@@ -1,0 +1,37 @@
+name: Deploy drift
+
+# Self-heal for dropped push triggers: when the live build is not the head of main and no
+# deploy is queued or running, start one. Short and rare on purpose (Actions minutes cost).
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SITE_URL: https://mivehchi.app/openidf
+    steps:
+      - name: Compare the live build with main
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha[0:7]')
+          live=$(curl -sS -o /dev/null -D - --max-time 30 -H 'Cache-Control: no-cache' "$SITE_URL" | tr -d '\r' | awk 'tolower($1)=="x-build:" {print $2}')
+          echo "main ${head}, live ${live:-none}"
+          if [ -z "$head" ]; then echo "::error::Could not read the head of main."; exit 1; fi
+          if [ "$live" = "$head" ]; then echo "Live site is current."; exit 0; fi
+          busy=0
+          for status in queued in_progress; do
+            n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --status "$status" --json databaseId --jq length)
+            busy=$((busy + n))
+          done
+          if [ "$busy" -gt 0 ]; then echo "A deploy is already queued or running, leaving it."; exit 0; fi
+          echo "::warning::Live ${live:-none} is behind main ${head}: starting a deploy."
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
