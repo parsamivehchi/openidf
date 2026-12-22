@@ -10,7 +10,7 @@ import { displayUrl, ellipsize, wrapText } from "./format.ts";
 import { packTiles, placeRects, tilesFor, type Rect } from "./layout.ts";
 import { durationLabel } from "../compare.ts";
 import { NOT_DESIGN_VALUE } from "../suite.ts";
-import { GEIST_WIDTHS } from "./geist-widths.ts";
+import { GEIST_KERNING, GEIST_WIDTHS } from "./geist-widths.ts";
 
 export interface Palette {
   bg: string;
@@ -59,11 +59,15 @@ export const estimateMeasure: Measure = (s, size, _weight, mono) => s.length * s
 
 /**
  * The text width of a link preview. The server draws every face, the mono ones included, in Geist Regular,
- * so this adds up that font's own character widths. A character outside the table counts as a wide one.
+ * so this adds up that font's own character widths and the kerning inside numbers. A character outside the table counts as a wide one.
  */
 export const geistMeasure: Measure = (s, size) => {
   let w = 0;
-  for (const c of s) w += GEIST_WIDTHS[c] ?? 700;
+  let before = "";
+  for (const c of s) {
+    w += (GEIST_WIDTHS[c] ?? 700) + (GEIST_KERNING[before + c] ?? 0);
+    before = c;
+  }
   return (w * size) / 1000;
 };
 
@@ -263,11 +267,12 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
     const b = frame(r, t.label);
     const unitSize = 22 * T;
     const gap = 8 * T;
-    const ns = (og ? 14 : 13.5) * T;
+    // A card of a few facts is read at the size of a stamp: its words and notes are set to fill the tile.
+    const ns = (t.big ? 21 : og ? 14 : 13.5) * T;
     // The notes are laid out first, in full, and the number is sized to what room is left, so no note is ever cut.
     const noteLines = [t.note, t.note2].filter((s): s is string => !!s).flatMap((n) => wrap(n, b.w, ns, 3));
     const noteH = noteLines.length ? noteLines.length * ns * 1.35 + 16 * T : 0;
-    let size = Math.min((og ? 52 : 60) * T, (b.h - noteH) / 0.95);
+    let size = Math.min((t.big ? 84 : og ? 52 : 60) * T, (b.h - noteH) / 0.95);
     size = Math.max(size, 20 * T);
     const need = (s: number) => mw(t.value, s, 600) + (t.unit ? gap + mw(t.unit, Math.min(unitSize, s * 0.4), 600) : 0);
     while (size > 18 * T && need(size) > b.w) size *= 0.93;
@@ -365,13 +370,13 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
       // with many lines, only the solid ones are named at the end; the tile label says what dashed means
       if (li >= 0 && !(s.dashed && t.series.length > 4)) ends.push({ y: sy(s.values[li] as number), label: s.label, color });
     }
-    // end labels: kept apart, each tied to the end of its own line
+    // end labels: kept apart, each tied to the end of its own line; the words are in ink, as the darkest curves are too dim to read
     ends.sort((a, b) => a.y - b.y);
     const at = spreadLabels(ends.map((e) => e.y), ls * 1.25, f.py + ls * 0.4, f.py + f.ph - 2 * T);
     const x0 = f.px + f.pw;
     ends.forEach((e, i) => {
       prims.push({ t: "line", x1: x0 + 4 * T, y1: e.y, x2: x0 + lead - 3 * T, y2: at[i], color: e.color, sw: 1 * T, alpha: 0.6 });
-      text(x0 + lead, at[i] + ls * 0.35, e.label, ls, e.color, { weight: 600 });
+      text(x0 + lead, at[i] + ls * 0.35, e.label, ls, P.ink, { weight: 600 });
     });
   }
 

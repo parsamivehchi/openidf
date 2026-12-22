@@ -923,9 +923,7 @@ main:has(> .oi-home) {
   display: flex;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 14px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: 15px;
 }
 .oi-home-chart {
   display: block;
@@ -936,6 +934,12 @@ main:has(> .oi-home) {
 .oi-home-chart text {
   fill: var(--muted);
   font-size: 13px;
+}
+/* The drawing is scaled down to a phone, so its words are set larger there to stay above 12 px. */
+@media (max-width: 480px) {
+  .oi-home-chart text {
+    font-size: 16.5px;
+  }
 }
 .oi-home-guide {
   stroke: var(--border-strong);

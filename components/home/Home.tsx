@@ -21,7 +21,7 @@ const PARTS = [
 
 const W = 372;
 const H = 316;
-const PAD = { l: 26, r: 46, t: 10, b: 30 };
+const PAD = { l: 32, r: 54, t: 10, b: 30 };
 
 export function Home() {
   const pic = homePicture(W, H, PAD);

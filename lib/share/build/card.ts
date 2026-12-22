@@ -35,7 +35,7 @@ export function buildIntroSpec(i: CardIn & { facts: { label: string; value: stri
     title: i.title,
     where: i.where,
     when: "Choose the settings on the page",
-    tiles: i.facts.map((f, k) => ({ id: `fact${k}`, kind: "stat" as const, label: f.label, value: f.value, note: f.note, w: f.w ?? 2, h: 1, narrowH: 1, og: { w: f.w ?? 2, h: 1 } })),
+    tiles: i.facts.map((f, k) => ({ id: `fact${k}`, kind: "stat" as const, label: f.label, value: f.value, note: f.note, big: true, w: f.w ?? 2, h: 1, narrowH: 1, og: { w: f.w ?? 2, h: 1 } })),
     source: i.source,
     ...(i.licence ? { licence: i.licence } : {}),
     retrieved: "",

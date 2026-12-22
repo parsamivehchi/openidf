@@ -77,8 +77,8 @@ export default function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", marginLeft: PREVIEW.gap, flex: 1, border: `1px solid ${BORDER}`, borderRadius: 24, background: "rgba(18,26,35,0.82)", padding: CARD.pad }}>
           <div style={{ display: "flex", justifyContent: "space-between", flexShrink: 0, fontSize: CARD.size, lineHeight: 1, color: P.muted }}>
-            <span>{run("RAIN, MM/H")}</span>
-            <span>{run("2 TO 200 YEARS")}</span>
+            <span>{run("Rain, mm/h")}</span>
+            <span>{run("2 to 200 years")}</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", flexShrink: 0 }}>
             <div style={{ display: "flex", position: "relative", width: w, height: pic.h }}>
@@ -95,8 +95,8 @@ export default function OpengraphImage() {
                   {g.label}
                 </div>
               ))}
-              {[pic.curves[0], pic.curves[pic.curves.length - 1]].map((c, i) => (
-                <div key={c.years} style={{ position: "absolute", display: "flex", left: w - 44, top: c.points[c.points.length - 1][1] - 8, fontSize: 16, lineHeight: 1, color: P.curve[i === 0 ? 0 : 6] }}>
+              {[pic.curves[0], pic.curves[pic.curves.length - 1]].map((c) => (
+                <div key={c.years} style={{ position: "absolute", display: "flex", left: w - 44, top: c.points[c.points.length - 1][1] - 8, fontSize: 16, lineHeight: 1, color: P.ink }}>
                   {run(`${c.years} y`)}
                 </div>
               ))}

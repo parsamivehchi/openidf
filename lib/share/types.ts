@@ -62,6 +62,8 @@ export interface StatTile extends TileBase {
   note?: string;
   note2?: string;
   tone?: Tone;
+  /** Set large, for a card that is only a few of these. */
+  big?: boolean;
 }
 
 export interface CurveSeries {
