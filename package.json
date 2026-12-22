@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
     "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:preview": "opennextjs-cloudflare build && node scripts/write-asset-headers.mjs && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && node scripts/write-asset-headers.mjs && opennextjs-cloudflare deploy",
     "gate": "tsc --noEmit && eslint . && node --test \"tests/**/*.test.ts\"",
     "test": "node --test \"tests/**/*.test.ts\""
   },
