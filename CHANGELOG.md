@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the change was made.
 
+## 2026-12-22
+
+- Station pages: the heading carries the station's name from the first load, the title and description start with the name and fit a search result, and each page links to the stations nearby.
+
 ## 2026-12-21
 
 - A simple home page: what OpenIDF is, one button that opens the app, and the seven published curves of a real ECCC station (Vancouver Sea Island CCG). Finding a place moved to its own page, /find, and old links that name a place still open it.

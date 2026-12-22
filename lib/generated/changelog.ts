@@ -3,6 +3,13 @@ import type { Release } from "../changelog.ts";
 
 export const RELEASES: Release[] = [
   {
+    "heading": "2026-12-22",
+    "date": "2026-12-22",
+    "items": [
+      "Station pages: the heading carries the station's name from the first load, the title and description start with the name and fit a search result, and each page links to the stations nearby."
+    ]
+  },
+  {
     "heading": "2026-12-21",
     "date": "2026-12-21",
     "items": [
