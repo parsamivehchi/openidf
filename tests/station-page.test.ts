@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DESCRIPTION_MAX, MIN_LINKS_IN, TITLE_MAX, nearbyLists, stationDescription, stationTitle } from "../lib/station-page.ts";
+import { DESCRIPTION_MAX, MIN_LINKS_IN, TITLE_MAX, STATION_LINKS_RELEASE, extraLinks, nearbyStations, stationDescription, stationTitle } from "../lib/station-page.ts";
 import type { IdfStationSummary } from "../lib/idf/types.ts";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -29,12 +29,21 @@ test("every station is linked from at least three station pages, outliers includ
   const all = Array.from({ length: 60 }, (_, i) => st(String(1000000 + i), `S${i}`, 49 + (i % 8) * 0.1, -123 + Math.floor(i / 8) * 0.1));
   all.push(st("2000000", "FAR", 70, -90));
   const linksIn = new Map<string, number>();
-  for (const [from, list] of nearbyLists(all)) {
-    assert.ok(!list.some((s) => s.id === from), "a page does not link to itself");
+  const extra = extraLinks(all);
+  assert.ok(Object.keys(extra).length > 0, "the far station needs extra links");
+  for (const { id } of all) {
+    const list = nearbyStations(all, id, extra);
+    assert.ok(!list.some((s) => s.id === id), "a page does not link to itself");
     assert.equal(new Set(list.map((s) => s.id)).size, list.length);
     for (const s of list) linksIn.set(s.id, (linksIn.get(s.id) ?? 0) + 1);
   }
   for (const s of all) assert.ok((linksIn.get(s.id) ?? 0) >= MIN_LINKS_IN, s.id);
+});
+
+test("the stored extra links match the release the site reads, and one page is quick to work out", () => {
+  const release = read("../lib/server-index.ts").match(/idf\/([^/]+)\/index\.json/)?.[1];
+  assert.equal(STATION_LINKS_RELEASE, release, "run node scripts/build-station-links.mjs");
+  assert.ok(!read("../app/station/[id]/page.tsx").includes("extraLinks"), "comparing every station with every other stays out of requests");
 });
 
 test("the station page shows the name before the file loads and does not preload the nearby pages", () => {

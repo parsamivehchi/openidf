@@ -1,6 +1,7 @@
 // What a station page says to a search result and which stations it links to. Plain module so
 // `node --test` can load it. Everything comes from ECCC's station list; nothing is added.
 import { titleCase } from "./share/format.ts";
+import { STATION_LINKS } from "./generated/station-links.ts";
 import type { IdfStationSummary } from "./idf/types.ts";
 
 /** Search results cut a title near 60 characters and a description near 155. */
@@ -35,33 +36,43 @@ function nearest(all: readonly IdfStationSummary[], from: IdfStationSummary, cou
     .map((x) => x.s);
 }
 
+/** Which release the stored extra links were worked out from. Same folder name as in lib/server-index.ts. */
+export const STATION_LINKS_RELEASE = STATION_LINKS.release;
+
 /**
- * The nearby list of every station: its six nearest, plus any station that would otherwise be linked from
- * fewer than three pages (one at the edge of the network is near nobody's six).
+ * Extra links for stations that fewer than three pages would link to (one at the edge of the network is near
+ * nobody's six): page id -> station ids to add. This compares every station with every other, so it runs in
+ * scripts/build-station-links.mjs and never inside a request.
  */
-export function nearbyLists(all: readonly IdfStationSummary[]): Map<string, IdfStationSummary[]> {
-  const ranked = new Map(all.map((s) => [s.id, nearest(all, s, 40)]));
+export function extraLinks(all: readonly IdfStationSummary[]): Record<string, string[]> {
+  const ranked = new Map(all.map((s) => [s.id, nearest(all, s, 40).map((x) => x.id)]));
   const lists = new Map(all.map((s) => [s.id, ranked.get(s.id)!.slice(0, NEAR)]));
   const linksIn = new Map<string, number>();
-  for (const list of lists.values()) for (const s of list) linksIn.set(s.id, (linksIn.get(s.id) ?? 0) + 1);
+  for (const list of lists.values()) for (const id of list) linksIn.set(id, (linksIn.get(id) ?? 0) + 1);
+  const extra: Record<string, string[]> = {};
   for (const s of all) {
     let have = linksIn.get(s.id) ?? 0;
     for (const host of ranked.get(s.id)!) {
       if (have >= MIN_LINKS_IN) break;
-      const list = lists.get(host.id)!;
-      if (list.length >= NEAR * 2 || list.some((x) => x.id === s.id)) continue;
-      list.push(s);
+      const list = lists.get(host)!;
+      if (list.length >= NEAR * 2 || list.includes(s.id)) continue;
+      list.push(s.id);
+      (extra[host] ??= []).push(s.id);
       have++;
     }
   }
-  return lists;
+  return extra;
 }
 
-// The station list changes only with a new ECCC release, so one computation serves the life of the server.
-let cache: { key: string; lists: Map<string, IdfStationSummary[]> } | null = null;
-
-export function nearbyStations(all: readonly IdfStationSummary[], id: string): IdfStationSummary[] {
-  const key = `${all.length}:${all[0]?.id}:${all[all.length - 1]?.id}`;
-  if (cache?.key !== key) cache = { key, lists: nearbyLists(all) };
-  return cache.lists.get(id) ?? [];
+/** The stations a page links to: its six nearest, then the stored extra links that are still in the list. */
+export function nearbyStations(
+  all: readonly IdfStationSummary[],
+  id: string,
+  extra: Readonly<Record<string, readonly string[]>> = STATION_LINKS.extra,
+): IdfStationSummary[] {
+  const from = all.find((s) => s.id === id);
+  if (!from) return [];
+  const near = nearest(all, from, NEAR);
+  const more = (extra[id] ?? []).flatMap((x) => all.find((s) => s.id === x && !near.includes(s)) ?? []);
+  return [...near, ...more];
 }
