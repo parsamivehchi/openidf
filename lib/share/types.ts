@@ -51,7 +51,7 @@ interface TileBase {
   /** Formats where the tile is left out on purpose (its facts are in the footer or on the page). */
   hideIn?: FormatId[];
   /** When set, the tile is used in the link preview, with this size. */
-  og?: { w: number; h: number };
+  og?: { w: number; h: number; /** Placed before the other tiles there. */ first?: boolean };
   label: string;
 }
 
@@ -62,6 +62,8 @@ export interface StatTile extends TileBase {
   note?: string;
   note2?: string;
   tone?: Tone;
+  /** Set large, for a card that is only a few of these. */
+  big?: boolean;
 }
 
 export interface CurveSeries {

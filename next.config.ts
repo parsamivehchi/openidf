@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+import { MOVED } from "./lib/home/moved.ts";
 
 // Mounted under a path on its host (https://mivehchi.app/openidf), like Stormwatch. Next prefixes
 // pages, links and its own assets with basePath, but NOT client fetch() calls or files in public/:
@@ -44,6 +45,9 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    return MOVED;
   },
   async rewrites() {
     if (!dataOrigin) return [];

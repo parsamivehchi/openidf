@@ -37,7 +37,7 @@ export default async function Page({ params }: Props) {
     <Suspense
       fallback={
         <div className="oi-page oi-pending">
-          <Link className="oi-back" href="/">
+          <Link className="oi-back" href="/find">
             <ChevronLeft size={14} aria-hidden /> Place
           </Link>
           <h1 className="oi-h1 tnum">Station {id}</h1>

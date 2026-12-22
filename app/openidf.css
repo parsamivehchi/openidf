@@ -775,3 +775,253 @@ main:focus {
 .oi-pending {
   min-height: 100dvh;
 }
+
+/* Home page: the link preview (app/opengraph-image.tsx) as a real page. It fills the screen above the footer. */
+main:has(> .oi-home) {
+  display: flex;
+  flex-direction: column;
+}
+.oi-home + .oi-footer {
+  margin-top: 0;
+}
+.oi-home {
+  --home-glow-a: color-mix(in srgb, #5aa9ff 22%, transparent);
+  --home-glow-b: color-mix(in srgb, #009a9b 18%, transparent);
+  --home-card: color-mix(in srgb, var(--panel) 82%, transparent);
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding: var(--space-3) clamp(20px, 5vw, 64px) var(--space-6);
+  background:
+    radial-gradient(60rem 36rem at 0% 0%, var(--home-glow-a), transparent 70%),
+    radial-gradient(50rem 34rem at 100% 100%, var(--home-glow-b), transparent 65%);
+}
+.oi-home-bar {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  font-size: 14px;
+}
+.oi-home-link {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+.oi-home-grid {
+  display: grid;
+  width: 100%;
+  max-width: 1160px;
+  margin: auto;
+  align-items: center;
+  gap: clamp(32px, 5vw, 64px);
+}
+.oi-home-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.oi-home-mark rect {
+  rx: 15px;
+}
+.oi-home-name {
+  display: block;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.oi-home-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+.oi-home-title {
+  max-width: 13em;
+  margin-top: clamp(28px, 5vh, 52px);
+  font-size: clamp(36px, 5.2vw, 64px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.oi-home-lede {
+  max-width: 34em;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: clamp(17px, 1.7vw, 21px);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.oi-home-go {
+  margin-top: 32px;
+}
+.oi-home-button {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 26px 22px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 18px;
+  font-weight: 500;
+  transition:
+    background-color 120ms linear,
+    transform 120ms var(--sw-ease-out);
+}
+.oi-home-button svg {
+  transition: transform var(--dur) var(--sw-ease-out);
+}
+.oi-home-button:active {
+  transform: scale(0.98);
+}
+.oi-home-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+.oi-home-chip {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--home-card);
+  font-size: 16px;
+  transition: border-color 120ms linear;
+}
+.oi-home-chip::before {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  content: "";
+}
+.oi-home-chip[data-tone="b"]::before {
+  background: #2bb5a6;
+}
+.oi-home-chip[data-tone="c"]::before {
+  background: var(--earth);
+}
+.oi-home-chip[data-tone="d"]::before {
+  background: #8f78f0;
+}
+.oi-home-card {
+  padding: clamp(20px, 2.4vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--home-card);
+}
+.oi-home-cardhead {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 15px;
+}
+.oi-home-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+}
+.oi-home-chart text {
+  fill: var(--muted);
+  font-size: 13px;
+}
+/* The drawing is scaled down to a phone, so its words are set larger there to stay above 12 px. */
+@media (max-width: 480px) {
+  .oi-home-chart text {
+    font-size: 16.5px;
+  }
+}
+.oi-home-guide {
+  stroke: var(--border-strong);
+  stroke-dasharray: 2 6;
+}
+.oi-home-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+  animation: oi-home-draw 900ms var(--sw-ease-out) backwards;
+}
+.oi-home-curve[data-step="0"] {
+  stroke: color-mix(in srgb, var(--accent) 50%, var(--panel));
+}
+.oi-home-curve[data-step="1"] {
+  stroke: color-mix(in srgb, var(--accent) 72%, var(--panel));
+  animation-delay: 60ms;
+}
+.oi-home-curve[data-step="2"] {
+  animation-delay: 120ms;
+}
+.oi-home-curve[data-step="3"] {
+  stroke: color-mix(in srgb, var(--accent) 75%, var(--text));
+  animation-delay: 180ms;
+}
+.oi-home-curve[data-step="4"] {
+  stroke: color-mix(in srgb, var(--accent) 52%, var(--text));
+  animation-delay: 240ms;
+}
+.oi-home-curve[data-step="5"] {
+  stroke: color-mix(in srgb, var(--accent) 30%, var(--text));
+  animation-delay: 300ms;
+}
+.oi-home-curve[data-step="6"] {
+  stroke: color-mix(in srgb, var(--accent) 12%, var(--text));
+  animation-delay: 360ms;
+}
+@keyframes oi-home-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.oi-home-card figcaption {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (min-width: 960px) {
+  .oi-home-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .oi-home-button:hover {
+    background: color-mix(in srgb, var(--accent) 90%, var(--text));
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .oi-home-button:hover svg {
+    transform: translateX(3px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .oi-home-chip:hover {
+    border-color: var(--accent);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .oi-home-link:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .oi-home-curve {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] .oi-home-curve {
+  animation: none;
+}

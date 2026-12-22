@@ -2,6 +2,11 @@
 
 Newest first. Dates are when the change was made.
 
+## 2026-12-21
+
+- A simple home page: what OpenIDF is, one button that opens the app, and the seven published curves of a real ECCC station (Vancouver Sea Island CCG). Finding a place moved to its own page, /find, and old links that name a place still open it.
+- Link previews redrawn. The home preview had text on top of text; it is now laid out line by line and shows real curves. On every other preview the numbers and units are spaced properly, and each label at the end of a curve is tied to its own line. Compare with no station chosen has its own preview instead of an error message.
+
 ## 2026-12-03
 
 - Places in the United States: picking a place in the US now shows NOAA Atlas 14 for that point (intensity and depth for 5 minutes to 24 hours, 2 to 100 years, annual maximum series like the ECCC files), with the atlas volume, version and region, a link to the same place on NOAA's site, and "Not a design value". NOAA's numbers are a grid estimate, not a gauge, and the page says so. Washington and Oregon have no NOAA Atlas 14 estimate: the page says that plainly instead of only listing Canadian stations far away. Chicago is one of the places to try.

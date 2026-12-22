@@ -168,7 +168,7 @@ export function CompareView() {
         <div className="mt-4">
           <p className="oi-aside">Choose a station to compare.</p>
           <div className="oi-chip-row !mt-2">
-            <Link className="oi-chip" href="/">
+            <Link className="oi-chip" href="/find">
               Find a place
             </Link>
           </div>

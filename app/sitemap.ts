@@ -7,7 +7,7 @@ import { serverStations } from "@/lib/server-index";
 export const dynamic = "force-dynamic";
 
 const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_ORIGIN ?? "https://mivehchi.app";
-const PAGES = ["", "/metro-vancouver", "/compare", "/design-storm", "/about", "/changes"];
+const PAGES = ["", "/find", "/metro-vancouver", "/compare", "/design-storm", "/about", "/changes"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = `${SITE_ORIGIN}${BASE_PATH}`;

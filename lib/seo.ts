@@ -20,7 +20,7 @@ export function pageMeta(o: { title: string; description: string; path: string; 
   state.delete("p");
   state.delete("id");
   const ogUrl = state.size > 0 ? `${addr}?${state.toString()}` : addr;
-  const full = `${o.title} | OpenIDF`;
+  const full = o.path === "/" ? o.title : `${o.title} | OpenIDF`;
   return {
     title: o.title,
     description: o.description,

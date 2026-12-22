@@ -13,8 +13,10 @@ import { pathToFileURL } from "node:url";
 // Bytes of uncompressed first-load JS per route, measured at 46dfc25 (2026-12-04).
 /** @type {Record<string, number>} */
 export const BUDGET = {
+  // The home page (2026-12-21) is server rendered: this is the shared code every page loads and nothing else.
+  "/": 508851,
   // The map library loads in its own file after the page renders (components/idf/FindPlace.tsx), so it left the first-load figure.
-  "/": 548359,
+  "/find": 548359,
   "/design-storm": 561874,
   "/compare": 546600,
   "/metro-vancouver": 538680,
