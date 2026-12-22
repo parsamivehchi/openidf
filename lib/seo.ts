@@ -6,7 +6,7 @@ import { BASE_PATH } from "./base.ts";
 const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_ORIGIN ?? "https://mivehchi.app";
 
 /** `path` is the page's address inside the app ("/about", "/station/1108446"), without the base path. */
-export function pageMeta(o: { title: string; description: string; path: string; /** A query for the page picture (app/og/route.tsx), e.g. "p=metro&zone=2". Absent: the site picture. */ picture?: string }): Metadata {
+export function pageMeta(o: { title: string; description: string; path: string; /** Use the title as the whole browser title, without " | OpenIDF" (long station names). */ bare?: boolean; /** A query for the page picture (app/og/route.tsx), e.g. "p=metro&zone=2". Absent: the site picture. */ picture?: string }): Metadata {
   const image = {
     url: o.picture ? `/og?${o.picture}` : "/opengraph-image",
     width: 1200,
@@ -20,9 +20,9 @@ export function pageMeta(o: { title: string; description: string; path: string; 
   state.delete("p");
   state.delete("id");
   const ogUrl = state.size > 0 ? `${addr}?${state.toString()}` : addr;
-  const full = o.path === "/" ? o.title : `${o.title} | OpenIDF`;
+  const full = o.path === "/" || o.bare ? o.title : `${o.title} | OpenIDF`;
   return {
-    title: o.title,
+    title: o.bare ? { absolute: o.title } : o.title,
     description: o.description,
     alternates: { canonical: addr },
     openGraph: { type: "website", siteName: "OpenIDF", title: full, description: o.description, url: ogUrl, locale: "en_CA", images: [image] },

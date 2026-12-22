@@ -22,7 +22,8 @@ import { KNOWN_ECCC_DISCREPANCIES } from "@/lib/idf/types";
 import { parseAt, formatAt } from "@/lib/geo";
 import { BUILD, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
 
-export function StationView({ id }: { id: string }) {
+/** `name` and `after` come from the server: the heading before the station file is in, and the nearby links. */
+export function StationView({ id, name, after }: { id: string; name?: string; after?: React.ReactNode }) {
   const sp = useSearchParams();
   const set = useSetParams();
   const view = sp.get("view") === "depth" ? "depth" : "intensity";
@@ -57,7 +58,7 @@ export function StationView({ id }: { id: string }) {
         <Link className="oi-back" href={back}>
           <ChevronLeft size={14} aria-hidden /> Place
         </Link>
-        <h1 className="oi-h1 tnum">Station {id}</h1>
+        <h1 className="oi-h1 tnum">{name ?? `Station ${id}`}</h1>
         <div className="mt-4">
           {load.state === "loading" ? (
             <p className="oi-aside">Loading the station file...</p>
@@ -67,6 +68,7 @@ export function StationView({ id }: { id: string }) {
             </Gap>
           )}
         </div>
+        {after}
       </div>
     );
   }
@@ -196,6 +198,7 @@ export function StationView({ id }: { id: string }) {
           </button>
         </div>
       </section>
+      {after}
     </div>
   );
 }

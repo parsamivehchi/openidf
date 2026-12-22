@@ -7,6 +7,8 @@ import { StationView } from "@/components/idf/StationView";
 import { stationIdOk } from "@/lib/idf/data";
 import { pageMeta, pictureQuery } from "@/lib/seo";
 import { serverStations } from "@/lib/server-index";
+import { nearbyStations, stationDescription, stationTitle } from "@/lib/station-page";
+import { titleCase } from "@/lib/share/format";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -18,12 +20,26 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!st) {
     return pageMeta({ title: `Station ${id}`, description: `Official ECCC rainfall intensity-duration-frequency curves and tables for station ${id}.`, path, picture });
   }
-  return pageMeta({
-    title: `${st.name}, ${st.prov} (${st.id})`,
-    description: `Official ECCC rainfall intensity-duration-frequency curves and tables for ${st.name}, ${st.prov} (station ${st.id}), with CSV download.`,
-    path,
-    picture,
-  });
+  return pageMeta({ ...stationTitle(st), description: stationDescription(st), path, picture });
+}
+
+/** Links to the stations around this one, in the server HTML. */
+function Nearby({ stations }: { stations: { id: string; name: string; prov: string }[] }) {
+  if (stations.length === 0) return null;
+  return (
+    <section aria-labelledby="nearby" className="oi-block">
+      <h2 id="nearby" className="oi-block-title">
+        Nearby stations
+      </h2>
+      <div className="oi-chip-row !mt-0">
+        {stations.map((s) => (
+          <Link key={s.id} className="oi-chip" href={`/station/${encodeURIComponent(s.id)}`} prefetch={false}>
+            {titleCase(s.name)}, {s.prov}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export default async function Page({ params }: Props) {
@@ -33,6 +49,9 @@ export default async function Page({ params }: Props) {
   // read, the page still opens and shows the data gap itself.
   const stations = await serverStations();
   if (stations && !stations.some((s) => s.id === id)) notFound();
+  const st = stations?.find((s) => s.id === id);
+  const name = st ? titleCase(st.name) : undefined;
+  const after = stations ? <Nearby stations={nearbyStations(stations, id)} /> : null;
   return (
     <Suspense
       fallback={
@@ -40,14 +59,15 @@ export default async function Page({ params }: Props) {
           <Link className="oi-back" href="/find">
             <ChevronLeft size={14} aria-hidden /> Place
           </Link>
-          <h1 className="oi-h1 tnum">Station {id}</h1>
+          <h1 className="oi-h1 tnum">{name ?? `Station ${id}`}</h1>
           <p className="oi-aside mt-4" role="status">
             Loading the station file...
           </p>
+          {after}
         </div>
       }
     >
-      <StationView id={id} />
+      <StationView id={id} name={name} after={after} />
     </Suspense>
   );
 }
