@@ -29,7 +29,7 @@ export function StationView({ id }: { id: string }) {
   const at = parseAt(sp.get("at"));
   const ok = stationIdOk(id);
   const { load, retry } = useIdfStation(ok ? id : null);
-  const back = at ? `/?at=${formatAt(at.lat, at.lon)}` : "/";
+  const back = at ? `/find?at=${formatAt(at.lat, at.lon)}` : "/find";
   useSharePage(() => {
     if (load.state !== "ok") return { title: `Station ${id}`, summary: `Official ECCC rainfall IDF curves for station ${id}.`, pending: ok && load.state === "loading" };
     const { station: st, meta } = load.value;

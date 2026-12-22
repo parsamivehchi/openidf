@@ -71,12 +71,30 @@ export async function ogSpec(kind: OgKind, get: (k: string) => string | null, fe
       fileStem: `og-${kind}`,
     });
 
+  const compareIntro = (): BentoSpec =>
+    buildIntroSpec({
+      kind: CARD_KIND.compare,
+      title: "Compare a station with a Metro Vancouver zone",
+      where: "The two published sets of curves on one chart, with a ratio table",
+      facts: [
+        { label: "On one side", value: "ECCC", note: "A rainfall station you choose" },
+        { label: "On the other", value: "GHD 2025", note: "One of the six Metro Vancouver zones" },
+        { label: "In the table", value: "GHD / ECCC", note: "The ratio at every duration both sides publish", w: 4 },
+      ],
+      source: NO_NUMBERS_SOURCE,
+      licence: ECCC_LICENCE_LINE,
+      url,
+      fileStem: `og-${kind}`,
+    });
+
   if (kind === "metro") return buildMetroSpec(parseMetro(get), url);
 
   const stationId = kind === "station" ? id : kind === "compare" ? parseCompare(get).id : get("station");
   const needsStation = kind === "station" || kind === "compare" || (kind === "storm" && stationId !== null && stationId !== "");
   let loaded: Awaited<ReturnType<typeof fetchStation>> | null = null;
   if (needsStation) {
+    // Compare with no station picked yet is a page of its own, not a wrong address.
+    if (kind === "compare" && !get("station")) return compareIntro();
     if (!stationId || !stationIdOk(stationId)) return card("Station", ["That is not a station id, so there are no values to show."]);
     try {
       loaded = await fetchStation(stationId, dataBase(), (u, init) => fetcher(u, { ...init, signal: AbortSignal.timeout(5000) }));
@@ -89,7 +107,7 @@ export async function ogSpec(kind: OgKind, get: (k: string) => string | null, fe
     return buildStationSpec(meta, station, parseStationView(get), url);
   }
   if (kind === "compare") {
-    if (!loaded) return card("Compare an ECCC station with a Metro Vancouver zone", ["Choose a station and a GHD zone on the page to see the two side by side, with a ratio table."]);
+    if (!loaded) return compareIntro();
     const { station, ...meta } = loaded;
     const c = parseCompare(get);
     return buildCompareSpec(meta, station, { zone: c.zone, metric: c.metric, rp: c.rp }, url);

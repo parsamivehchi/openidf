@@ -44,7 +44,7 @@ export function buildCompareSpec(meta: IdfMeta, st: IdfStation, c: CompareChoice
     w: 1,
     h: 1,
     narrowH: 3,
-    og: { w: 1, h: 2 },
+    og: { w: 1, h: 1 },
   });
   tiles.push({
     id: "ghd",
@@ -57,7 +57,7 @@ export function buildCompareSpec(meta: IdfMeta, st: IdfStation, c: CompareChoice
     w: 1,
     h: 1,
     narrowH: 3,
-    og: { w: 1, h: 2 },
+    og: { w: 1, h: 1 },
   });
   tiles.push({
     id: "curves",
@@ -75,7 +75,7 @@ export function buildCompareSpec(meta: IdfMeta, st: IdfStation, c: CompareChoice
     h: 2,
     narrowH: 4,
     fullRowIn: ["square", "tall"],
-    og: { w: 2, h: 2 },
+    og: { w: 3, h: 2, first: true },
   });
   tiles.push({
     id: "table",

@@ -5,11 +5,12 @@
 // Ported from Stormwatch lib/share/scene.ts (commit 090df7b, parsamivehchi/stormwatch). Changes: the
 // OpenIDF brand, the tiles OpenIDF needs (curves, hyeto), and a footer that always prints the source,
 // the data version, the disclaimer sentence in full and the whole page address, wrapped and never cut.
-import { FORMATS, type BentoSpec, type CurvesTile, type FormatId, type HyetoTile, type Measure, type Prim, type Pt, type Scene, type ThemeId, type Tile, type Tone } from "./types.ts";
+import { FORMATS, type BentoSpec, type CurvesTile, type FormatId, type HyetoTile, type Measure, type Prim, type Pt, type Scene, type ThemeId, type Tile } from "./types.ts";
 import { displayUrl, ellipsize, wrapText } from "./format.ts";
 import { packTiles, placeRects, tilesFor, type Rect } from "./layout.ts";
 import { durationLabel } from "../compare.ts";
 import { NOT_DESIGN_VALUE } from "../suite.ts";
+import { GEIST_WIDTHS } from "./geist-widths.ts";
 
 export interface Palette {
   bg: string;
@@ -53,9 +54,18 @@ export interface SceneOptions {
   measure: Measure;
 }
 
-/** A rough text width for the server, where no canvas exists. Close enough to place text, not to trust to the pixel. */
-// The server draws every face in one regular sans, so bold gets no extra width; numbers are set a little wider.
+/** A rough text width for a check that has no canvas and no font. Not for drawing: link previews use geistMeasure. */
 export const estimateMeasure: Measure = (s, size, _weight, mono) => s.length * size * (mono ? 0.62 : 0.54);
+
+/**
+ * The text width of a link preview. The server draws every face, the mono ones included, in Geist Regular,
+ * so this adds up that font's own character widths. A character outside the table counts as a wide one.
+ */
+export const geistMeasure: Measure = (s, size) => {
+  let w = 0;
+  for (const c of s) w += GEIST_WIDTHS[c] ?? 700;
+  return (w * size) / 1000;
+};
 
 
 /** The colour of a curve series: 0 to 6 are the return-period steps, 7 the accent, 8 the reference. */
@@ -76,6 +86,26 @@ export function niceTicks(lo: number, hi: number): number[] {
     }
   }
   return out;
+}
+
+/**
+ * Where the labels at the end of a chart's lines go. Each one stays as close to its own line as it can while
+ * the labels keep `gap` between them and stay inside [lo, hi]: a crowded group is centred on its lines
+ * instead of sliding down past them. `ys` is sorted from the top down.
+ */
+export function spreadLabels(ys: readonly number[], gap: number, lo: number, hi: number): number[] {
+  // With i * gap taken off, "far enough apart" becomes "never going back up": the closest such list is the mean of each run that breaks the rule.
+  const runs: { sum: number; n: number }[] = [];
+  ys.forEach((y, i) => {
+    runs.push({ sum: y - i * gap, n: 1 });
+    while (runs.length > 1 && runs[runs.length - 2].sum / runs[runs.length - 2].n > runs[runs.length - 1].sum / runs[runs.length - 1].n) {
+      const last = runs.pop()!;
+      runs[runs.length - 1].sum += last.sum;
+      runs[runs.length - 1].n += last.n;
+    }
+  });
+  const top = Math.max(lo, hi - (ys.length - 1) * gap);
+  return runs.flatMap((r) => Array.from({ length: r.n }, () => r.sum / r.n)).map((z, i) => Math.min(Math.max(z, lo), top) + i * gap);
 }
 
 const tickText = (v: number): string => (v >= 1 ? String(Math.round(v)) : String(Number(v.toPrecision(2))));
@@ -255,7 +285,7 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
   function plotFrame(label: string, r: Rect, o: { leftTop: string; leftBottom: string; first: string; last: string; rightTop?: string; rightBottom?: string; rightLabelW?: number; peakText?: string; leftReserve?: string }) {
     const b = frame(r, label, o.peakText);
     const ls = (og ? 13 : 11) * T;
-    const lw = Math.max(mw(o.leftTop, ls, 400, true), mw(o.leftBottom, ls, 400, true), o.leftReserve ? mw(o.leftReserve, ls, 400, true) : 0) + 8 * T;
+    const lw = Math.max(mw(o.leftTop, ls, 400, true), mw(o.leftBottom, ls, 400, true), o.leftReserve ? mw(o.leftReserve, ls, 400, true) : 0) + 12 * T;
     const rw = Math.max(o.rightLabelW ?? 0, o.rightTop ? mw(o.rightTop, ls, 400, true) + 8 * T : 0);
     const px = b.x + lw;
     const pw = b.w - lw - rw;
@@ -281,7 +311,8 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
     const ticks = niceTicks(lo, hi);
     const ls = (og ? 13 : 11) * T;
     // end labels need room on the right
-    const labelW = Math.max(...t.series.filter((s) => !(s.dashed && t.series.length > 4)).map((s) => mw(s.label, ls, 600, false))) + 12 * T;
+    const lead = 20 * T;
+    const labelW = Math.max(...t.series.filter((s) => !(s.dashed && t.series.length > 4)).map((s) => mw(s.label, ls, 600, false))) + lead + 6 * T;
     // The scale is padded past the data so lines do not touch the frame, so the padded ends are not printed:
     // only the unit sits at the top, and the numbers are the 1-2-5 gridline ticks below.
     const widest = ticks.reduce((a, tv) => (tickText(tv).length > a.length ? tickText(tv) : a), "");
@@ -334,16 +365,14 @@ export function buildScene(spec: BentoSpec, opts: SceneOptions): Scene {
       // with many lines, only the solid ones are named at the end; the tile label says what dashed means
       if (li >= 0 && !(s.dashed && t.series.length > 4)) ends.push({ y: sy(s.values[li] as number), label: s.label, color });
     }
-    // end labels, pushed apart so they never overlap
+    // end labels: kept apart, each tied to the end of its own line
     ends.sort((a, b) => a.y - b.y);
-    const GAP = ls * 1.25;
-    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < GAP) ends[i].y = ends[i - 1].y + GAP;
-    const floor = f.py + f.ph - 2 * T;
-    if (ends.length && ends[ends.length - 1].y > floor) {
-      ends[ends.length - 1].y = floor;
-      for (let i = ends.length - 2; i >= 0; i--) if (ends[i + 1].y - ends[i].y < GAP) ends[i].y = ends[i + 1].y - GAP;
-    }
-    for (const e of ends) text(f.px + f.pw + 6 * T, e.y + ls * 0.35, e.label, ls, e.color, { weight: 600 });
+    const at = spreadLabels(ends.map((e) => e.y), ls * 1.25, f.py + ls * 0.4, f.py + f.ph - 2 * T);
+    const x0 = f.px + f.pw;
+    ends.forEach((e, i) => {
+      prims.push({ t: "line", x1: x0 + 4 * T, y1: e.y, x2: x0 + lead - 3 * T, y2: at[i], color: e.color, sw: 1 * T, alpha: 0.6 });
+      text(x0 + lead, at[i] + ls * 0.35, e.label, ls, e.color, { weight: 600 });
+    });
   }
 
   function drawHyeto(t: HyetoTile, r: Rect): void {

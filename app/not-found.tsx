@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = { title: "Page not found" };
 
 const LINKS = [
-  { href: "/", label: "Place" },
+  { href: "/find", label: "Find a place" },
   { href: "/metro-vancouver", label: "Metro Vancouver" },
   { href: "/compare", label: "Compare" },
   { href: "/design-storm", label: "Design storm" },
@@ -22,7 +22,7 @@ export default function NotFound() {
         </Link>
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">
-        {LINKS.slice(1).map((l) => (
+        {LINKS.map((l) => (
           <li key={l.href}>
             <Link href={l.href} className="oi-btn">
               {l.label}

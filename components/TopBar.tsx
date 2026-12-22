@@ -14,7 +14,7 @@ import { SUITE, stormwatchIdfUrl } from "@/lib/suite";
 // second row so nothing needs a menu. Right: the theme switcher, on every viewport.
 
 export const NAV: { href: string; label: string; short: string }[] = [
-  { href: "/", label: "Place", short: "Place" },
+  { href: "/find", label: "Place", short: "Place" },
   { href: "/metro-vancouver", label: "Metro Vancouver", short: "Metro" },
   { href: "/compare", label: "Compare", short: "Compare" },
   { href: "/design-storm", label: "Design storm", short: "Storm" },
@@ -22,7 +22,7 @@ export const NAV: { href: string; label: string; short: string }[] = [
 ];
 
 function isActive(href: string, pathname: string): boolean {
-  if (href === "/") return pathname === "/" || pathname.startsWith("/station/");
+  if (href === "/find") return pathname === "/find" || pathname.startsWith("/station/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -67,10 +67,12 @@ function SuiteLinksWithPlace() {
 
 export function TopBar() {
   const pathname = usePathname() ?? "/";
+  // The home page is one simple picture with its own small header (components/home/Home.tsx).
+  if (pathname === "/") return null;
   return (
     <>
       <header data-shell="topbar" className="sw-topbar">
-        <Link href="/" className="sw-brand" aria-label="OpenIDF, find a place">
+        <Link href="/" className="sw-brand" aria-label="OpenIDF home">
           <LogoMark size={22} />
           <span className="hidden text-[15px] font-semibold tracking-tight min-[400px]:inline">OpenIDF</span>
         </Link>

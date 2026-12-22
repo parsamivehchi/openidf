@@ -102,7 +102,7 @@ export default function Page() {
             </li>
           </ul>
           <p>
-            Every CSV download carries these lines in its header. For storms and live rain, open <a className="oi-link" href={stormwatchIdfUrl()}>Stormwatch</a>. To start, <Link className="oi-link" href="/">find a place</Link>.
+            Every CSV download carries these lines in its header. For storms and live rain, open <a className="oi-link" href={stormwatchIdfUrl()}>Stormwatch</a>. To start, <Link className="oi-link" href="/find">find a place</Link>.
           </p>
         </div>
       </Block>

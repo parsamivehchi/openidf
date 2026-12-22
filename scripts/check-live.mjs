@@ -6,7 +6,7 @@ import { execFile } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 // Real pages, one per kind of route.
-export const ROUTES = ["", "/design-storm", "/about"];
+export const ROUTES = ["", "/find", "/design-storm", "/about"];
 
 // The deployment before the newest one, by creation time. The newest is the deploy that
 // just ran (or is still live if it never landed), so the rollback target is the first older

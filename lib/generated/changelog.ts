@@ -3,6 +3,14 @@ import type { Release } from "../changelog.ts";
 
 export const RELEASES: Release[] = [
   {
+    "heading": "2026-12-21",
+    "date": "2026-12-21",
+    "items": [
+      "A simple home page: what OpenIDF is, one button that opens the app, and the seven published curves of a real ECCC station (Vancouver Sea Island CCG). Finding a place moved to its own page, /find, and old links that name a place still open it.",
+      "Link previews redrawn. The home preview had text on top of text; it is now laid out line by line and shows real curves. On every other preview the numbers and units are spaced properly, and each label at the end of a curve is tied to its own line. Compare with no station chosen has its own preview instead of an error message."
+    ]
+  },
+  {
     "heading": "2026-12-03",
     "date": "2026-12-03",
     "items": [

@@ -1,4 +1,4 @@
-// Ported from Stormwatch lib/share/layout.ts (commit 090df7b, parsamivehchi/stormwatch), unchanged.
+// Ported from Stormwatch lib/share/layout.ts (commit 090df7b, parsamivehchi/stormwatch). Change: a tile can ask to be placed first in the link preview.
 // Share pictures: where each tile goes. Pure grid packing, no drawing.
 //
 // Tiles are placed first-fit, left to right then top to bottom, in the order the page gave them (most
@@ -79,5 +79,6 @@ export function placeRects(p: Packed, cols: number, area: Rect, gap: number): Ma
 /** The tiles a format uses, with the size each one has there. The link preview takes only tiles that name an `og` size. */
 export function tilesFor<T extends Tile>(tiles: readonly T[], og: boolean): { tile: T; w: number; h: number }[] {
   if (!og) return tiles.map((tile) => ({ tile, w: tile.w, h: tile.h }));
-  return tiles.flatMap((tile) => (tile.og ? [{ tile, w: tile.og.w, h: tile.og.h }] : []));
+  const list = tiles.flatMap((tile) => (tile.og ? [{ tile, w: tile.og.w, h: tile.og.h }] : []));
+  return [...list.filter((t) => t.tile.og?.first), ...list.filter((t) => !t.tile.og?.first)];
 }

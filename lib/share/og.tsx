@@ -5,7 +5,7 @@ import { ImageResponse } from "next/og";
 import type { ReactElement } from "react";
 import type { BentoSpec, Prim, Scene, ThemeId } from "./types.ts";
 import { FORMATS } from "./types.ts";
-import { buildScene, estimateMeasure } from "./scene.ts";
+import { buildScene, geistMeasure } from "./scene.ts";
 
 function pathD(rings: [number, number][][], close: boolean): string {
   return rings
@@ -42,7 +42,8 @@ export function sceneElement(scene: Scene): ReactElement {
         const pos = p.align === "r" ? { right: scene.w - p.x } : p.align === "c" ? { left: p.x - 400, width: 800, justifyContent: "center" as const } : { left: p.x };
         return (
           <div key={`t${i}`} style={{ ...box, ...pos }}>
-            {p.s}
+            {/* One unbroken run: with plain spaces each word is placed on its own and the gaps come out uneven. */}
+            {p.s.replace(/ /g, "\u00a0")}
           </div>
         );
       })}
@@ -52,6 +53,6 @@ export function sceneElement(scene: Scene): ReactElement {
 
 /** A link preview picture for a spec: 1200 by 630, one fixed theme. */
 export function previewImage(spec: BentoSpec, theme: ThemeId = "dark"): ImageResponse {
-  const scene = buildScene(spec, { format: "og", theme, measure: estimateMeasure });
+  const scene = buildScene(spec, { format: "og", theme, measure: geistMeasure });
   return new ImageResponse(sceneElement(scene), { width: FORMATS.og.w, height: FORMATS.og.h });
 }
