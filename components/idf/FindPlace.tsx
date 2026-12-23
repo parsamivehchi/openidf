@@ -1,6 +1,6 @@
 "use client";
 
-// Home page: find a place. State lives in the address: ?at=<lat>,<lon>&r=<km>. Shows the nearest
+// Find a place (/find). State lives in the address: ?at=<lat>,<lon>&r=<km>. Shows the nearest
 // ECCC stations and, as a separate section, the GHD zone picker for Metro Vancouver.
 
 import { useMemo, useState, type ReactNode } from "react";
@@ -16,8 +16,10 @@ import { NoaaPoint, noaaShown, useNoaaPoint } from "@/components/idf/NoaaPoint";
 import { useIdfIndex } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
 import { formatAt, parseAt } from "@/lib/geo";
-import { DEFAULT_RADIUS_KM, FAR_KM, farNearest, nearest, parsePlaceText, RADII_KM, searchStations, type Near } from "@/lib/idf/near";
+import { DEFAULT_RADIUS_KM, directionOf, FAR_KM, farNearest, nearest, parsePlaceText, radiusNote, RADII_KM, searchStations, type Near } from "@/lib/idf/near";
 import { inNoaaGap } from "@/lib/noaa/pf";
+import { enterMessage, looksLikeName, noStationMessage, PLACE_HINT } from "@/lib/idf/map-points";
+import type { IdfStationSummary } from "@/lib/idf/types";
 import { Details } from "@/components/Disclosure";
 import { titleCase } from "@/lib/share/format";
 import { ZONES } from "@/lib/ghd/ghd-idf";
@@ -57,6 +59,7 @@ const EXAMPLES: { name: string; lat: number; lon: number }[] = [
 
 /** No pins: the map keeps to the place when every ECCC station is far away. */
 const NO_PINS: Near[] = [];
+const NO_STATIONS: IdfStationSummary[] = [];
 
 /** The station list, folded away when even the closest station is too far to be called near. */
 function FarFold({ far, children }: { far: boolean; children: ReactNode }) {
@@ -86,6 +89,7 @@ export function FindPlace() {
   const noaaCovered = noaa.load.state === "ok" && noaa.load.value.point.covered;
   // Every ECCC station is over FAR_KM away (a place in the United States, say): none is "nearest".
   const far = farNearest(near);
+  const shortList = radiusNote(near, radius);
   const atText = at ? formatAt(at.lat, at.lon) : "";
   const shown = draft ?? atText;
   const qs = at ? `at=${formatAt(at.lat, at.lon)}` : "";
@@ -95,18 +99,25 @@ export function FindPlace() {
     () => (typed && typed.kind === "name" && typed.query.length >= 2 && load.state === "ok" ? searchStations(load.value.stations, typed.query, 8) : []),
     [typed, load],
   );
+  const noMatch = typed?.kind === "name" && looksLikeName(typed.query) && load.state === "ok" && matches.length === 0 ? noStationMessage(typed.query) : null;
+  const message = atBad ? "That location in the address could not be read. Type it again as latitude, longitude." : (geoMsg ?? noMatch);
+
+  /** Every way of picking a place ends here, so old words in the box do not outlive the choice. */
+  function goTo(lat: number, lon: number, digits?: number) {
+    setDraft(null);
+    setGeoMsg(null);
+    const next = formatAt(lat, lon, digits);
+    if (next !== sp.get("at")) set({ at: next });
+  }
 
   function apply(value: string) {
     const p = parsePlaceText(value);
     if (p.kind === "name") {
-      if (p.query.length < 2) setGeoMsg("Type a station name, or latitude and longitude, for example 49.2827, -123.1207.");
-      else if (load.state === "ok" && searchStations(load.value.stations, p.query, 1).length === 0) setGeoMsg(`No station is named like "${p.query}".`);
-      else setGeoMsg(null);
+      // A name, matched or not, is already answered under the box as it is typed.
+      setGeoMsg(enterMessage(p.query, matches.length));
       return;
     }
-    setGeoMsg(null);
-    setDraft(null);
-    set({ at: formatAt(p.lat, p.lon) });
+    goTo(p.lat, p.lon);
   }
 
   function locate() {
@@ -116,10 +127,7 @@ export function FindPlace() {
     }
     setGeoMsg("Asking your device for its location. Nothing is sent to this site.");
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setGeoMsg(null);
-        set({ at: formatAt(pos.coords.latitude, pos.coords.longitude, 4) });
-      },
+      (pos) => goTo(pos.coords.latitude, pos.coords.longitude, 4),
       () => setGeoMsg("The location was not shared. Click the map or type coordinates instead."),
       { timeout: 10000 },
     );
@@ -152,7 +160,10 @@ export function FindPlace() {
               autoComplete="off"
               placeholder="Hope, or 49.28, -123.12"
               value={shown}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                setGeoMsg(null);
+              }}
               aria-invalid={atBad || undefined}
             />
           </div>
@@ -180,19 +191,23 @@ export function FindPlace() {
             ))}
           </ul>
         )}
-        {(atBad || geoMsg || !at) && (
+        {message && (
           <p className="oi-aside mt-2" role="status">
-            {atBad ? "That location in the address could not be read. Type it again as latitude, longitude." : geoMsg ?? "Try: "}
-            {!atBad && !geoMsg &&
-              EXAMPLES.map((x) => (
-                <button key={x.name} type="button" className="oi-link-btn" onClick={() => set({ at: formatAt(x.lat, x.lon) })}>
-                  {x.name}
-                </button>
-              ))}
+            {message}
+          </p>
+        )}
+        {(!at || noMatch) && (
+          <p className="oi-aside mt-2">
+            Try:{" "}
+            {EXAMPLES.map((x) => (
+              <button key={x.name} type="button" className="oi-link-btn" onClick={() => goTo(x.lat, x.lon)}>
+                {x.name}
+              </button>
+            ))}
           </p>
         )}
         <div className="mt-4">
-          <SiteMap site={site} pins={far ? NO_PINS : near} radiusKm={radius} onSite={(lat, lon) => set({ at: formatAt(lat, lon) })} />
+          <SiteMap site={site} stations={load.state === "ok" ? load.value.stations : NO_STATIONS} pins={far ? NO_PINS : near} radiusKm={radius} onSite={goTo} />
         </div>
       </section>
 
@@ -205,7 +220,7 @@ export function FindPlace() {
             The station list did not load: {endSentence(load.message)} OpenIDF reads it from Stormwatch, and shows nothing in its place.
           </Gap>
         )}
-        {load.state === "ok" && !at && <p className="oi-aside">Nearest stations appear here.</p>}
+        {load.state === "ok" && !at && <p className="oi-aside">{PLACE_HINT}</p>}
         {load.state === "ok" && at && near.length > 0 && (
           <>
             {far ? (
@@ -213,9 +228,9 @@ export function FindPlace() {
                 No ECCC station lies within {FAR_KM} km of this place. The closest, {titleCase(far.name)} ({far.prov}), is <span className="tnum">{far.distanceKm.toFixed(0)}</span> km {far.compass}. ECCC curves describe rain in Canada
                 {noaaCovered ? "; for this place, NOAA Atlas 14 above is the source." : site && inNoaaGap(site.lat, site.lon) ? ", and NOAA Atlas 14 has no estimate here either." : "."}
               </p>
-            ) : near.some((n) => n.outsideRadius) && (
+            ) : shortList && (
               <p className="oi-aside mb-2">
-                No station lies inside {radius} km, so the three nearest are shown. They may not describe the rain at your place.
+                {shortList}
                 {noaaCovered && " For this place, NOAA Atlas 14 above is the local source."}
               </p>
             )}
@@ -251,7 +266,7 @@ export function FindPlace() {
                       </th>
                       <td>{n.id}</td>
                       <td>{n.distanceKm.toFixed(1)}</td>
-                      <td className="oi-left">{n.compass}</td>
+                      <td className="oi-left">{directionOf(n) || "here"}</td>
                       <td>{n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}</td>
                       <td>{n.nYears ?? "n/a"}</td>
                       <td className="oi-left">{n.subHourly ? "published" : "not published"}</td>
@@ -278,7 +293,7 @@ export function FindPlace() {
                     {titleCase(n.name)} ({n.prov})
                   </Link>
                   <div className="oi-near-meta tnum">
-                    {n.distanceKm.toFixed(1)} km {n.compass}, {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years
+                    {n.distanceKm.toFixed(1)} km{directionOf(n) && ` ${directionOf(n)}`}, {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years
                   </div>
                   <div className="oi-near-links">
                     <Link className="oi-link oi-standalone-link" href={`/compare?station=${encodeURIComponent(n.id)}&${qs}`}>
