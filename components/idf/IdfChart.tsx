@@ -72,8 +72,11 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) 
     const hi = all.length ? Math.max(...all) * 1.15 : 10;
     const ymin = Math.log(lo);
     const ymax = Math.log(hi);
-    const x = (m: number) => M.l + ((Math.log(m) - xmin) / (xmax - xmin)) * pw;
-    const y = (v: number) => M.t + (1 - (Math.log(v) - ymin) / (ymax - ymin)) * ph;
+    // Rounded: the server and the browser can differ in the last digit of a logarithm, and this chart is
+    // drawn by both.
+    const at = (n: number) => Math.round(n * 100) / 100;
+    const x = (m: number) => at(M.l + ((Math.log(m) - xmin) / (xmax - xmin)) * pw);
+    const y = (v: number) => at(M.t + (1 - (Math.log(v) - ymin) / (ymax - ymin)) * ph);
     return { x, y, ticks: niceTicks(lo, hi), empty: all.length === 0 };
   }, [minutes, series, pw, ph]);
 

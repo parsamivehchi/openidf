@@ -22,7 +22,7 @@ export const NAV: { href: string; label: string; short: string }[] = [
 ];
 
 function isActive(href: string, pathname: string): boolean {
-  if (href === "/find") return pathname === "/find" || pathname.startsWith("/station/");
+  if (href === "/find") return pathname === "/find" || pathname.startsWith("/station/") || pathname.startsWith("/stations");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

@@ -13,7 +13,7 @@ import { NOT_DESIGN_VALUE, STORMWATCH_BASE } from "@/lib/suite";
 const geist = Geist({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
 const PARTS = [
-  { href: "/find", label: "Stations", tone: "a" },
+  { href: "/stations", label: "Stations", tone: "a" },
   { href: "/metro-vancouver", label: "Zones", tone: "b" },
   { href: "/compare", label: "Compare", tone: "c" },
   { href: "/design-storm", label: "Design storms", tone: "d" },

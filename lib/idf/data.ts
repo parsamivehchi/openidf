@@ -54,7 +54,9 @@ export function parseStationFile(json: unknown): IdfStationFile {
   const s = f.station;
   if (typeof s.id !== "string" || typeof s.name !== "string" || typeof s.lat !== "number" || typeof s.lon !== "number") bad("station identity missing");
   if (!isGrid(s.depth) || !isGrid(s.rate) || !isGrid(s.ci)) bad("a depth, rate or confidence table has the wrong shape");
-  if (!Array.isArray(s.annual) || !Array.isArray(s.years)) bad("annual maxima missing");
+  if (!Array.isArray(s.annual) || !Array.isArray(s.years) || s.years.length !== N_DURATIONS) bad("annual maxima missing");
+  if (!Array.isArray(f.durations) || f.durations.length !== N_DURATIONS) bad("duration names changed");
+  if (typeof f.version !== "string" || typeof f.released !== "string" || typeof f.licence !== "string") bad("station file lacks version, release date or licence");
   if (!Array.isArray(f.durationsMin) || f.durationsMin.length !== N_DURATIONS || !Array.isArray(f.returnPeriods) || f.returnPeriods.length !== N_RETURN_PERIODS) bad("durations or return periods changed");
   return f as IdfStationFile;
 }

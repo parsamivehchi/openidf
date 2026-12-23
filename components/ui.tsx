@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { durationLabel } from "@/lib/compare";
 import { num } from "@/lib/num";
+import { tableCells } from "@/lib/idf/table";
 import { aepLabelFor } from "@/lib/ghd/ghd-idf";
 import { NOT_DESIGN_SHORT, NOT_DESIGN_VALUE } from "@/lib/suite";
 
@@ -94,6 +95,7 @@ export function ValueTable({
   /** Extra leading columns (header, one value per row). */
   extraCols?: { head: string; cells: ReactNode[] }[];
 }) {
+  const cells = tableCells(values, rowLabels.length, returnPeriods.length, decimals);
   return (
     <div className="oi-scroll" tabIndex={0} role="region" aria-label={caption}>
       <table className="oi-table tnum">
@@ -120,14 +122,11 @@ export function ValueTable({
               {extraCols?.map((c) => (
                 <td key={c.head}>{c.cells[i]}</td>
               ))}
-              {returnPeriods.map((rp, k) => {
-                const v = values[i]?.[k] ?? null;
-                return (
-                  <td key={rp} className={`${focusRp === rp ? "is-focus" : ""} ${v === null ? "is-gap" : ""}`}>
-                    {num(v, decimals)}
-                  </td>
-                );
-              })}
+              {returnPeriods.map((rp, k) => (
+                <td key={rp} className={`${focusRp === rp ? "is-focus" : ""} ${(values[i]?.[k] ?? null) === null ? "is-gap" : ""}`}>
+                  {cells[i][k]}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>

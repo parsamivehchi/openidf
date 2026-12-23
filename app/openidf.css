@@ -715,6 +715,64 @@ main:focus {
   outline: none;
 }
 
+/* The trail above a station or a province list. */
+.oi-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.oi-crumbs li + li::before {
+  content: "/";
+  margin-right: 6px;
+}
+.oi-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Station and province lists are tables that scroll with the page. On a phone the ID sits under the name. */
+.oi-list {
+  max-height: none;
+}
+.oi-list .oi-table th:first-child {
+  white-space: normal;
+}
+.oi-list .oi-table .oi-id {
+  font-family: var(--font-mono);
+}
+.oi-narrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--muted);
+}
+.oi-list .oi-wide {
+  display: none;
+}
+@media (min-width: 640px) {
+  .oi-narrow {
+    display: none;
+  }
+  .oi-list .oi-wide {
+    display: table-cell;
+  }
+}
+
+/* The server draws the chart at its desktop size; this keeps it inside a narrow screen until it is measured. */
+.oi-chart svg {
+  max-width: 100%;
+}
+@media (max-width: 511px) {
+  .oi-chart svg {
+    height: 280px;
+  }
+}
+
 /* Touch screens (kept last so it wins over the base rules): every target is at least 44 px. Narrow desktop windows keep mouse sizes. */
 @media (pointer: coarse) {
   .sw-tab,
@@ -726,6 +784,7 @@ main:focus {
   .oi-footer a,
   .oi-back,
   .oi-link-btn,
+  .oi-crumbs a,
   .oi-suite a {
     min-height: 44px;
   }

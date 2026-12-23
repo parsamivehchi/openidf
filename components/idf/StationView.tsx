@@ -7,7 +7,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, Download } from "lucide-react";
-import { Block, Gap, PageHead, ValueTable, download, endSentence } from "@/components/ui";
+import { Block, Gap, PageHead, download, endSentence } from "@/components/ui";
+import { StationTables } from "@/components/idf/StationTables";
 import { Details } from "@/components/Disclosure";
 import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
 import { Segmented } from "@/components/shell/Segmented";
@@ -18,18 +19,21 @@ import { buildStationSpec } from "@/lib/share/build/station";
 import { titleCase } from "@/lib/share/format";
 import { stationIdOk } from "@/lib/idf/data";
 import { buildStationCsv } from "@/lib/idf/export";
-import { KNOWN_ECCC_DISCREPANCIES } from "@/lib/idf/types";
+import type { IdfMeta, IdfStation } from "@/lib/idf/types";
 import { parseAt, formatAt } from "@/lib/geo";
 import { BUILD, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
 
-/** `name` and `after` come from the server: the heading before the station file is in, and the nearby links. */
-export function StationView({ id, name, after }: { id: string; name?: string; after?: React.ReactNode }) {
+/**
+ * `name`, `initial`, `crumbs` and `after` come from the server: the heading before the station file is in,
+ * the station file itself (null when the server could not read it), the breadcrumb and the nearby links.
+ */
+export function StationView({ id, name, initial, crumbs, after }: { id: string; name?: string; initial: { station: IdfStation; meta: IdfMeta } | null; crumbs?: React.ReactNode; after?: React.ReactNode }) {
   const sp = useSearchParams();
   const set = useSetParams();
   const view = sp.get("view") === "depth" ? "depth" : "intensity";
   const at = parseAt(sp.get("at"));
   const ok = stationIdOk(id);
-  const { load, retry } = useIdfStation(ok ? id : null);
+  const { load, retry } = useIdfStation(ok ? id : null, initial);
   const back = at ? `/find?at=${formatAt(at.lat, at.lon)}` : "/find";
   useSharePage(() => {
     if (load.state !== "ok") return { title: `Station ${id}`, summary: `Official ECCC rainfall IDF curves for station ${id}.`, pending: ok && load.state === "loading" };
@@ -58,10 +62,13 @@ export function StationView({ id, name, after }: { id: string; name?: string; af
         <Link className="oi-back" href={back}>
           <ChevronLeft size={14} aria-hidden /> Place
         </Link>
+        {crumbs}
         <h1 className="oi-h1 tnum">{name ?? `Station ${id}`}</h1>
         <div className="mt-4">
           {load.state === "loading" ? (
-            <p className="oi-aside">Loading the station file...</p>
+            <p className="oi-aside" role="status">
+              This station&apos;s file has not been read yet, so no values are shown. Reading it now...
+            </p>
           ) : (
             <Gap action={{ label: "Try again", onClick: retry }}>
               This station&apos;s file did not load: {endSentence(load.message)} It may not be one of the stations ECCC publishes, or Stormwatch may be unavailable. No values are shown.
@@ -76,7 +83,6 @@ export function StationView({ id, name, after }: { id: string; name?: string; af
   const { station: st, meta } = load.value;
   const unit = view === "depth" ? "mm" : "mm/h";
   const table = view === "depth" ? st.depth : st.rate;
-  const decimals = 1;
   const series: ChartSeries[] = meta.returnPeriods.map((rp, k) => ({
     key: String(rp),
     label: `${rp} y`,
@@ -84,12 +90,8 @@ export function StationView({ id, name, after }: { id: string; name?: string; af
     values: meta.durationsMin.map((_, i) => table[i]?.[k] ?? null),
   }));
   const noSubHourly = st.depth.slice(0, 4).every((r) => r === null);
-  const note = KNOWN_ECCC_DISCREPANCIES[st.id];
-  const withYears = [{ head: "Years of record", cells: st.years.map((y) => (y === null ? "n/a" : String(y))) }];
-
   const csv = (metric: "depth" | "intensity") => download(`eccc-idf-${st.id}-${metric}.csv`, buildStationCsv(meta, st, metric, `openidf v${VERSION} (${BUILD})`));
 
-  const depthTable = view === "depth";
   const years = st.firstYear !== null && st.lastYear !== null ? `${st.firstYear} to ${st.lastYear}` : null;
 
   return (
@@ -97,6 +99,7 @@ export function StationView({ id, name, after }: { id: string; name?: string; af
       <Link className="oi-back" href={back}>
         <ChevronLeft size={14} aria-hidden /> Place
       </Link>
+      {crumbs}
       <PageHead
         title={titleCase(st.name)}
         tag={st.id}
@@ -120,35 +123,17 @@ export function StationView({ id, name, after }: { id: string; name?: string; af
               { value: "intensity", label: "Intensity (mm/h)" },
               { value: "depth", label: "Depth (mm)" },
             ]}
-            onChange={(v) => set({ view: v === "intensity" ? null : v })}
+            onChange={(v) => set({ view: v === "intensity" ? null : v }, { local: true })}
           />
         }
       >
-        <IdfChart title={`${st.name}: rainfall ${view === "depth" ? "depth" : "intensity"} by duration, one line per return period`} unit={unit} minutes={meta.durationsMin} series={series} decimals={decimals} />
+        <IdfChart title={`${st.name}: rainfall ${view === "depth" ? "depth" : "intensity"} by duration, one line per return period`} unit={unit} minutes={meta.durationsMin} series={series} decimals={1} />
         <Legend items={series.map((s) => ({ label: s.label, color: s.color }))} />
         {noSubHourly && <p className="oi-aside mt-2">ECCC publishes no 5 to 30 minute values for this station, so the lines start at 1 hour.</p>}
         <p className="oi-aside mt-2">Log-log axes. Source: ECCC Engineering Climate Datasets.</p>
       </Block>
 
-      <Block id="table" title={depthTable ? "Rainfall depth (mm)" : "Rainfall intensity (mm/h)"}>
-        <ValueTable
-          caption={depthTable ? `${st.name} rainfall depth in millimetres by duration and return period` : `${st.name} rainfall intensity in millimetres per hour by duration and return period`}
-          rowLabels={meta.durations}
-          returnPeriods={meta.returnPeriods}
-          values={table}
-          decimals={decimals}
-          extraCols={withYears}
-        />
-        {st.warnings.length > 0 && (
-          <p className="oi-aside mt-2">
-            ECCC lists {st.warnings.length} annual maxima in this record that exceed the 100 year amount for their duration.
-          </p>
-        )}
-        {note && <p className="oi-aside mt-2">{note}</p>}
-        <Details summary="95% confidence (± mm/h)">
-          <ValueTable caption={`${st.name} 95 percent confidence half-width of intensity in millimetres per hour`} rowLabels={meta.durations} returnPeriods={meta.returnPeriods} values={st.ci} decimals={decimals} />
-        </Details>
-      </Block>
+      <StationTables station={st} meta={meta} first={view} />
 
       <Block id="facts" label="Station facts">
         <Details summary="Station facts" hint={[st.prov, st.elevationM === null ? null : `${st.elevationM} m`, years].filter(Boolean).join(", ")}>
