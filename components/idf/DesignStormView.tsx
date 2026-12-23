@@ -215,7 +215,7 @@ function SourceChooser({ at, example }: { at: string | null; example?: boolean }
         </p>
       )}
       {idx.state === "error" && (
-        <Gap action={{ label: "Try again", onClick: retry }}>The station list did not load: {endSentence(idx.message)} A station id and Enter still works.</Gap>
+        <Gap action={{ label: "Try again", onClick: retry }}>The station list did not load: {endSentence(idx.message)} You can still type a station id and press Enter.</Gap>
       )}
     </Block>
   );
