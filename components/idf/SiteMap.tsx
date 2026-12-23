@@ -12,9 +12,9 @@ import type { FeatureCollection } from "geojson";
 import { asset } from "@/lib/base";
 import { basemapStyle, firstLabelLayerId } from "@/lib/basemaps";
 import { useResolvedTheme } from "@/components/ThemeToggle";
-import type { Near } from "@/lib/idf/near";
+import { directionOf, type Near } from "@/lib/idf/near";
 import type { IdfStationSummary } from "@/lib/idf/types";
-import { closestDot, hitSlopPx, placeOfClick, STATION_BOUNDS, stationDots, type DotProps } from "@/lib/idf/map-points";
+import { closestDot, DOT_RADIUS_STOPS, dotReachPx, placeOfClick, STATION_BOUNDS, stationDots, type DotProps } from "@/lib/idf/map-points";
 import { MapBox } from "@/components/idf/MapBox";
 
 let workerSet = false;
@@ -58,7 +58,7 @@ const pinsData = (pins: Near[]): FeatureCollection => ({
   features: pins.map((c) => ({
     type: "Feature",
     geometry: { type: "Point", coordinates: [c.lon, c.lat] },
-    properties: { text: `${c.name} (${c.id}): about ${c.distanceKm.toFixed(0)} km ${c.compass}` },
+    properties: { text: `${c.name} (${c.id}): about ${c.distanceKm.toFixed(0)} km${directionOf(c) && ` ${directionOf(c)}`}` },
   })),
 });
 const siteData = (site: Props["site"]): FeatureCollection => ({
@@ -79,7 +79,7 @@ function addLayers(map: maplibregl.Map, p: Props) {
         id: "stations",
         type: "circle",
         source: SRC_STATIONS,
-        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 2, 2.5, 6, 3.5, 10, 5], "circle-color": "#7C5CFF" },
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], ...DOT_RADIUS_STOPS.flat()] as maplibregl.ExpressionSpecification, "circle-color": "#7C5CFF" },
       },
       firstLabelLayerId(map.getStyle().layers),
     );
@@ -108,7 +108,8 @@ function addLayers(map: maplibregl.Map, p: Props) {
 /** The station dot under a click or tap, if there is one. */
 function dotAt(map: maplibregl.Map, at: { x: number; y: number }): DotProps | null {
   if (!map.getLayer("stations")) return null;
-  const r = hitSlopPx(window.matchMedia("(pointer: coarse)").matches);
+  const r = dotReachPx(window.matchMedia("(pointer: coarse)").matches, map.getZoom());
+  // The square only narrows the search; closestDot holds the pick to a circle of the same reach.
   const hits = map.queryRenderedFeatures(
     [
       [at.x - r, at.y - r],
@@ -116,7 +117,7 @@ function dotAt(map: maplibregl.Map, at: { x: number; y: number }): DotProps | nu
     ],
     { layers: ["stations"] },
   );
-  return closestDot(at, hits.map((h) => h.properties as DotProps), (d) => map.project([d.lon, d.lat]));
+  return closestDot(at, hits.map((h) => h.properties as DotProps), (d) => map.project([d.lon, d.lat]), r);
 }
 
 function setData(map: maplibregl.Map, id: string, data: FeatureCollection) {

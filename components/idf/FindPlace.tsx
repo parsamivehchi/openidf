@@ -16,9 +16,9 @@ import { NoaaPoint, noaaShown, useNoaaPoint } from "@/components/idf/NoaaPoint";
 import { useIdfIndex } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
 import { formatAt, parseAt } from "@/lib/geo";
-import { DEFAULT_RADIUS_KM, FAR_KM, farNearest, nearest, parsePlaceText, RADII_KM, searchStations, type Near } from "@/lib/idf/near";
+import { DEFAULT_RADIUS_KM, directionOf, FAR_KM, farNearest, nearest, parsePlaceText, radiusNote, RADII_KM, searchStations, type Near } from "@/lib/idf/near";
 import { inNoaaGap } from "@/lib/noaa/pf";
-import { looksLikeName, noStationMessage, PLACE_HINT } from "@/lib/idf/map-points";
+import { enterMessage, looksLikeName, noStationMessage, PLACE_HINT } from "@/lib/idf/map-points";
 import type { IdfStationSummary } from "@/lib/idf/types";
 import { Details } from "@/components/Disclosure";
 import { titleCase } from "@/lib/share/format";
@@ -89,6 +89,7 @@ export function FindPlace() {
   const noaaCovered = noaa.load.state === "ok" && noaa.load.value.point.covered;
   // Every ECCC station is over FAR_KM away (a place in the United States, say): none is "nearest".
   const far = farNearest(near);
+  const shortList = radiusNote(near, radius);
   const atText = at ? formatAt(at.lat, at.lon) : "";
   const shown = draft ?? atText;
   const qs = at ? `at=${formatAt(at.lat, at.lon)}` : "";
@@ -112,8 +113,8 @@ export function FindPlace() {
   function apply(value: string) {
     const p = parsePlaceText(value);
     if (p.kind === "name") {
-      // A name that matches nothing is already answered under the box as it is typed.
-      setGeoMsg(!looksLikeName(p.query) ? "Type a station name, or latitude and longitude, for example 49.2827, -123.1207." : null);
+      // A name, matched or not, is already answered under the box as it is typed.
+      setGeoMsg(enterMessage(p.query, matches.length));
       return;
     }
     goTo(p.lat, p.lon);
@@ -227,9 +228,9 @@ export function FindPlace() {
                 No ECCC station lies within {FAR_KM} km of this place. The closest, {titleCase(far.name)} ({far.prov}), is <span className="tnum">{far.distanceKm.toFixed(0)}</span> km {far.compass}. ECCC curves describe rain in Canada
                 {noaaCovered ? "; for this place, NOAA Atlas 14 above is the source." : site && inNoaaGap(site.lat, site.lon) ? ", and NOAA Atlas 14 has no estimate here either." : "."}
               </p>
-            ) : near.some((n) => n.outsideRadius) && (
+            ) : shortList && (
               <p className="oi-aside mb-2">
-                No station lies inside {radius} km, so the three nearest are shown. They may not describe the rain at your place.
+                {shortList}
                 {noaaCovered && " For this place, NOAA Atlas 14 above is the local source."}
               </p>
             )}
@@ -265,7 +266,7 @@ export function FindPlace() {
                       </th>
                       <td>{n.id}</td>
                       <td>{n.distanceKm.toFixed(1)}</td>
-                      <td className="oi-left">{n.compass}</td>
+                      <td className="oi-left">{directionOf(n) || "here"}</td>
                       <td>{n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}</td>
                       <td>{n.nYears ?? "n/a"}</td>
                       <td className="oi-left">{n.subHourly ? "published" : "not published"}</td>
@@ -292,7 +293,7 @@ export function FindPlace() {
                     {titleCase(n.name)} ({n.prov})
                   </Link>
                   <div className="oi-near-meta tnum">
-                    {n.distanceKm.toFixed(1)} km {n.compass}, {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years
+                    {n.distanceKm.toFixed(1)} km{directionOf(n) && ` ${directionOf(n)}`}, {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years
                   </div>
                   <div className="oi-near-links">
                     <Link className="oi-link oi-standalone-link" href={`/compare?station=${encodeURIComponent(n.id)}&${qs}`}>

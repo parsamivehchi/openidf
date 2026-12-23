@@ -34,6 +34,19 @@ export function nearest(stations: IdfStationSummary[], lat: number, lon: number,
   return all.slice(0, Math.min(3, limit, all.length)).map((c) => (c.distanceKm > radiusKm ? { ...c, outsideRadius: true } : c));
 }
 
+/** The direction to a station, or "" when it is at the place itself (shows as 0.0 km) and has none. */
+export const directionOf = (station: { distanceKm: number; compass: string }) => (station.distanceKm < 0.05 ? "" : station.compass);
+
+/** The line above a list that had to reach past the radius to show 3 stations, else null. */
+export function radiusNote(near: readonly Near[], radiusKm: number): string | null {
+  if (!near.some((n) => n.outsideRadius)) return null;
+  const inside = near.filter((n) => !n.outsideRadius).length;
+  const lead = inside === 0 ? "No station lies" : inside === 1 ? "Only 1 station lies" : `Only ${inside} stations lie`;
+  // A station at the place itself does describe the rain there.
+  const doubt = directionOf(near[0]) ? " They may not describe the rain at your place." : "";
+  return `${lead} inside ${radiusKm} km, so the three nearest are shown.${doubt}`;
+}
+
 /** What a search box holds: a place as two numbers (comma or space between), or part of a station name. */
 export function parsePlaceText(text: string): { kind: "coords"; lat: number; lon: number } | { kind: "name"; query: string } {
   const t = text.trim();
@@ -47,16 +60,19 @@ export function parsePlaceText(text: string): { kind: "coords"; lat: number; lon
   return { kind: "name", query: t };
 }
 
+/** Lower case without accents, so "Montr\u00e9al" finds MONTREAL. */
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 /** Stations whose name holds every word typed, names that start with the text first, then by name. */
 export function searchStations(stations: IdfStationSummary[], query: string, limit = 8): IdfStationSummary[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = fold(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   const q = words.join(" ");
   return stations
     .filter((s) => {
-      const n = s.name.toLowerCase();
+      const n = fold(s.name);
       return words.every((w) => n.includes(w));
     })
-    .sort((a, b) => Number(b.name.toLowerCase().startsWith(q)) - Number(a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1))
+    .sort((a, b) => Number(fold(b.name).startsWith(q)) - Number(fold(a.name).startsWith(q)) || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1))
     .slice(0, limit);
 }
