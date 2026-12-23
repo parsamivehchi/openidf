@@ -11,6 +11,11 @@ export function Footer() {
       <div className="oi-footer-inner">
         <ul aria-label="More about OpenIDF">
           <li>
+            <Link href="/stations" prefetch={false}>
+              Stations by province
+            </Link>
+          </li>
+          <li>
             <Link href="/about">About the data</Link>
           </li>
           <li>

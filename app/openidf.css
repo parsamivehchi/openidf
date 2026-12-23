@@ -715,6 +715,57 @@ main:focus {
   outline: none;
 }
 
+/* The trail above a station or a province list. */
+.oi-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.oi-crumbs li + li::before {
+  content: "/";
+  margin-right: 6px;
+}
+.oi-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Stations (and provinces) as ruled rows, in as many columns as fit. */
+.oi-station-list {
+  columns: 17rem;
+  column-gap: 24px;
+}
+.oi-station-list li {
+  break-inside: avoid;
+  border-bottom: 1px solid var(--border);
+}
+.oi-station-list a {
+  display: flex;
+  min-height: 44px;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 6px;
+}
+.oi-station-list a span + span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* The server draws the chart at its desktop size; this keeps it inside a narrow screen until it is measured. */
+.oi-chart svg {
+  max-width: 100%;
+}
+@media (max-width: 511px) {
+  .oi-chart svg {
+    height: 280px;
+  }
+}
+
 /* Touch screens (kept last so it wins over the base rules): every target is at least 44 px. Narrow desktop windows keep mouse sizes. */
 @media (pointer: coarse) {
   .sw-tab,
@@ -726,6 +777,7 @@ main:focus {
   .oi-footer a,
   .oi-back,
   .oi-link-btn,
+  .oi-crumbs a,
   .oi-suite a {
     min-height: 44px;
   }
