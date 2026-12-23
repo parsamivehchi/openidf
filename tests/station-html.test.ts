@@ -7,8 +7,9 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import * as nodeModule from "node:module";
 import ts from "typescript";
 import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { PROVINCES, stationsIn } from "../lib/provinces.ts";
+import { rows, sentHidden } from "../scripts/station-html.mjs";
 import { breadcrumbList, jsonLdText, stationDataset } from "../lib/jsonld.ts";
 import { parseIndex, parseStationFile, readIndex } from "../lib/idf/data.ts";
 import { serverStation } from "../lib/server-index.ts";
@@ -21,23 +22,35 @@ type Next = (value: string, context?: object) => never;
 const { registerHooks } = nodeModule as unknown as {
   registerHooks(hooks: { resolve(specifier: string, context: object, next: Next): unknown; load(url: string, context: object, next: Next): unknown }): void;
 };
+// Stand-ins for what only exists inside a running Next app, for drawing a whole page here.
+const STUBS: Record<string, string> = {
+  "next/link": 'import { createElement } from "react"; export default ({ prefetch, ...p }) => createElement("a", p);',
+  "next/navigation":
+    'const nav = () => globalThis.testNav ?? {}; export const useSearchParams = () => new URLSearchParams(nav().search ?? ""); export const usePathname = () => "/station/1108380"; export const useRouter = () => nav().router; export const notFound = () => { throw new Error("notFound"); };',
+  "@/components/share/ShareProvider": "export const useSharePage = () => {};",
+};
+const stubUrl = (specifier: string) => new URL(`tests/stub/${specifier.replace(/\W+/g, "-")}.js`, ROOT).href;
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier in STUBS) return { url: stubUrl(specifier), format: "module", shortCircuit: true };
     if (specifier.startsWith("@/")) {
       const base = new URL(specifier.slice(2), ROOT).href;
       const url = [".ts", ".tsx"].map((x) => base + x).find((u) => existsSync(new URL(u)));
       return next(url ?? base, context);
     }
-    if (specifier === "next/link") return next("next/link.js", context);
     return next(specifier, context);
   },
   load(url, context, next) {
+    const stub = Object.keys(STUBS).find((s) => stubUrl(s) === url);
+    if (stub) return { format: "module", source: STUBS[stub], shortCircuit: true };
     if (!url.endsWith(".tsx")) return next(url, context);
     const source = ts.transpileModule(readFileSync(new URL(url), "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     return { format: "module", source, shortCircuit: true };
   },
 });
 const { StationTables } = await import("../components/idf/StationTables.tsx");
+const { default: StationPage } = await import("../app/station/[id]/page.tsx");
+const { useSetParams } = await import("../components/useQuery.ts");
 
 const DIR = new URL("./fixtures/idf-stations/", import.meta.url);
 const raw = (id: string) => readFileSync(new URL(`${id}.json`, DIR), "utf8");
@@ -80,6 +93,59 @@ test("a known amount reads the same in the file and in the page", () => {
   assert.equal(cells(html, "rainfall depth in millimetres").find((r) => r[0] === "24 h")!.at(-2), "117.3");
 });
 
+test("the whole station page sends both tables in place inside <main>, so they show with scripts off", async (t) => {
+  const index = readFileSync(new URL("./fixtures/idf/v3-40/index.json", import.meta.url), "utf8");
+  t.mock.method(globalThis, "fetch", async (url: string) => new Response(url.endsWith("index.json") ? index : raw(/stations\/(\w+)\.json/.exec(url)![1])));
+  for (const id of ["1108380", "6158731", "1012055"]) {
+    const page = await StationPage({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
+    // The layout puts the page inside <main>. Streamed, as the server sends it.
+    const stream = await renderToReadableStream(createElement("main", null, page));
+    await stream.allReady;
+    const html = await new Response(stream).text();
+    assert.ok(!sentHidden(html), `${id}: part of the page is sent hidden`);
+    const f = FILES.find((x) => x.station.id === id)!;
+    assert.deepEqual(rows(html, "intensity in millimetres per hour"), expected(f, f.station.rate), id);
+    assert.deepEqual(rows(html, "depth in millimetres"), expected(f, f.station.depth), id);
+  }
+});
+
+test("the live check does not count a table that is outside <main>", () => {
+  const table = "<table><caption>X rainfall depth in millimetres by duration and return period</caption><tbody><tr><th>5 min</th></tr></tbody></table>";
+  assert.deepEqual(rows(`<main class="a">${table}</main>`, "depth in millimetres"), [["5 min"]]);
+  assert.equal(rows(`<main></main><div hidden id="S:0">${table}</div>`, "depth in millimetres"), null);
+  assert.ok(sentHidden('<div hidden id="S:0">'));
+});
+
+test("the intensity or depth switch changes the address in the browser, without asking the server again", (t) => {
+  const pushed: string[] = [];
+  const routed: string[] = [];
+  const g = globalThis as { window?: unknown; testNav?: unknown };
+  g.window = { location: { pathname: "/openidf/station/1108380" }, history: { pushState: (_: unknown, __: string, url: string) => pushed.push(url) } };
+  g.testNav = { search: "at=49.1,-121.2", router: { push: (url: string) => routed.push(url), replace: (url: string) => routed.push(url) } };
+  t.after(() => {
+    delete g.window;
+    delete g.testNav;
+  });
+  renderToStaticMarkup(
+    createElement(function Switch() {
+      const set = useSetParams();
+      set({ view: "depth" }, { local: true });
+      set({ view: null, at: null }, { local: true });
+      return null;
+    }),
+  );
+  assert.deepEqual(pushed, ["/openidf/station/1108380?at=49.1%2C-121.2&view=depth", "/openidf/station/1108380"]);
+  assert.deepEqual(routed, []);
+  assert.match(readFileSync(new URL("components/idf/StationView.tsx", ROOT), "utf8"), /set\(\{ view: [^}]*\}, \{ local: true \}\)/);
+});
+
+test("the server gives up on a slow station file after 3 seconds", async (t) => {
+  const waits = t.mock.method(AbortSignal, "timeout");
+  t.mock.method(globalThis, "fetch", async () => new Response(raw("1108380")));
+  await serverStation("1108380");
+  assert.deepEqual(waits.mock.calls.map((c) => c.arguments[0]), [3000]);
+});
+
 test("the table the chart shows comes first", () => {
   const depthFirst = render(FILES[0], "depth");
   assert.ok(depthFirst.indexOf('id="depth"') < depthFirst.indexOf('id="intensity"'));
@@ -103,6 +169,9 @@ test("the server read gives nothing for a file it cannot trust", async (t) => {
   const shortRow = JSON.parse(raw("1108380"));
   shortRow.station.depth[3] = shortRow.station.depth[3].slice(1);
   assert.equal(await answer(JSON.stringify(shortRow)), null, "a row with a value missing");
+  const shortYears = JSON.parse(raw("1108380"));
+  shortYears.station.years = shortYears.station.years.slice(1);
+  assert.equal(await answer(JSON.stringify(shortYears)), null, "a duration with no years of record entry");
 });
 
 test("the structured data says what the file says and gives no licence to GHD", () => {

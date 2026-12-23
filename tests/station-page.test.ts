@@ -48,7 +48,7 @@ test("the stored extra links match the release the site reads, and one page is q
 
 test("the station page shows the name before the file loads and does not preload the nearby pages", () => {
   const page = read("../app/station/[id]/page.tsx");
-  assert.match(page, /\{name \?\? `Station \$\{id\}`\}/);
+  assert.match(read("../components/idf/StationView.tsx"), /\{name \?\? `Station \$\{id\}`\}/);
   assert.match(page, /prefetch=\{false\}/);
   assert.match(page, /<StationView id=\{id\} name=\{name\} initial=\{initial\} crumbs=\{crumbs\} after=\{after\} \/>/);
   assert.equal((read("../components/idf/StationView.tsx").match(/\{after\}/g) ?? []).length, 2);
