@@ -25,6 +25,9 @@ export interface StationData {
   meta: IdfMeta;
 }
 
+/** The page waits on this before it is sent, and the browser can still read the file itself. */
+const STATION_WAIT_MS = 3000;
+
 /**
  * One station file, or null when it cannot be read, does not look right, or is for another station.
  * The page then says so in words: it never draws a table from a file it could not check.
@@ -32,7 +35,7 @@ export interface StationData {
 export async function serverStation(id: string): Promise<StationData | null> {
   const origin = process.env.IDF_DATA_ORIGIN ?? SITE_ORIGIN;
   try {
-    const { station, ...meta } = await fetchStation(id, `${origin}/stormwatch/data/idf/v3-40`, (url) => fetch(url, { signal: AbortSignal.timeout(5000) }));
+    const { station, ...meta } = await fetchStation(id, `${origin}/stormwatch/data/idf/v3-40`, (url) => fetch(url, { signal: AbortSignal.timeout(STATION_WAIT_MS) }));
     return station.id === id ? { station, meta } : null;
   } catch {
     return null;

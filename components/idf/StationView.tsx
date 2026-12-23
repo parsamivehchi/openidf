@@ -123,7 +123,7 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
               { value: "intensity", label: "Intensity (mm/h)" },
               { value: "depth", label: "Depth (mm)" },
             ]}
-            onChange={(v) => set({ view: v === "intensity" ? null : v })}
+            onChange={(v) => set({ view: v === "intensity" ? null : v }, { local: true })}
           />
         }
       >
