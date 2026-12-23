@@ -38,16 +38,31 @@ export default async function Page() {
       <Crumbs trail={TRAIL} />
       <PageHead title="IDF stations by province" lede={stations ? `${stations.length} Environment and Climate Change Canada stations with published rainfall IDF curves.` : undefined} />
       {stations ? (
-        <ul className="oi-station-list oi-block">
-          {PROVINCES.map((p) => (
-            <li key={p.code}>
-              <Link href={provincePath(p.code)} prefetch={false}>
-                <span>{p.name}</span>
-                <span className="tnum">{stationsIn(stations, p.code).length} stations</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="oi-block">
+          <div className="oi-scroll oi-list">
+            <table className="oi-table tnum">
+              <caption className="sr-only">ECCC IDF stations by province and territory</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Province or territory</th>
+                  <th scope="col">Stations</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PROVINCES.map((p) => (
+                  <tr key={p.code}>
+                    <th scope="row">
+                      <Link className="oi-link" href={provincePath(p.code)} prefetch={false}>
+                        {p.name}
+                      </Link>
+                    </th>
+                    <td>{stationsIn(stations, p.code).length}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : (
         <StationListGap path="/stations" />
       )}

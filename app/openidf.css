@@ -735,25 +735,32 @@ main:focus {
   text-underline-offset: 2px;
 }
 
-/* Stations (and provinces) as ruled rows, in as many columns as fit. */
-.oi-station-list {
-  columns: 17rem;
-  column-gap: 24px;
+/* Station and province lists are tables that scroll with the page. On a phone the ID sits under the name. */
+.oi-list {
+  max-height: none;
 }
-.oi-station-list li {
-  break-inside: avoid;
-  border-bottom: 1px solid var(--border);
+.oi-list .oi-table th:first-child {
+  white-space: normal;
 }
-.oi-station-list a {
-  display: flex;
-  min-height: 44px;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 6px;
+.oi-list .oi-table .oi-id {
+  font-family: var(--font-mono);
 }
-.oi-station-list a span + span {
+.oi-narrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 400;
   color: var(--muted);
-  font-size: 12px;
+}
+.oi-list .oi-wide {
+  display: none;
+}
+@media (min-width: 640px) {
+  .oi-narrow {
+    display: none;
+  }
+  .oi-list .oi-wide {
+    display: table-cell;
+  }
 }
 
 /* The server draws the chart at its desktop size; this keeps it inside a narrow screen until it is measured. */
