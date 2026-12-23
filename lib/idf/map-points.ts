@@ -7,6 +7,9 @@ export const PLACE_HINT = "Click a dot or search to see the nearest stations.";
 
 export const noStationMessage = (query: string) => `No station is named like "${query}". Click the place on the map, or type its latitude and longitude.`;
 
+/** True when the text reads as a name. Half-typed coordinates ("49.28,") hold no letter. */
+export const looksLikeName = (query: string) => query.length >= 2 && /\p{L}/u.test(query);
+
 /** The box that holds every ECCC station (index version 3.40), as west, south, east, north. The map opens on it. */
 export const STATION_BOUNDS: [number, number, number, number] = [-141, 41.9, -52.7, 72.7];
 

@@ -18,7 +18,7 @@ import { useSetParams } from "@/components/useQuery";
 import { formatAt, parseAt } from "@/lib/geo";
 import { DEFAULT_RADIUS_KM, FAR_KM, farNearest, nearest, parsePlaceText, RADII_KM, searchStations, type Near } from "@/lib/idf/near";
 import { inNoaaGap } from "@/lib/noaa/pf";
-import { noStationMessage, PLACE_HINT } from "@/lib/idf/map-points";
+import { looksLikeName, noStationMessage, PLACE_HINT } from "@/lib/idf/map-points";
 import type { IdfStationSummary } from "@/lib/idf/types";
 import { Details } from "@/components/Disclosure";
 import { titleCase } from "@/lib/share/format";
@@ -98,8 +98,8 @@ export function FindPlace() {
     () => (typed && typed.kind === "name" && typed.query.length >= 2 && load.state === "ok" ? searchStations(load.value.stations, typed.query, 8) : []),
     [typed, load],
   );
-  const noMatch = typed?.kind === "name" && typed.query.length >= 2 && load.state === "ok" && matches.length === 0 ? noStationMessage(typed.query) : null;
-  const message = atBad ? "That location in the address could not be read. Type it again as latitude, longitude." : (noMatch ?? geoMsg);
+  const noMatch = typed?.kind === "name" && looksLikeName(typed.query) && load.state === "ok" && matches.length === 0 ? noStationMessage(typed.query) : null;
+  const message = atBad ? "That location in the address could not be read. Type it again as latitude, longitude." : (geoMsg ?? noMatch);
 
   /** Every way of picking a place ends here, so old words in the box do not outlive the choice. */
   function goTo(lat: number, lon: number, digits?: number) {
@@ -113,7 +113,7 @@ export function FindPlace() {
     const p = parsePlaceText(value);
     if (p.kind === "name") {
       // A name that matches nothing is already answered under the box as it is typed.
-      setGeoMsg(p.query.length < 2 ? "Type a station name, or latitude and longitude, for example 49.2827, -123.1207." : null);
+      setGeoMsg(!looksLikeName(p.query) ? "Type a station name, or latitude and longitude, for example 49.2827, -123.1207." : null);
       return;
     }
     goTo(p.lat, p.lon);

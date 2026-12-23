@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { closestDot, noStationMessage, placeOfClick, PLACE_HINT, STATION_BOUNDS, stationDots } from "../lib/idf/map-points.ts";
+import { closestDot, looksLikeName, noStationMessage, placeOfClick, PLACE_HINT, STATION_BOUNDS, stationDots } from "../lib/idf/map-points.ts";
 import { nearest, searchStations, DEFAULT_RADIUS_KM } from "../lib/idf/near.ts";
 import { formatAt, parseAt } from "../lib/geo.ts";
 import type { IdfStationSummary } from "../lib/idf/types.ts";
@@ -58,4 +58,13 @@ test("a click past the date line still writes an address the page can read", () 
   assert.deepEqual(p, { lat: 59.42808, lon: 171.38637 });
   assert.ok(parseAt(formatAt(p.lat, p.lon)));
   assert.deepEqual(placeOfClick(49.2827, -123.1207), { lat: 49.2827, lon: -123.1207 });
+});
+
+test("half-typed coordinates are not answered as a station name", () => {
+  for (const text of ["49.28,", "49.28, -12", "-123", "a"]) assert.equal(looksLikeName(text), false, text);
+  for (const text of ["Seattle", "Hope", "St. John's", "Montr\u00e9al"]) assert.equal(looksLikeName(text), true, text);
+});
+
+test("a location message is not hidden behind the no-station line", () => {
+  assert.match(source("components/idf/FindPlace.tsx"), /\(geoMsg \?\? noMatch\)/);
 });
