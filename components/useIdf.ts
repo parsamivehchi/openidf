@@ -43,11 +43,16 @@ export function useIdfIndex(): { load: Load<IndexValue>; retry: () => void } {
   return { load, retry };
 }
 
-export function useIdfStation(id: string | null): { load: Load<{ station: IdfStation; meta: IdfMeta }>; retry: () => void } {
+/** `initial` is the record the server already read for this page: it is used as is, so nothing is fetched twice. */
+export function useIdfStation(id: string | null, initial?: { station: IdfStation; meta: IdfMeta } | null): { load: Load<{ station: IdfStation; meta: IdfMeta }>; retry: () => void } {
   const [state, setState] = useState<{ id: string | null; load: Load<{ station: IdfStation; meta: IdfMeta }> }>({ id: null, load: { state: "loading" } });
   const [n, setN] = useState(0);
+  const given = initial && initial.station.id === id ? initial : null;
   useEffect(() => {
-    if (!id) return;
+    if (given) stationCache.set(given.station.id, given);
+  }, [given]);
+  useEffect(() => {
+    if (!id || given) return;
     let live = true;
     if (stationCache.has(id)) return;
     fetchStation(id).then(
@@ -62,13 +67,13 @@ export function useIdfStation(id: string | null): { load: Load<{ station: IdfSta
     return () => {
       live = false;
     };
-  }, [id, n]);
+  }, [id, n, given]);
   const retry = useCallback(() => {
     setState({ id, load: { state: "loading" } });
     setN((x) => x + 1);
   }, [id]);
   if (!id) return { load: { state: "loading" }, retry };
-  const hit = stationCache.get(id);
+  const hit = given ?? stationCache.get(id);
   if (hit) return { load: { state: "ok", value: hit }, retry };
   return { load: state.id === id ? state.load : { state: "loading" }, retry };
 }
