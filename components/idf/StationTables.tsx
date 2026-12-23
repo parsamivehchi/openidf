@@ -16,7 +16,7 @@ const TITLES: Record<TableMetric, { title: string; caption: string }> = {
 /** Both tables, the one the chart shows first. */
 export function StationTables({ station: st, meta, first }: { station: IdfStation; meta: IdfMeta; first: TableMetric }) {
   const order: TableMetric[] = first === "depth" ? ["depth", "intensity"] : ["intensity", "depth"];
-  const withYears = [{ head: "Years of record", cells: st.years.map((y) => (y === null ? "n/a" : String(y))) }];
+  const withYears = [{ head: "Years", name: "Years of record", cells: st.years.map((y) => (y === null ? "n/a" : String(y))) }];
   const note = KNOWN_ECCC_DISCREPANCIES[st.id];
   return (
     <>

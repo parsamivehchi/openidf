@@ -553,6 +553,43 @@
   overflow-wrap: anywhere;
 }
 
+/* A table wider than the screen: the right edge is shaded and the columns still out of view are
+   named until the last one shows. The line keeps its height on a phone, so nothing jumps. */
+.oi-wide-note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  text-align: right;
+}
+.oi-wide-note:empty {
+  display: none;
+}
+@media (max-width: 639px) {
+  .oi-wide-note:empty {
+    display: block;
+    height: 16px;
+  }
+}
+.oi-wide-frame {
+  position: relative;
+}
+.oi-wide-frame::after {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  z-index: 3;
+  width: 24px;
+  pointer-events: none;
+  background: linear-gradient(to left, color-mix(in srgb, var(--text) 18%, transparent), transparent);
+  opacity: 0;
+}
+.oi-wide[data-more] .oi-wide-frame::after {
+  opacity: 1;
+}
+.oi-wide[data-scrolled] .oi-table th:first-child {
+  border-right: var(--hair-w) solid var(--border-strong);
+}
+
 /* A gap in the data is shown as a gap. */
 .oi-gap {
   padding: var(--space-3);

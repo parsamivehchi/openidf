@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ScrollEdge } from "@/components/ScrollEdge";
 import { durationLabel } from "@/lib/compare";
 import { num } from "@/lib/num";
 import { tableCells } from "@/lib/idf/table";
@@ -93,18 +94,18 @@ export function ValueTable({
   decimals: number;
   focusRp?: number | null;
   /** Extra leading columns (header, one value per row). */
-  extraCols?: { head: string; cells: ReactNode[] }[];
+  extraCols?: { head: string; /** Spoken and hover name when the heading is shortened. */ name?: string; cells: ReactNode[] }[];
 }) {
   const cells = tableCells(values, rowLabels.length, returnPeriods.length, decimals);
   return (
-    <div className="oi-scroll" tabIndex={0} role="region" aria-label={caption}>
+    <ScrollEdge label={caption}>
       <table className="oi-table tnum">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
             <th scope="col">Duration</th>
             {extraCols?.map((c) => (
-              <th key={c.head} scope="col">
+              <th key={c.head} scope="col" aria-label={c.name} title={c.name}>
                 {c.head}
               </th>
             ))}
@@ -131,7 +132,7 @@ export function ValueTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollEdge>
   );
 }
 
