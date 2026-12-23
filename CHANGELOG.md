@@ -4,6 +4,8 @@ Newest first. Dates are when the change was made.
 
 ## 2026-12-22
 
+- Station pages carry their intensity and depth tables in the page itself, with the ECCC version and release date, so they can be read and searched without waiting for the station file. Both tables now show; the Intensity and Depth choice sets the chart and which table comes first.
+- Every ECCC station is listed by province and territory, under Stations.
 - Station pages: the heading carries the station's name from the first load, the title and description start with the name and fit a search result, and each page links to the stations nearby.
 
 ## 2026-12-21
