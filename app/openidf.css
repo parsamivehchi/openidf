@@ -590,6 +590,51 @@
   border-right: var(--hair-w) solid var(--border-strong);
 }
 
+/* The station field's matches, floating under it. */
+.oi-combo {
+  position: relative;
+}
+.oi-listbox {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  width: max(100%, 18rem);
+  max-width: calc(100vw - 4rem);
+  max-height: 18rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.oi-option {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 28px;
+  cursor: pointer;
+  align-content: center;
+  column-gap: 0.35em;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  line-height: 18px;
+}
+.oi-option[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .oi-option:hover {
+    background: var(--panel-2);
+  }
+}
+.oi-option-note {
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* A gap in the data is shown as a gap. */
 .oi-gap {
   padding: var(--space-3);
@@ -822,7 +867,8 @@ main:focus {
   .oi-back,
   .oi-link-btn,
   .oi-crumbs a,
-  .oi-suite a {
+  .oi-suite a,
+  .oi-option {
     min-height: 44px;
   }
   .oi-table .oi-link,

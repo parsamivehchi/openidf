@@ -2,6 +2,13 @@
 
 Newest first. Dates are when the change was made.
 
+## 2026-12-23
+
+- Design storm opens on a worked example instead of an empty box: Vancouver Sea Island CCG, 100 year, 24 hours, labelled Example, with its chart, totals and downloads. Beside the station field are links to the example, to Zone 3 and to Find a station.
+- The design storm station field lists matching stations as you type. Arrow keys and Enter pick one.
+- On a phone, a table wider than the screen shades its right edge and says which return periods are still to the side. The station tables' record column is now headed Years.
+- On a phone, station and Metro Vancouver pages no longer scroll past their end into blank space.
+
 ## 2026-12-22
 
 - Station pages carry their intensity and depth tables in the page itself, with the ECCC version and release date, so they can be read and searched without waiting for the station file. Both tables now show; the Intensity and Depth choice sets the chart and which table comes first.
