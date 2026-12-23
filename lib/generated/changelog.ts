@@ -3,6 +3,16 @@ import type { Release } from "../changelog.ts";
 
 export const RELEASES: Release[] = [
   {
+    "heading": "2026-12-23",
+    "date": "2026-12-23",
+    "items": [
+      "Design storm opens on a worked example instead of an empty box: Vancouver Sea Island CCG, 100 year, 24 hours, labelled Example, with its chart, totals and downloads. Beside the station field are links to the example, to Zone 3 and to Find a station.",
+      "The design storm station field lists matching stations as you type. Arrow keys and Enter pick one.",
+      "On a phone, a table wider than the screen shades its right edge and says which return periods are still to the side. The station tables' record column is now headed Years.",
+      "On a phone, station and Metro Vancouver pages no longer scroll past their end into blank space."
+    ]
+  },
+  {
     "heading": "2026-12-22",
     "date": "2026-12-22",
     "items": [

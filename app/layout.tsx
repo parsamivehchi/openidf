@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <ShareProvider>
           <TopBar />
-          <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto">
+          <main id="main" tabIndex={-1} className="relative min-h-0 flex-1 overflow-y-auto">
             {children}
             <Footer />
           </main>

@@ -6,6 +6,8 @@
 // State in the address: ?station=<id> | ?zone=1..6  &rp=100 &dur=24 (hours) &step=15 (minutes)
 //   &method=chicago|block &r=0.4 (Chicago peak position) &curve=published|fit (ECCC only)
 //   &scen=moderate|high &hor=midterm|longterm (GHD only)  &at=<lat>,<lon> (carried through).
+// With neither station nor zone the page shows a worked example (lib/design-storm/example.ts),
+// labelled as one; the choices above still apply to it.
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -20,7 +22,9 @@ import { useSetParams } from "@/components/useQuery";
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildStormSpec } from "@/lib/share/build/storm";
 import { stationIdOk } from "@/lib/idf/data";
-import { exactStation, matchStations } from "@/lib/idf/match";
+import { comboKey } from "@/lib/idf/combobox";
+import { matchStations } from "@/lib/idf/match";
+import { EXAMPLE } from "@/lib/design-storm/example";
 import { formatAt, parseAt } from "@/lib/geo";
 import { HORIZONS, RETURN_PERIODS, SCENARIOS, ZONES } from "@/lib/ghd/ghd-idf";
 import { files } from "@/lib/design-storm";
@@ -77,70 +81,132 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-/** The source choice: a station by name or id (the same list Compare uses), or a Metro Vancouver zone. */
-function SourceChooser({ atQuery }: { atQuery: string }) {
+const SHOWN = 8;
+
+/** The source choice: a station by name or id (matches listed as you type), or a Metro Vancouver zone. */
+function SourceChooser({ at, example }: { at: string | null; example?: boolean }) {
   const set = useSetParams();
-  const { load: idx } = useIdfIndex();
+  const { load: idx, retry } = useIdfIndex();
   const [typed, setTyped] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
   const stations = useMemo(() => (idx.state === "ok" ? idx.value.stations : []), [idx]);
+  const all = useMemo(() => matchStations(stations, typed, stations.length), [stations, typed]);
+  const matches = all.slice(0, SHOWN);
+  const lit = Math.min(active, matches.length - 1);
+  const listed = open && matches.length > 0;
+  const none = open && idx.state === "ok" && typed.trim() !== "" && matches.length === 0;
 
-  /** While typing, only an exact label or id selects (a datalist pick); Enter takes the first partial match. */
-  function choose(text: string, partial = false) {
-    const hit = partial ? matchStations(stations, text, 1)[0] : exactStation(stations, text);
-    if (hit) {
-      setMsg(null);
-      set({ station: hit.id, zone: null });
-      return true;
-    }
-    return false;
+  function pick(id: string) {
+    setTyped("");
+    setOpen(false);
+    setMsg(null);
+    set({ station: id, zone: null });
+    // The field goes with the old view: keep keyboard and screen reader users in the page's content.
+    document.getElementById("main")?.focus({ preventScroll: true });
   }
 
+  const query = (extra: string) => {
+    const q = [extra, at ? `at=${at}` : ""].filter(Boolean).join("&");
+    return q ? `?${q}` : "";
+  };
+
   return (
-    <Block id="source" title="Source">
+    <Block id="choose" title="Source">
       <div className="oi-controls">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             const v = typed.trim();
             if (v === "") return;
-            if (choose(v, true)) return;
-            if (idx.state !== "ok" && stationIdOk(v)) {
-              set({ station: v, zone: null });
-              return;
+            const hit = matchStations(stations, v, 1)[0];
+            if (hit) pick(hit.id);
+            else if (idx.state !== "ok" && stationIdOk(v)) pick(v);
+            else {
+              setOpen(false);
+              setMsg(idx.state === "loading" ? "The station list is still loading." : "No station matches.");
             }
-            setMsg("No station matches.");
           }}
         >
           <label className="oi-label" htmlFor="station-pick">
             Station
           </label>
-          <input
-            id="station-pick"
-            className="oi-field w-72 max-w-full"
-            list="storm-station-list"
-            value={typed}
-            onChange={(e) => {
-              setTyped(e.target.value);
-              setMsg(null);
-              choose(e.target.value);
-            }}
-            placeholder={idx.state === "loading" ? "Loading stations..." : "Type a name, e.g. Hope"}
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="go"
-          />
-          <datalist id="storm-station-list">
-            {stations.map((s) => (
-              <option key={s.id} value={`${s.name} (${s.id})`} />
-            ))}
-          </datalist>
+          <div className="oi-combo">
+            <input
+              id="station-pick"
+              className="oi-field w-72 max-w-full"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={listed}
+              aria-controls="station-matches"
+              aria-activedescendant={listed ? `station-match-${matches[lit].id}` : undefined}
+              value={typed}
+              onChange={(e) => {
+                setTyped(e.target.value);
+                setOpen(true);
+                setActive(0);
+                setMsg(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                const next = comboKey(e.key, { open: listed || none, active: lit, count: matches.length });
+                if (!next) return;
+                e.preventDefault();
+                setOpen(next.open);
+                setActive(next.active);
+                if (next.pick !== undefined) pick(matches[next.pick].id);
+                else if (next.open) requestAnimationFrame(() => document.getElementById(`station-match-${matches[next.active].id}`)?.scrollIntoView({ block: "nearest" }));
+              }}
+              onFocus={() => setOpen(true)}
+              onBlur={() => setOpen(false)}
+              placeholder={idx.state === "loading" ? "Loading stations..." : "Type a name, e.g. Hope"}
+              autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
+            />
+            <div className="oi-listbox" hidden={!listed && !none}>
+              <ul id="station-matches" role="listbox" aria-label="Matching stations">
+                {listed &&
+                  matches.map((s, i) => (
+                    <li
+                      key={s.id}
+                      id={`station-match-${s.id}`}
+                      role="option"
+                      aria-selected={i === lit}
+                      className="oi-option"
+                      // Keeps focus in the field, so the list is still there when the click lands.
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => pick(s.id)}
+                    >
+                      {titleCase(s.name)} ({s.prov}) <span className="tnum text-muted">{s.id}</span>
+                    </li>
+                  ))}
+              </ul>
+              {none && <p className="oi-option-note">No station matches.</p>}
+              {listed && all.length > matches.length && <p className="oi-option-note">{all.length - matches.length} more. Keep typing.</p>}
+            </div>
+          </div>
+          <p className="sr-only" role="status">
+            {listed ? `${all.length} ${all.length === 1 ? "station matches" : "stations match"}.` : none ? "No station matches." : ""}
+          </p>
         </form>
         <div>
           <span className="oi-label">Metro Vancouver zone</span>
           <Segmented name="zonepick" label="GHD rainfall zone" value={"" as string} options={ZONES.map((z) => ({ value: z, label: z }))} onChange={(v) => set({ zone: v, station: null })} />
+        </div>
+        <div className="oi-chip-row !mt-0">
+          <Link className="oi-chip" href={`/design-storm${query("")}`} aria-current={example ? "true" : undefined}>
+            Example station
+          </Link>
+          <Link className="oi-chip" href={`/design-storm${query("zone=3")}`}>
+            Zone 3
+          </Link>
+          <Link className="oi-chip" href={`/find${query("")}`}>
+            Find a station
+          </Link>
         </div>
       </div>
       {msg && (
@@ -148,11 +214,9 @@ function SourceChooser({ atQuery }: { atQuery: string }) {
           {msg}
         </p>
       )}
-      <div className="oi-chip-row">
-        <Link className="oi-chip" href={`/${atQuery}`}>
-          Find a station
-        </Link>
-      </div>
+      {idx.state === "error" && (
+        <Gap action={{ label: "Try again", onClick: retry }}>The station list did not load: {endSentence(idx.message)} You can still type a station id and press Enter.</Gap>
+      )}
     </Block>
   );
 }
@@ -163,14 +227,15 @@ export function DesignStormView() {
   const at = parseAt(sp.get("at"));
   const stationParam = sp.get("station");
   const zoneRaw = sp.get("zone");
-  const kind: "eccc" | "ghd" | null = stationParam !== null && stationParam !== "" ? "eccc" : zoneRaw !== null ? "ghd" : null;
-  const stationId = kind === "eccc" && stationParam && stationIdOk(stationParam) ? stationParam : null;
-  const { load, retry } = useIdfStation(stationId);
+  const example = !stationParam && zoneRaw === null;
+  const kind: "eccc" | "ghd" = stationParam || example ? "eccc" : "ghd";
+  const stationId = example ? EXAMPLE.station.id : kind === "eccc" && stationParam && stationIdOk(stationParam) ? stationParam : null;
+  const { load, retry } = useIdfStation(stationId, example ? EXAMPLE : null);
 
   useSharePage(() => {
     const base = { title: "Design storm builder", summary: "Build a Chicago or alternating block design storm from an ECCC station or a Metro Vancouver zone." };
     if (kind === "eccc" && stationId && load.state === "loading") return { ...base, pending: true };
-    if (kind === null || (kind === "eccc" && (!stationId || load.state !== "ok"))) return base;
+    if (kind === "eccc" && (!stationId || load.state !== "ok")) return base;
     const c = resolveStorm((k) => sp.get(k), kind, zoneRaw, kind === "eccc" && load.state === "ok" ? load.value : null);
     if (!c.source || !c.storm) return base;
     const { source, storm } = c;
@@ -184,16 +249,7 @@ export function DesignStormView() {
 
   const head = <PageHead title="Design storm" lede="Build a design storm from a published IDF curve." />;
 
-  const chooser = <SourceChooser atQuery={at ? `?at=${formatAt(at.lat, at.lon)}` : ""} />;
-
-  if (kind === null) {
-    return (
-      <div className="oi-page">
-        {head}
-        {chooser}
-      </div>
-    );
-  }
+  const chooser = <SourceChooser at={at ? formatAt(at.lat, at.lon) : null} example={example} />;
 
   if (kind === "eccc") {
     if (!stationId) {
@@ -239,6 +295,11 @@ export function DesignStormView() {
   const blockTitle =
     kind === "eccc" && load.state === "ok" ? (
       <>
+        {example && (
+          <>
+            <span className="oi-badge mr-2 align-middle">Example</span>{" "}
+          </>
+        )}
         {titleCase(load.value.station.name)} <span className="tnum text-muted">({stationId})</span>
       </>
     ) : (
@@ -253,6 +314,7 @@ export function DesignStormView() {
   return (
     <div className="oi-page">
       {head}
+      {example && chooser}
 
       <Block id="source" title={blockTitle} aside={<Link className="oi-link oi-standalone-link" href={back}>{kind === "eccc" ? "View station" : "View zone"}</Link>}>
         {kind === "ghd" && (
