@@ -1,6 +1,6 @@
 "use client";
 
-// Home page: find a place. State lives in the address: ?at=<lat>,<lon>&r=<km>. Shows the nearest
+// Find a place (/find). State lives in the address: ?at=<lat>,<lon>&r=<km>. Shows the nearest
 // ECCC stations and, as a separate section, the GHD zone picker for Metro Vancouver.
 
 import { useMemo, useState, type ReactNode } from "react";
@@ -18,6 +18,8 @@ import { useSetParams } from "@/components/useQuery";
 import { formatAt, parseAt } from "@/lib/geo";
 import { DEFAULT_RADIUS_KM, FAR_KM, farNearest, nearest, parsePlaceText, RADII_KM, searchStations, type Near } from "@/lib/idf/near";
 import { inNoaaGap } from "@/lib/noaa/pf";
+import { noStationMessage, PLACE_HINT } from "@/lib/idf/map-points";
+import type { IdfStationSummary } from "@/lib/idf/types";
 import { Details } from "@/components/Disclosure";
 import { titleCase } from "@/lib/share/format";
 import { ZONES } from "@/lib/ghd/ghd-idf";
@@ -57,6 +59,7 @@ const EXAMPLES: { name: string; lat: number; lon: number }[] = [
 
 /** No pins: the map keeps to the place when every ECCC station is far away. */
 const NO_PINS: Near[] = [];
+const NO_STATIONS: IdfStationSummary[] = [];
 
 /** The station list, folded away when even the closest station is too far to be called near. */
 function FarFold({ far, children }: { far: boolean; children: ReactNode }) {
@@ -95,18 +98,25 @@ export function FindPlace() {
     () => (typed && typed.kind === "name" && typed.query.length >= 2 && load.state === "ok" ? searchStations(load.value.stations, typed.query, 8) : []),
     [typed, load],
   );
+  const noMatch = typed?.kind === "name" && typed.query.length >= 2 && load.state === "ok" && matches.length === 0 ? noStationMessage(typed.query) : null;
+  const message = atBad ? "That location in the address could not be read. Type it again as latitude, longitude." : (noMatch ?? geoMsg);
+
+  /** Every way of picking a place ends here, so old words in the box do not outlive the choice. */
+  function goTo(lat: number, lon: number, digits?: number) {
+    setDraft(null);
+    setGeoMsg(null);
+    const next = formatAt(lat, lon, digits);
+    if (next !== sp.get("at")) set({ at: next });
+  }
 
   function apply(value: string) {
     const p = parsePlaceText(value);
     if (p.kind === "name") {
-      if (p.query.length < 2) setGeoMsg("Type a station name, or latitude and longitude, for example 49.2827, -123.1207.");
-      else if (load.state === "ok" && searchStations(load.value.stations, p.query, 1).length === 0) setGeoMsg(`No station is named like "${p.query}".`);
-      else setGeoMsg(null);
+      // A name that matches nothing is already answered under the box as it is typed.
+      setGeoMsg(p.query.length < 2 ? "Type a station name, or latitude and longitude, for example 49.2827, -123.1207." : null);
       return;
     }
-    setGeoMsg(null);
-    setDraft(null);
-    set({ at: formatAt(p.lat, p.lon) });
+    goTo(p.lat, p.lon);
   }
 
   function locate() {
@@ -116,10 +126,7 @@ export function FindPlace() {
     }
     setGeoMsg("Asking your device for its location. Nothing is sent to this site.");
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setGeoMsg(null);
-        set({ at: formatAt(pos.coords.latitude, pos.coords.longitude, 4) });
-      },
+      (pos) => goTo(pos.coords.latitude, pos.coords.longitude, 4),
       () => setGeoMsg("The location was not shared. Click the map or type coordinates instead."),
       { timeout: 10000 },
     );
@@ -152,7 +159,10 @@ export function FindPlace() {
               autoComplete="off"
               placeholder="Hope, or 49.28, -123.12"
               value={shown}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                setGeoMsg(null);
+              }}
               aria-invalid={atBad || undefined}
             />
           </div>
@@ -180,19 +190,23 @@ export function FindPlace() {
             ))}
           </ul>
         )}
-        {(atBad || geoMsg || !at) && (
+        {message && (
           <p className="oi-aside mt-2" role="status">
-            {atBad ? "That location in the address could not be read. Type it again as latitude, longitude." : geoMsg ?? "Try: "}
-            {!atBad && !geoMsg &&
-              EXAMPLES.map((x) => (
-                <button key={x.name} type="button" className="oi-link-btn" onClick={() => set({ at: formatAt(x.lat, x.lon) })}>
-                  {x.name}
-                </button>
-              ))}
+            {message}
+          </p>
+        )}
+        {(!at || noMatch) && (
+          <p className="oi-aside mt-2">
+            Try:{" "}
+            {EXAMPLES.map((x) => (
+              <button key={x.name} type="button" className="oi-link-btn" onClick={() => goTo(x.lat, x.lon)}>
+                {x.name}
+              </button>
+            ))}
           </p>
         )}
         <div className="mt-4">
-          <SiteMap site={site} pins={far ? NO_PINS : near} radiusKm={radius} onSite={(lat, lon) => set({ at: formatAt(lat, lon) })} />
+          <SiteMap site={site} stations={load.state === "ok" ? load.value.stations : NO_STATIONS} pins={far ? NO_PINS : near} radiusKm={radius} onSite={goTo} />
         </div>
       </section>
 
@@ -205,7 +219,7 @@ export function FindPlace() {
             The station list did not load: {endSentence(load.message)} OpenIDF reads it from Stormwatch, and shows nothing in its place.
           </Gap>
         )}
-        {load.state === "ok" && !at && <p className="oi-aside">Nearest stations appear here.</p>}
+        {load.state === "ok" && !at && <p className="oi-aside">{PLACE_HINT}</p>}
         {load.state === "ok" && at && near.length > 0 && (
           <>
             {far ? (

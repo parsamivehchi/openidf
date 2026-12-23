@@ -4,7 +4,7 @@ An open source tool for reading rainfall intensity-duration-frequency (IDF) curv
 
 Live at **https://mivehchi.app/openidf**
 
-- **Find a place**: click the map or type coordinates, see the nearest Environment and Climate Change Canada (ECCC) stations.
+- **Find a place**: click a station dot or anywhere on the map, or type coordinates, and see the nearest Environment and Climate Change Canada (ECCC) stations.
 - **Station**: published curves, depth and intensity tables, 95% limits, CSV with provenance. The tables are in the page's HTML.
 - **Stations**: every ECCC station listed by province and territory.
 - **Metro Vancouver**: the 2025 GHD regional curves for the six zones, with climate multipliers.
