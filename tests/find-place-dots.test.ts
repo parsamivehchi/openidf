@@ -120,3 +120,16 @@ test("an accented name finds the station", () => {
   const list = [station("7", "MONTREAL INTL A", 45.47, -73.74)];
   assert.equal(searchStations(list, "Montr\u00e9al").length, 1);
 });
+
+test("a name typed with its punctuation finds the station", () => {
+  const list = ["ST JOHN S A", "ST JOHNS WEST CLIMATE", "CALGARY INT L CS", "L ASSOMPTION", "ST ISIDORE D AUCKLAND", "TROIS-RIVIERES"].map((name, i) => station(`t${i}`, name, 47, -52));
+  const found = (typed: string) => searchStations(list, typed).map((s) => s.name);
+  assert.deepEqual(found("St. John's"), ["ST JOHN S A", "ST JOHNS WEST CLIMATE"]);
+  assert.deepEqual(found("St. John\u2019s West"), ["ST JOHNS WEST CLIMATE"]);
+  assert.deepEqual(found("st john s"), ["ST JOHN S A", "ST JOHNS WEST CLIMATE"]);
+  assert.deepEqual(found("calgary int'l"), ["CALGARY INT L CS"]);
+  assert.deepEqual(found("L'Assomption"), ["L ASSOMPTION"]);
+  assert.deepEqual(found("St-Isidore d\u2019Auckland"), ["ST ISIDORE D AUCKLAND"]);
+  assert.deepEqual(found("Trois Rivi\u00e8res"), ["TROIS-RIVIERES"]);
+  assert.deepEqual(found("..."), []);
+});

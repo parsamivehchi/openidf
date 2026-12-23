@@ -61,7 +61,19 @@ export function parsePlaceText(text: string): { kind: "coords"; lat: number; lon
 }
 
 /** Lower case without accents, so "Montr\u00e9al" finds MONTREAL. */
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** Names as people type them: no accents, no punctuation. ECCC writes an apostrophe as a space ("ST JOHN S A",
+ *  "INT L", "L ASSOMPTION"), so those letters go back to their word. */
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/['\u2019.]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .replace(/\bint l\b/g, "intl")
+    .replace(/([a-z]) s\b/g, "$1s")
+    .replace(/\b([dl]) (?=[a-z])/g, "$1");
 
 /** Stations whose name holds every word typed, names that start with the text first, then by name. */
 export function searchStations(stations: IdfStationSummary[], query: string, limit = 8): IdfStationSummary[] {

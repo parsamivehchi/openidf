@@ -8,7 +8,7 @@ export const RELEASES: Release[] = [
     "items": [
       "The place map opens on the whole country with a dot for every ECCC station. Click or tap a dot to see the stations there.",
       "Searching a place with no station by that name (Seattle, say) now says to click it on the map or type its latitude and longitude, and keeps the places to try on screen.",
-      "A station name typed with accents (Montréal) now finds the station.",
+      "A station name typed with accents or punctuation (Montréal, St. John's) now finds the station.",
       "Picking a place on the map or from the places to try clears what was typed in the search box.",
       "Design storm opens on a worked example instead of an empty box: Vancouver Sea Island CCG, 100 year, 24 hours, labelled Example, with its chart, totals and downloads. Beside the station field are links to the example, to Zone 3 and to Find a station.",
       "The design storm station field lists matching stations as you type. Arrow keys and Enter pick one.",
