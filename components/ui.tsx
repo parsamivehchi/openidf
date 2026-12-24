@@ -13,7 +13,7 @@ export function PageHead({ title, lede, tag, action }: { title: ReactNode; lede?
       <div className="oi-head">
         <h1 className="oi-h1">
           {title}
-          {tag && <> <span className="tnum text-muted">{tag}</span></>}
+          {tag && <> <span className="tnum font-normal text-muted">{tag}</span></>}
         </h1>
         <span className="oi-badge" title={NOT_DESIGN_VALUE}>
           <span className="sr-only">{NOT_DESIGN_VALUE} </span>
@@ -126,7 +126,9 @@ export function ValueTable({
                 {label}
               </th>
               {extraCols?.map((c) => (
-                <td key={c.head}>{c.cells[i]}</td>
+                <td key={c.head} className={focusRow === i ? "is-focus" : undefined}>
+                  {c.cells[i]}
+                </td>
               ))}
               {returnPeriods.map((rp, k) => (
                 <td key={rp} className={`${focusRow === i && focusRp === rp ? "is-cell" : focusRow === i || focusRp === rp ? "is-focus" : ""} ${(values[i]?.[k] ?? null) === null ? "is-gap" : ""}`}>

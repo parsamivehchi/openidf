@@ -167,7 +167,7 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
       <StationTables station={st} meta={meta} first={view} pick={{ d, k }} />
 
       <Block id="facts" label="Station facts">
-        <Details summary="Station facts" hint={[st.prov, st.elevationM === null ? null : `${st.elevationM} m`, years].filter(Boolean).join(", ")}>
+        <Details className="!mt-0" summary="Station facts" hint={[st.prov, st.elevationM === null ? null : `${st.elevationM} m`, years].filter(Boolean).join(", ")}>
           <dl className="oi-facts tnum">
             <dt>Province</dt>
             <dd>{st.prov}</dd>

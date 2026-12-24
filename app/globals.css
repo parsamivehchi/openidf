@@ -566,14 +566,14 @@ main:focus {
     margin-left: var(--space-2);
     gap: 2px;
   }
-  .sw-menubtn {
+  .sw-icon-btn.sw-menubtn {
     display: none;
   }
   @media (max-width: 999px) {
     .sw-navrow {
       display: none;
     }
-    .sw-menubtn {
+    .sw-icon-btn.sw-menubtn {
       display: inline-flex;
     }
   }

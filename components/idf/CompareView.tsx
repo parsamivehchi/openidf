@@ -108,11 +108,11 @@ export function CompareView() {
             </label>
             <input
               id="station"
-              className="oi-field w-72 max-w-full"
+              className="oi-field w-[23rem] max-w-full"
               list="station-list"
               autoComplete="off"
               placeholder={idx.state === "loading" ? "Loading stations..." : "Name or id"}
-              value={typed ?? (cmp ? `${cmp.station.name} (${cmp.station.id})` : (id ?? ""))}
+              value={typed ?? (cmp ? `${titleCase(cmp.station.name)} (${cmp.station.id})` : (id ?? ""))}
               onChange={(e) => pickStation(e.target.value)}
               disabled={idx.state !== "ok"}
             />

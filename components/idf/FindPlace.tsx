@@ -244,13 +244,13 @@ export function FindPlace() {
                   <li key={n.id} data-open={open ? "" : undefined}>
                     <button type="button" className="oi-near-row tnum" aria-expanded={open} onClick={() => setOpenId(n.id)}>
                       <span className="oi-near-name">
-                        {titleCase(n.name)} ({n.prov}) <span className="font-normal text-muted">{n.id}</span>
+                        {titleCase(n.name)} ({n.prov})
                       </span>
                       <span className="oi-near-dist">
                         {n.distanceKm.toFixed(1)} km {directionOf(n) || "here"}
                       </span>
                       <span className="oi-near-meta">
-                        {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years
+                        {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years, <span className="whitespace-nowrap">ID {n.id}</span>
                       </span>
                       <span className="oi-near-pub" data-missing={n.subHourly ? undefined : ""}>
                         5 to 30 min {n.subHourly ? "published" : "not published"}

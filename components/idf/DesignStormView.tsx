@@ -357,7 +357,8 @@ export function DesignStormView() {
                 value={r}
                 aria-valuetext={`Peak at ${Math.round(r * 100)}% of duration (r = ${r.toFixed(2)})`}
                 onChange={(e) => set({ r: Number(e.target.value) === 0.4 ? null : e.target.value }, { replace: true })}
-                className="oi-range"
+                className="sw-range oi-range"
+                style={{ "--p": `${((r - 0.1) / 0.8) * 100}%` } as React.CSSProperties}
               />
             </div>
           )}

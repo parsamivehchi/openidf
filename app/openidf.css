@@ -319,6 +319,10 @@ p > .oi-link,
   align-items: flex-end;
   gap: var(--space-3);
 }
+.oi-controls > * {
+  min-width: 0;
+  max-width: 100%;
+}
 /* Controls that top-align, so every label sits on one line even when a control is taller. */
 .oi-controls-top {
   align-items: flex-start;
@@ -367,6 +371,7 @@ p > .oi-link,
 .oi-search {
   display: flex;
   flex: 1 1 280px;
+  min-width: 0;
   max-width: 520px;
   height: 48px;
   align-items: center;
@@ -401,8 +406,10 @@ p > .oi-link,
   border-radius: var(--radius-pill);
   padding-inline: 18px;
 }
-.oi-radius {
-  margin-left: auto;
+@media (min-width: 720px) {
+  .oi-radius {
+    margin-left: auto;
+  }
 }
 .oi-find {
   display: grid;
@@ -677,11 +684,27 @@ p > .oi-link,
   }
 }
 
+/* The side by side table keeps all four columns on a phone. */
+@media (max-width: 719px) {
+  .oi-cmp .oi-table {
+    font-size: 13px;
+  }
+  .oi-cmp .oi-table th,
+  .oi-cmp .oi-table td {
+    padding-inline: 5px;
+  }
+  .oi-cmp .oi-table thead th {
+    white-space: normal;
+  }
+}
+
 /* A plain key and value list. */
 .oi-facts {
   display: grid;
   grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
-  gap: 0 var(--space-3);
+}
+.oi-facts dt {
+  padding-right: var(--space-3) !important;
 }
 .oi-facts dt,
 .oi-facts dd {
@@ -905,8 +928,12 @@ p > .oi-link,
   display: grid;
   gap: 16px;
 }
+/* One column: the value first, then the drawing, then the sliders that move it. */
 @media (max-width: 999px) {
   .oi-rail {
+    display: contents;
+  }
+  .oi-rail > :first-child {
     order: -1;
   }
 }
@@ -933,6 +960,9 @@ p > .oi-link,
 }
 .oi-design > * {
   min-width: 0;
+}
+.oi-design .oi-chip-row {
+  margin-top: 0;
 }
 .oi-design > * > :first-child {
   margin-top: 0;
@@ -1029,6 +1059,10 @@ main:focus {
   margin-bottom: 4px;
   color: var(--muted);
   font-size: 13px;
+}
+.oi-crumbs li {
+  display: flex;
+  align-items: center;
 }
 .oi-crumbs li + li::before {
   content: "/";
@@ -1313,6 +1347,7 @@ main:has(> .oi-home) {
   background: var(--rain);
 }
 .oi-home-card {
+  container-type: inline-size;
   width: 100%;
   max-width: 520px;
   padding: 28px;
@@ -1408,18 +1443,26 @@ main:has(> .oi-home) {
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
-@media (min-width: 960px) {
+@media (min-width: 900px) {
   .oi-home-grid {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 64px;
   }
 }
-@media (max-width: 1199px) and (min-width: 960px) {
+@media (max-width: 1199px) and (min-width: 900px) {
   .oi-home-title {
     font-size: 52px;
   }
   .oi-home-grid {
     gap: 40px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    padding-inline: 40px;
+  }
+}
+/* A narrow card scales the drawing down, so its words are set larger to stay above 12 px. */
+@container (max-width: 340px) {
+  .oi-home-chart text {
+    font-size: 16.5px;
   }
 }
 /* A short wide screen (iPhone Duo open): tighten, so the card starts above the fold. */
@@ -1427,9 +1470,6 @@ main:has(> .oi-home) {
   .oi-home-title {
     margin-top: 24px;
     font-size: 44px;
-  }
-  .oi-home-card .oi-home-chart {
-    max-height: 190px;
   }
 }
 @media (max-width: 719px) {
@@ -1469,8 +1509,30 @@ main:has(> .oi-home) {
     max-width: none;
     padding: 20px;
   }
+  /* The drawing comes before the chips, so it starts higher on a phone. */
+  .oi-home-grid {
+    gap: 0;
+  }
+  .oi-home-text {
+    display: contents;
+  }
+  .oi-home-card {
+    order: 1;
+    margin-top: 28px;
+  }
+  .oi-home-chips {
+    order: 2;
+    margin-top: 20px;
+  }
 }
 @media (max-width: 350px) {
+  .oi-search {
+    padding-left: 12px;
+    gap: 6px;
+  }
+  .oi-search > svg {
+    display: none;
+  }
   .oi-home-title {
     font-size: 34px;
   }
