@@ -476,7 +476,8 @@ main:focus {
 .maplibregl-ctrl-attrib {
   background: color-mix(in srgb, var(--panel) 85%, transparent) !important;
   color: var(--muted);
-  font-size: 12px;
+  /* 11 px keeps the credit on one line on a phone; at 12 it wraps and becomes the page's largest, latest paint. */
+  font-size: 11px;
 }
 .maplibregl-ctrl-attrib a,
 .maplibregl-ctrl-attrib-inner {
@@ -712,6 +713,7 @@ main:focus {
   @media (pointer: coarse) {
     .sw-tap,
     .sw-icon-btn,
+    .sw-switch,
     .sw-navlink {
       min-height: 44px;
       min-width: 44px;

@@ -24,12 +24,14 @@ interface Props {
   onPick: (p: { d: number; k: number }) => void;
 }
 
+/** The words under a slider: first, middle and last stop. The middle one only where a stop stands at the centre. */
+const ends = (stops: string[]) => (stops.length % 2 ? [stops[0], stops[(stops.length - 1) / 2], stops[stops.length - 1]] : [stops[0], stops[stops.length - 1]]);
+
 export function Reading({ id, minutes, returnPeriods, d, k, value, decimals, unit, companion, citation, onPick }: Props) {
   const dur = durationLabel(minutes[d]);
   const rp = returnPeriods[k];
   const shown = value === null ? "Not published" : value.toFixed(decimals);
   const spoken = `${dur}, ${rp} years: ${value === null ? "not published" : `${shown} ${unit}`}`;
-  const lastD = durationLabel(minutes[minutes.length - 1]);
   return (
     <>
       <div className="oi-read">
@@ -46,8 +48,8 @@ export function Reading({ id, minutes, returnPeriods, d, k, value, decimals, uni
         <p className="oi-read-what">{companion}</p>
       </div>
       <div className="oi-group">
-        <Slider id={`${id}-d`} name="Duration" max={minutes.length - 1} value={d} text={dur} spoken={spoken} ticks={[durationLabel(minutes[0]), "1 h", lastD]} onChange={(v) => onPick({ d: v, k })} />
-        <Slider id={`${id}-k`} name="Return period" max={returnPeriods.length - 1} value={k} text={`${rp} years`} spoken={spoken} ticks={[`${returnPeriods[0]} y`, "25 y", `${returnPeriods[returnPeriods.length - 1]} y`]} onChange={(v) => onPick({ d, k: v })} />
+        <Slider id={`${id}-d`} name="Duration" max={minutes.length - 1} value={d} text={dur} spoken={spoken} ticks={ends(minutes.map(durationLabel))} onChange={(v) => onPick({ d: v, k })} />
+        <Slider id={`${id}-k`} name="Return period" max={returnPeriods.length - 1} value={k} text={`${rp} years`} spoken={spoken} ticks={ends(returnPeriods.map((y) => `${y} y`))} onChange={(v) => onPick({ d, k: v })} />
       </div>
     </>
   );

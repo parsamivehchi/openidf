@@ -258,7 +258,7 @@ export function FindPlace() {
                       <button type="button" className="oi-near-more" aria-expanded={open} onClick={() => setOpenId(n.id)}>
                         <span className="sr-only">More for {titleCase(n.name)}: </span>
                         <span className="oi-near-meta">
-                          {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years, <span className="whitespace-nowrap">ID {n.id}</span>
+                          {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years, <span className="inline-block whitespace-nowrap">ID {n.id}</span>
                         </span>
                         <span className="oi-near-pub" data-missing={n.subHourly ? undefined : ""}>
                           5 to 30 min {n.subHourly ? "published" : "not published"}
