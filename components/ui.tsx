@@ -85,6 +85,7 @@ export function ValueTable({
   values,
   decimals,
   focusRp,
+  focusRow,
   extraCols,
 }: {
   caption: string;
@@ -93,6 +94,8 @@ export function ValueTable({
   values: (null | (number | null)[])[];
   decimals: number;
   focusRp?: number | null;
+  /** With focusRp: the one value a readout shows. Its row, its column and the cell are marked. */
+  focusRow?: number | null;
   /** Extra leading columns (header, one value per row). */
   extraCols?: { head: string; /** Spoken and hover name when the heading is shortened. */ name?: string; cells: ReactNode[] }[];
 }) {
@@ -119,12 +122,14 @@ export function ValueTable({
         <tbody>
           {rowLabels.map((label, i) => (
             <tr key={label}>
-              <th scope="row">{label}</th>
+              <th scope="row" className={focusRow === i ? "is-focus" : undefined}>
+                {label}
+              </th>
               {extraCols?.map((c) => (
                 <td key={c.head}>{c.cells[i]}</td>
               ))}
               {returnPeriods.map((rp, k) => (
-                <td key={rp} className={`${focusRp === rp ? "is-focus" : ""} ${(values[i]?.[k] ?? null) === null ? "is-gap" : ""}`}>
+                <td key={rp} className={`${focusRow === i && focusRp === rp ? "is-cell" : focusRow === i || focusRp === rp ? "is-focus" : ""} ${(values[i]?.[k] ?? null) === null ? "is-gap" : ""}`}>
                   {cells[i][k]}
                 </td>
               ))}

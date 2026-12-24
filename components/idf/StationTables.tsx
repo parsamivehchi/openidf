@@ -14,7 +14,7 @@ const TITLES: Record<TableMetric, { title: string; caption: string }> = {
 };
 
 /** Both tables, the one the chart shows first. */
-export function StationTables({ station: st, meta, first }: { station: IdfStation; meta: IdfMeta; first: TableMetric }) {
+export function StationTables({ station: st, meta, first, pick }: { station: IdfStation; meta: IdfMeta; first: TableMetric; /** The value the page's readout shows. */ pick?: { d: number; k: number } }) {
   const order: TableMetric[] = first === "depth" ? ["depth", "intensity"] : ["intensity", "depth"];
   const withYears = [{ head: "Years", name: "Years of record", cells: st.years.map((y) => (y === null ? "n/a" : String(y))) }];
   const note = KNOWN_ECCC_DISCREPANCIES[st.id];
@@ -26,7 +26,7 @@ export function StationTables({ station: st, meta, first }: { station: IdfStatio
         return (
           <Block key={metric} id={metric} title={TITLES[metric].title}>
             {hasValues(values) ? (
-              <ValueTable caption={`${st.name} ${TITLES[metric].caption}`} rowLabels={meta.durations} returnPeriods={meta.returnPeriods} values={values} decimals={1} extraCols={withYears} />
+              <ValueTable caption={`${st.name} ${TITLES[metric].caption}`} rowLabels={meta.durations} returnPeriods={meta.returnPeriods} values={values} decimals={1} extraCols={withYears} focusRow={pick?.d} focusRp={pick ? meta.returnPeriods[pick.k] : null} />
             ) : (
               <Gap>ECCC publishes no {metric} values for this station.</Gap>
             )}

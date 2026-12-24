@@ -6,11 +6,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { ChevronLeft, Download } from "lucide-react";
 import { Block, Gap, PageHead, download, endSentence } from "@/components/ui";
 import { StationTables } from "@/components/idf/StationTables";
 import { Details } from "@/components/Disclosure";
-import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
+import { IdfChart, type ChartSeries } from "@/components/idf/IdfChart";
+import { Slider } from "@/components/Slider";
+import { durationLabel } from "@/lib/compare";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
@@ -21,7 +24,7 @@ import { stationIdOk } from "@/lib/idf/data";
 import { buildStationCsv } from "@/lib/idf/export";
 import type { IdfMeta, IdfStation } from "@/lib/idf/types";
 import { parseAt, formatAt } from "@/lib/geo";
-import { BUILD, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
+import { BUILD, NOT_DESIGN_VALUE, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
 
 /**
  * `name`, `initial`, `crumbs` and `after` come from the server: the heading before the station file is in,
@@ -35,6 +38,8 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
   const ok = stationIdOk(id);
   const { load, retry } = useIdfStation(ok ? id : null, initial);
   const back = at ? `/find?at=${formatAt(at.lat, at.lon)}` : "/find";
+  // The one published value the readout, the chart and the tables show: 1 h, 100 years to start.
+  const [picked, setPicked] = useState<{ d: number; k: number } | null>(null);
   useSharePage(() => {
     if (load.state !== "ok") return { title: `Station ${id}`, summary: `Official ECCC rainfall IDF curves for station ${id}.`, pending: ok && load.state === "loading" };
     const { station: st, meta } = load.value;
@@ -90,15 +95,23 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
     values: meta.durationsMin.map((_, i) => table[i]?.[k] ?? null),
   }));
   const noSubHourly = st.depth.slice(0, 4).every((r) => r === null);
+  const d = picked?.d ?? Math.max(0, meta.durationsMin.indexOf(60));
+  const k = picked?.k ?? Math.max(0, meta.returnPeriods.indexOf(100));
+  const rp = meta.returnPeriods[k];
+  const dur = durationLabel(meta.durationsMin[d]);
+  const value = table[d]?.[k] ?? null;
+  const other = (view === "depth" ? st.rate : st.depth)[d]?.[k] ?? null;
   const csv = (metric: "depth" | "intensity") => download(`eccc-idf-${st.id}-${metric}.csv`, buildStationCsv(meta, st, metric, `openidf v${VERSION} (${BUILD})`));
 
   const years = st.firstYear !== null && st.lastYear !== null ? `${st.firstYear} to ${st.lastYear}` : null;
 
   return (
     <div className="oi-page">
-      <Link className="oi-back" href={back}>
-        <ChevronLeft size={14} aria-hidden /> Place
-      </Link>
+      {at && (
+        <Link className="oi-back" href={back}>
+          <ChevronLeft size={14} aria-hidden /> Place
+        </Link>
+      )}
       {crumbs}
       <PageHead
         title={titleCase(st.name)}
@@ -111,10 +124,8 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
         }
       />
 
-      <Block
-        id="curves"
-        label="Curves"
-        aside={
+      <section aria-label="Curves" className="oi-block oi-lead">
+        <div>
           <Segmented
             name="view"
             label="Show intensity or depth"
@@ -125,15 +136,35 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
             ]}
             onChange={(v) => set({ view: v === "intensity" ? null : v }, { local: true })}
           />
-        }
-      >
-        <IdfChart title={`${st.name}: rainfall ${view === "depth" ? "depth" : "intensity"} by duration, one line per return period`} unit={unit} minutes={meta.durationsMin} series={series} decimals={1} />
-        <Legend items={series.map((s) => ({ label: s.label, color: s.color }))} />
-        {noSubHourly && <p className="oi-aside mt-2">ECCC publishes no 5 to 30 minute values for this station, so the lines start at 1 hour.</p>}
-        <p className="oi-aside mt-2">Log-log axes. Source: ECCC Engineering Climate Datasets.</p>
-      </Block>
+          <div className="mt-4">
+            <IdfChart title={`${st.name}: rainfall ${view === "depth" ? "depth" : "intensity"} by duration, one line per return period`} unit={unit} minutes={meta.durationsMin} series={series} decimals={1} pick={{ d, k }} onPick={setPicked} />
+          </div>
+          {noSubHourly && <p className="oi-aside mt-2">ECCC publishes no 5 to 30 minute values for this station, so the lines start at 1 hour.</p>}
+          <p className="oi-aside mt-2">Log-log axes. Source: ECCC Engineering Climate Datasets.</p>
+        </div>
+        <div className="oi-rail">
+          <div>
+            <p className="oi-read-what">
+              {dur}, {rp} year return period
+            </p>
+            <p className="oi-read-value" data-gap={value === null ? "" : undefined}>
+              {value === null ? "Not published" : value.toFixed(1)}
+              {value !== null && <small>{unit}</small>}
+            </p>
+            <p className="oi-read-what">{other === null ? "" : view === "depth" ? `${other.toFixed(1)} mm/h over ${dur}` : `${other.toFixed(1)} mm in ${dur}`}</p>
+          </div>
+          <div className="oi-group">
+            <Slider id="st-d" name="Duration" max={meta.durationsMin.length - 1} value={d} text={dur} ticks={[durationLabel(meta.durationsMin[0]), "1 h", durationLabel(meta.durationsMin[meta.durationsMin.length - 1])]} onChange={(v) => setPicked({ d: v, k })} />
+            <Slider id="st-k" name="Return period" max={meta.returnPeriods.length - 1} value={k} text={`${rp} years`} ticks={[`${meta.returnPeriods[0]} y`, "25 y", `${meta.returnPeriods[meta.returnPeriods.length - 1]} y`]} onChange={(v) => setPicked({ d, k: v })} />
+          </div>
+          <p className="oi-aside">
+            Published value{st.method ? `, ${st.method}` : ""}
+            {years ? `, ${years}` : ""}. {NOT_DESIGN_VALUE}
+          </p>
+        </div>
+      </section>
 
-      <StationTables station={st} meta={meta} first={view} />
+      <StationTables station={st} meta={meta} first={view} pick={{ d, k }} />
 
       <Block id="facts" label="Station facts">
         <Details summary="Station facts" hint={[st.prov, st.elevationM === null ? null : `${st.elevationM} m`, years].filter(Boolean).join(", ")}>

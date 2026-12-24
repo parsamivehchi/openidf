@@ -17,7 +17,18 @@ export interface ChartSeries {
   values: (number | null)[];
 }
 
+/** One published value: a duration and a series (a return period). */
+export interface Pick2 {
+  d: number;
+  k: number;
+}
+
 interface Props {
+  /** The value shown elsewhere on the page. Its line is thicker and its point marked; the hand moves it. */
+  pick?: Pick2;
+  onPick?: (p: Pick2) => void;
+  /** Tint the gap between the first two series. */
+  band?: boolean;
   title: string;
   unit: string;
   minutes: number[];
@@ -33,7 +44,7 @@ function useBoxWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setW(Math.max(260, Math.min(1000, Math.round(el.getBoundingClientRect().width))));
+    const read = () => setW(Math.max(260, Math.min(1200, Math.round(el.getBoundingClientRect().width))));
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
@@ -56,11 +67,11 @@ function niceTicks(lo: number, hi: number): number[] {
 
 const fmt = (v: number | null, d: number) => (v === null ? "not published" : v.toFixed(d));
 
-export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) {
+export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onPick, band = false }: Props) {
   const [boxRef, w] = useBoxWidth();
   const [active, setActive] = useState<number | null>(null);
   const descId = useId();
-  const h = w < 480 ? 280 : 340;
+  const h = w < 480 ? 300 : pick && w >= 640 ? 460 : 380;
   const pw = w - M.l - M.r;
   const ph = h - M.t - M.b;
 
@@ -115,7 +126,35 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) 
     return best;
   }
 
+  /** A hand on the drawing: the nearest duration, and with a pick the nearest line there. */
+  function point(e: React.PointerEvent<SVGSVGElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const d = nearestIndex(e.clientX, rect);
+    setActive(d);
+    if (!pick || !onPick) return;
+    const py = e.clientY - rect.top;
+    let k = pick.k;
+    let best = Infinity;
+    series.forEach((s, i) => {
+      const v = s.values[d];
+      if (v !== null && v > 0 && Math.abs(geo.y(v) - py) < best) {
+        best = Math.abs(geo.y(v) - py);
+        k = i;
+      }
+    });
+    if (d !== pick.d || k !== pick.k) onPick({ d, k });
+  }
+
   const onKey = (e: React.KeyboardEvent) => {
+    if (pick && onPick) {
+      const d = e.key === "ArrowRight" ? Math.min(minutes.length - 1, pick.d + 1) : e.key === "ArrowLeft" ? Math.max(0, pick.d - 1) : e.key === "Home" ? 0 : e.key === "End" ? minutes.length - 1 : pick.d;
+      const k = e.key === "ArrowUp" ? Math.min(series.length - 1, pick.k + 1) : e.key === "ArrowDown" ? Math.max(0, pick.k - 1) : pick.k;
+      if (!["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+      setActive(d);
+      onPick({ d, k });
+      e.preventDefault();
+      return;
+    }
     if (e.key === "ArrowRight") setActive((a) => Math.min(minutes.length - 1, (a ?? -1) + 1));
     else if (e.key === "ArrowLeft") setActive((a) => Math.max(0, (a ?? minutes.length) - 1));
     else if (e.key === "Escape") setActive(null);
@@ -142,9 +181,9 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) 
         tabIndex={0}
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
-        onPointerMove={(e) => setActive(nearestIndex(e.clientX, e.currentTarget.getBoundingClientRect()))}
+        onPointerMove={point}
         onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-        onPointerDown={(e) => setActive(nearestIndex(e.clientX, e.currentTarget.getBoundingClientRect()))}
+        onPointerDown={point}
       >
         {geo.ticks.map((t) => (
           <g key={t}>
@@ -168,13 +207,30 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) 
         <line className="oi-axis" x1={M.l} x2={w - M.r} y1={h - M.b} y2={h - M.b} />
         <line className="oi-axis" x1={M.l} x2={M.l} y1={M.t} y2={h - M.b} />
         <text x={M.l} y={h - 2} textAnchor="start">
-          duration
+          duration, log scale
         </text>
         <text x={4} y={12}>
           {unit}
         </text>
-        {active !== null && <line x1={geo.x(minutes[active])} x2={geo.x(minutes[active])} y1={M.t} y2={h - M.b} stroke="var(--text)" strokeWidth={1} opacity={0.35} />}
-        {series.map((s) => {
+        {band && series.length === 2 && (
+          <polygon
+            fill={series[1].color}
+            opacity={0.12}
+            points={[0, 1]
+              .flatMap((n) => {
+                const both = minutes.flatMap((m, i) => {
+                  const a = series[0].values[i];
+                  const b = series[1].values[i];
+                  return a !== null && b !== null && a > 0 && b > 0 ? [`${geo.x(m)},${geo.y(n === 0 ? a : b)}`] : [];
+                });
+                return n === 0 ? both : both.reverse();
+              })
+              .join(" ")}
+          />
+        )}
+        {!pick && active !== null && <line x1={geo.x(minutes[active])} x2={geo.x(minutes[active])} y1={M.t} y2={h - M.b} stroke="var(--text)" strokeWidth={1} opacity={0.35} />}
+        {series.map((s, si) => {
+          const on = !pick || pick.k === si;
           const runs: { m: number; v: number }[][] = [];
           let cur: { m: number; v: number }[] = [];
           s.values.forEach((v, i) => {
@@ -190,19 +246,33 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1 }: Props) 
                 <polyline
                   key={ri}
                   fill="none"
-                  strokeWidth={2}
+                  strokeWidth={!pick ? 2 : on ? 3.5 : 1.5}
+                  opacity={on ? 1 : 0.7}
                   strokeDasharray={s.dashed ? "6 4" : undefined}
                   points={r.map((p) => `${geo.x(p.m).toFixed(1)},${geo.y(p.v).toFixed(1)}`).join(" ")}
                 />
               ))}
               {runs.flat().map((p) => (
-                <circle key={p.m} cx={geo.x(p.m)} cy={geo.y(p.v)} r={active !== null && minutes[active] === p.m ? 4 : 2.5} stroke="none" />
+                <circle key={p.m} cx={geo.x(p.m)} cy={geo.y(p.v)} r={pick ? (on ? 2.5 : 1.5) : active !== null && minutes[active] === p.m ? 4 : 2.5} stroke="none" opacity={on ? 1 : 0.7} />
               ))}
             </g>
           );
         })}
+        {(() => {
+          const v = pick ? series[pick.k]?.values[pick.d] : null;
+          if (!pick || v === null || v === undefined || v <= 0) return null;
+          const px = geo.x(minutes[pick.d]);
+          const py = geo.y(v);
+          return (
+            <g>
+              <path d={`M${M.l} ${py}H${px}V${h - M.b}`} fill="none" stroke="var(--muted)" strokeDasharray="2 4" />
+              <circle cx={px} cy={py} r={11} fill={series[pick.k].color} opacity={0.25} />
+              <circle cx={px} cy={py} r={5.5} fill={series[pick.k].color} stroke="var(--panel)" strokeWidth={2} />
+            </g>
+          );
+        })()}
         {labels.map((l) => (
-          <text key={l.key} x={w - M.r + 6} y={l.y + 4} style={{ fill: l.color }}>
+          <text key={l.key} x={w - M.r + 8} y={l.y + 4} style={pick && series[pick.k]?.key === l.key ? { fill: "var(--text)", fontWeight: 600 } : undefined}>
             {l.label}
           </text>
         ))}
