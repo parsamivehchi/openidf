@@ -69,7 +69,7 @@ export function MetroView() {
   const now = cur.values[d]?.[k] ?? null;
   const companion = [
     other === null ? "" : otherMetric === "depth" ? `${other.toFixed(2)} mm in ${dur}` : `${other.toFixed(2)} mm/h over ${dur}`,
-    scen ? `${scen} scenario, ${HORIZON_YEARS[hor]}; current climate ${now === null ? "not published" : `${now.toFixed(2)} ${unit}`}` : "",
+    scen ? `${scen[0].toUpperCase()}${scen.slice(1)} scenario, ${HORIZON_YEARS[hor]}; current climate ${now === null ? "not published" : `${now.toFixed(2)} ${unit}`}` : "",
   ]
     .filter(Boolean)
     .join(". ");
