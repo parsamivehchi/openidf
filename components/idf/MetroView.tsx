@@ -124,7 +124,7 @@ export function MetroView() {
 
       <Block id="curves" title={`${metricName} curves, zone ${zone}`}>
         <IdfChart title={`Zone ${zone}: ${metricName.toLowerCase()} by duration`} unit={unit} minutes={DURATION_MINUTES} series={series} decimals={2} />
-        <Legend items={series.filter((s) => !s.dashed).map((s) => ({ label: s.label, color: s.color })).concat(fut ? [{ label: `Dashed: ${scen} scenario, ${HORIZON_YEARS[hor]}`, color: "var(--text)" }] : [])} />
+        {fut && <Legend items={[{ label: "Solid: current climate", color: "var(--muted)" }, { label: `Dashed: ${scen} scenario, ${HORIZON_YEARS[hor]}`, color: "var(--muted)", dashed: true }]} />}
         <p className="oi-aside mt-2">Log-log axes, 5 min to 72 h.</p>
       </Block>
 

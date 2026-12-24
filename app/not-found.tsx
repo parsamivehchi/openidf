@@ -13,7 +13,7 @@ const LINKS = [
 export default function NotFound() {
   return (
     <div className="oi-page">
-      <p className="tnum text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Error 404</p>
+      <p className="eyebrow">Error 404</p>
       <h1 className="oi-h1 mt-1">Page not found</h1>
       <p className="oi-lede">The link is wrong, or the page moved.</p>
       <p className="mt-4">

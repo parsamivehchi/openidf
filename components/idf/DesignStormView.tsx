@@ -314,7 +314,9 @@ export function DesignStormView() {
   return (
     <div className="oi-page">
       {head}
-      {example && chooser}
+      <div className="oi-design">
+        <div className="oi-design-set">
+          {example && chooser}
 
       <Block id="source" title={blockTitle} aside={<Link className="oi-link oi-standalone-link" href={back}>{kind === "eccc" ? "View station" : "View zone"}</Link>}>
         {kind === "ghd" && (
@@ -399,11 +401,39 @@ export function DesignStormView() {
         {!exact && <p className="oi-aside mt-3">{dur} h is not a published duration for this source, so it is read between the published ones in log-log.</p>}
       </Block>
 
+        </div>
+        <div>
       {stormError || !storm ? (
         <Gap>{stormError ?? "No storm."}</Gap>
       ) : (
         <>
           <Block id="storm" title="Storm" aside={method === "chicago" ? "Chicago (Keifer and Chu, 1957)" : "Alternating block"}>
+            <dl className="oi-stats tnum">
+              <div className="oi-stat">
+                <dt>Total</dt>
+                <dd>
+                  {storm.totalMm.toFixed(2)} <span>mm</span>
+                </dd>
+              </div>
+              <div className="oi-stat">
+                <dt>Peak intensity</dt>
+                <dd>
+                  {storm.peakStep.intensityMmH.toFixed(1)} <span>mm/h</span>{" "}
+                  <small>
+                    {storm.peakStep.depthMm.toFixed(2)} mm in {step} min, at {hm(storm.peakStep.startMin)}
+                  </small>
+                </dd>
+              </div>
+              <div className="oi-stat">
+                <dt>IDF depth for {dur} h</dt>
+                <dd>
+                  {referenceMm.toFixed(2)} <span>mm</span>{" "}
+                  <small>
+                    {curveKind === "fit" ? "fitted" : source.climate ? "climate-adjusted" : "published"} curve, {Math.abs(storm.totalMm - referenceMm) <= 0.1 ? "matched to within 0.1 mm" : "NOT matched"}
+                  </small>
+                </dd>
+              </div>
+            </dl>
             <HyetoChart storm={storm} title={`${source.label}: ${rp} year, ${dur} hour ${method === "chicago" ? "Chicago" : "alternating block"} storm, rain depth per ${step} minutes and cumulative depth`} />
             {revNote && (
               <p className="oi-aside mt-2">
@@ -419,30 +449,6 @@ export function DesignStormView() {
                 )}
               </p>
             )}
-            <dl className="oi-stats tnum">
-              <div className="oi-stat">
-                <dt>Total</dt>
-                <dd>{storm.totalMm.toFixed(2)} mm</dd>
-              </div>
-              <div className="oi-stat">
-                <dt>Peak intensity</dt>
-                <dd>
-                  {storm.peakStep.intensityMmH.toFixed(1)} mm/h{" "}
-                  <small>
-                    {storm.peakStep.depthMm.toFixed(2)} mm in {step} min, at {hm(storm.peakStep.startMin)}
-                  </small>
-                </dd>
-              </div>
-              <div className="oi-stat">
-                <dt>IDF depth for {dur} h</dt>
-                <dd>
-                  {referenceMm.toFixed(2)} mm{" "}
-                  <small>
-                    {curveKind === "fit" ? "fitted" : source.climate ? "climate-adjusted" : "published"} curve, {Math.abs(storm.totalMm - referenceMm) <= 0.1 ? "matched to within 0.1 mm" : "NOT matched"}
-                  </small>
-                </dd>
-              </div>
-            </dl>
             {Math.abs(sum - storm.totalMm) > 0.005 && <p className="oi-aside mt-2">The {storm.steps.length} blocks add up to {sum.toFixed(2)} mm.</p>}
             {curveKind === "fit" && (
               <p className="oi-aside mt-2">
@@ -525,6 +531,9 @@ export function DesignStormView() {
           </Block>
         </>
       )}
+
+        </div>
+      </div>
 
       <Block id="methods" label="How it's built">
         <Details summary="How it's built" className="!mt-0">
