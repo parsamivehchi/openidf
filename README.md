@@ -24,11 +24,11 @@ OpenIDF is a web app for reading rainfall intensity-duration-frequency (IDF) cur
 
 ## A station, as published
 
-Seven return periods from 2 to 200 years, 5 minutes to 24 hours, with the tables under the chart. The pictures show a real public station, Vancouver Sea Island CCG (1108380).
+Seven return periods from 2 to 200 years, 5 minutes to 24 hours, with the tables under the chart. One value is read large: two sliders, or a press or tap on the chart or a table cell, move it. Copy takes it with its unit, duration, return period, station and ECCC version. The station and storm pictures show a real public station, Vancouver Sea Island CCG (1108380).
 
 <p align="center">
   <a href="https://mivehchi.app/openidf/station/1108380">
-    <picture><source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="docs/readme/station-dark.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/station-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/readme/station-phone-light.svg"><img alt="IDF curves for ECCC station Vancouver Sea Island CCG: intensity in mm/h against duration from 5 minutes to 24 hours, one line each for 2, 5, 10, 25, 50, 100 and 200 years" src="docs/readme/station-light.svg"></picture>
+    <picture><source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="docs/readme/station-dark.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/station-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/readme/station-phone-light.svg"><img alt="Station page for Vancouver Sea Island CCG: IDF curves from 5 minutes to 24 hours for 2 to 200 years, and the 100 year, 1 hour value read large, 26.8 mm/h, with a Copy button" src="docs/readme/station-light.svg"></picture>
   </a>
 </p>
 
@@ -44,13 +44,13 @@ Seven return periods from 2 to 200 years, 5 minutes to 24 hours, with the tables
 
 <p align="center">
   <a href="https://mivehchi.app/openidf/find">
-    <picture><source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="docs/readme/find-dark.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/find-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/readme/find-phone-light.svg"><img alt="Map of Canada with a dot for every ECCC IDF station" src="docs/readme/find-light.svg"></picture>
+    <picture><source media="(prefers-color-scheme: dark) and (min-width: 601px)" srcset="docs/readme/find-dark.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/find-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/readme/find-phone-light.svg"><img alt="Map around Vancouver: a chosen place on Sea Island, a dashed search radius and dots for the nearby ECCC IDF stations" src="docs/readme/find-light.svg"></picture>
   </a>
 </p>
 
 ## What is in it
 
-- **Find a place**: click a station dot or anywhere on the map, or type coordinates, and see the nearest Environment and Climate Change Canada (ECCC) stations.
+- **Find a place**: click a station dot or anywhere on the map, or search a station name or coordinates, and see the nearest Environment and Climate Change Canada (ECCC) stations.
 - **Station**: published curves, depth and intensity tables, 95% limits, CSV with provenance.
 - **Stations**: every ECCC station listed by province and territory.
 - **Metro Vancouver**: the 2025 GHD regional curves for the six zones, with climate multipliers.
