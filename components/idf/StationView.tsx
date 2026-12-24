@@ -101,6 +101,7 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
   const dur = durationLabel(meta.durationsMin[d]);
   const value = table[d]?.[k] ?? null;
   const other = (view === "depth" ? st.rate : st.depth)[d]?.[k] ?? null;
+  const spoken = `${dur}, ${rp} years: ${value === null ? "not published" : `${value.toFixed(1)} ${unit}`}`;
   const csv = (metric: "depth" | "intensity") => download(`eccc-idf-${st.id}-${metric}.csv`, buildStationCsv(meta, st, metric, `openidf v${VERSION} (${BUILD})`));
 
   const years = st.firstYear !== null && st.lastYear !== null ? `${st.firstYear} to ${st.lastYear}` : null;
@@ -154,8 +155,8 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
             <p className="oi-read-what">{other === null ? "" : view === "depth" ? `${other.toFixed(1)} mm/h over ${dur}` : `${other.toFixed(1)} mm in ${dur}`}</p>
           </div>
           <div className="oi-group">
-            <Slider id="st-d" name="Duration" max={meta.durationsMin.length - 1} value={d} text={dur} ticks={[durationLabel(meta.durationsMin[0]), "1 h", durationLabel(meta.durationsMin[meta.durationsMin.length - 1])]} onChange={(v) => setPicked({ d: v, k })} />
-            <Slider id="st-k" name="Return period" max={meta.returnPeriods.length - 1} value={k} text={`${rp} years`} ticks={[`${meta.returnPeriods[0]} y`, "25 y", `${meta.returnPeriods[meta.returnPeriods.length - 1]} y`]} onChange={(v) => setPicked({ d, k: v })} />
+            <Slider id="st-d" name="Duration" max={meta.durationsMin.length - 1} value={d} text={dur} spoken={spoken} ticks={[durationLabel(meta.durationsMin[0]), "1 h", durationLabel(meta.durationsMin[meta.durationsMin.length - 1])]} onChange={(v) => setPicked({ d: v, k })} />
+            <Slider id="st-k" name="Return period" max={meta.returnPeriods.length - 1} value={k} text={`${rp} years`} spoken={spoken} ticks={[`${meta.returnPeriods[0]} y`, "25 y", `${meta.returnPeriods[meta.returnPeriods.length - 1]} y`]} onChange={(v) => setPicked({ d, k: v })} />
           </div>
           <p className="oi-aside">
             Published value{st.method ? `, ${st.method}` : ""}

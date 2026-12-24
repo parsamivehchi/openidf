@@ -607,6 +607,18 @@ main:focus {
   .sw-menu a[aria-current="page"] {
     background: var(--panel-2);
   }
+  .sw-menu a.sw-menu-switch {
+    display: none;
+    gap: 6px;
+  }
+  @media (max-width: 374px) {
+    .sw-switch {
+      display: none;
+    }
+    .sw-menu a.sw-menu-switch {
+      display: flex;
+    }
+  }
 
   /* In-page tab strip: a segmented track. */
   .sw-tabs {

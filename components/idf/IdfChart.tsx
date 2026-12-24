@@ -36,7 +36,7 @@ interface Props {
   decimals?: number;
 }
 
-const M = { l: 50, r: 58, t: 22, b: 34 };
+const MARGIN = { l: 50, r: 58, t: 22, b: 34 };
 
 function useBoxWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -72,6 +72,8 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
   const [active, setActive] = useState<number | null>(null);
   const descId = useId();
   const h = w < 480 ? 300 : pick && w >= 640 ? 460 : 380;
+  // Room for the longest name at a line's end ("100 y high"), so no label is cut.
+  const M = useMemo(() => ({ ...MARGIN, r: Math.max(MARGIN.r, 14 + Math.max(0, ...series.map((s) => s.label.length)) * 7) }), [series]);
   const pw = w - M.l - M.r;
   const ph = h - M.t - M.b;
 
@@ -89,7 +91,7 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
     const x = (m: number) => at(M.l + ((Math.log(m) - xmin) / (xmax - xmin)) * pw);
     const y = (v: number) => at(M.t + (1 - (Math.log(v) - ymin) / (ymax - ymin)) * ph);
     return { x, y, ticks: niceTicks(lo, hi), empty: all.length === 0 };
-  }, [minutes, series, pw, ph]);
+  }, [minutes, series, pw, ph, M]);
 
   // End labels, pushed apart so they never overlap.
   const labels = useMemo(() => {
@@ -110,7 +112,7 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
       for (let i = ends.length - 2; i >= 0; i--) if (ends[i + 1].y - ends[i].y < GAP) ends[i].y = ends[i + 1].y - GAP;
     }
     return ends;
-  }, [series, geo, h]);
+  }, [series, geo, h, M]);
 
   function nearestIndex(clientX: number, rect: DOMRect): number {
     const px = clientX - rect.left;

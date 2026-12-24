@@ -41,7 +41,8 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
   const ph = h - M.t - M.b;
   const n = storm.steps.length;
   const left = niceMax(storm.peakStep.depthMm * 1.05);
-  const right = niceMax(storm.totalMm * 1.02);
+  // Headroom above the total, for the words that say it.
+  const right = niceMax(storm.totalMm * 1.1);
   const bw = pw / n;
   const x = (min: number) => M.l + (min / storm.durationMin) * pw;
   const yl = (v: number) => M.t + (1 - v / left.max) * ph;

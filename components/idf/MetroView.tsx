@@ -105,7 +105,7 @@ export function MetroView() {
               </select>
             </div>
             {scen && (
-              <div>
+              <div className="oi-pick-wide">
                 <label className="oi-label" htmlFor="hor">
                   Horizon
                 </label>

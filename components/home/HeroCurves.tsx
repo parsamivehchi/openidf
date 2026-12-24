@@ -30,6 +30,7 @@ export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, labe
   const mmh = rate[d][k];
   const mm = depth[d][k];
   const [px, py] = curves[k].points[d];
+  const spoken = `${dur}, ${returnPeriods[k]} years: ${mmh === null ? "not published" : `${mmh.toFixed(1)} mm/h`}`;
 
   // Line-end labels: the outer two and the picked one, pushed apart so they never touch.
   const ends = [0, curves.length - 1, k]
@@ -90,8 +91,8 @@ export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, labe
           24 h
         </text>
       </svg>
-      <Slider id="hero-d" name="Duration" max={minutes.length - 1} value={d} text={dur} ticks={["5 min", "1 h", "24 h"]} onChange={(v) => setAt({ d: v, k })} />
-      <Slider id="hero-k" name="Return period" max={returnPeriods.length - 1} value={k} text={`${returnPeriods[k]} years`} ticks={["2 y", "25 y", "200 y"]} onChange={(v) => setAt({ d, k: v })} />
+      <Slider id="hero-d" name="Duration" max={minutes.length - 1} value={d} text={dur} spoken={spoken} ticks={["5 min", "1 h", "24 h"]} onChange={(v) => setAt({ d: v, k })} />
+      <Slider id="hero-k" name="Return period" max={returnPeriods.length - 1} value={k} text={`${returnPeriods[k]} years`} spoken={spoken} ticks={["2 y", "25 y", "200 y"]} onChange={(v) => setAt({ d, k: v })} />
       <figcaption>
         <Link href={`/station/${pic.stationId}`}>{pic.station}</Link>, ECCC version {pic.version}. {note}
       </figcaption>

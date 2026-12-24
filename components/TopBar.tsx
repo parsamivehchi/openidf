@@ -39,11 +39,11 @@ function PageLinks({ pathname, className, onPick }: { pathname: string; classNam
 }
 
 /** The switch to the other app of the suite. */
-function Switch({ href }: { href?: string }) {
+function Switch({ href, className = "sw-switch" }: { href?: string; className?: string }) {
   const other = SUITE.find((a) => a.id === "stormwatch");
   if (!other) return null;
   return (
-    <a className="sw-switch" href={href ?? other.href} title={other.about}>
+    <a className={className} href={href ?? other.href} title={other.about}>
       {other.name}
       <ArrowLeftRight size={13} aria-hidden />
     </a>
@@ -51,12 +51,12 @@ function Switch({ href }: { href?: string }) {
 }
 
 /** The chip carries the place (?at=) or station you are looking at. */
-function SwitchWithPlace() {
+function SwitchWithPlace({ className }: { className?: string }) {
   const sp = useSearchParams();
   const pathname = usePathname() ?? "/";
   const at = parseAt(sp.get("at"));
   const station = /^\/station\/([A-Za-z0-9]{3,12})$/.exec(pathname)?.[1];
-  return <Switch href={at || station ? stormwatchIdfUrl({ lat: at?.lat, lon: at?.lon, station }) : undefined} />;
+  return <Switch className={className} href={at || station ? stormwatchIdfUrl({ lat: at?.lat, lon: at?.lon, station }) : undefined} />;
 }
 
 export function TopBar() {
@@ -67,7 +67,7 @@ export function TopBar() {
     <header data-shell="topbar" className="sw-topbar">
       <Link href="/" className="sw-brand" aria-label="OpenIDF home">
         <LogoMark size={26} />
-        <span className="hidden min-[400px]:inline">OpenIDF</span>
+        <span>OpenIDF</span>
       </Link>
       <Suspense fallback={<Switch />}>
         <SwitchWithPlace />
@@ -84,6 +84,10 @@ export function TopBar() {
       </div>
       <nav id="oi-menu" popover="auto" aria-label="Pages" className="sw-menu">
         <PageLinks pathname={pathname} onPick={() => document.getElementById("oi-menu")?.hidePopover()} />
+        {/* On the narrowest phones the chip has no room beside the name, so the other app is here. */}
+        <Suspense fallback={<Switch className="sw-menu-switch" />}>
+          <SwitchWithPlace className="sw-menu-switch" />
+        </Suspense>
       </nav>
     </header>
   );
