@@ -3,6 +3,17 @@ import type { Release } from "../changelog.ts";
 
 export const RELEASES: Release[] = [
   {
+    "heading": "2026-12-24",
+    "date": "2026-12-24",
+    "items": [
+      "A quieter look on every page, shared with Stormwatch: cards set apart by tone and soft depth instead of outlines, one typeface, sentence case, one footer. Under 1000 px the page links are in a menu.",
+      "The start page reads one published value: move the duration and return period sliders, or touch the curves.",
+      "Station pages put that reading beside the curves, and the tables mark the same row, column and cell.",
+      "Place shows the map beside the nearest stations. Press a station for Curves, Compare and Storm.",
+      "Compare says its finding first, with each ratio drawn as a bar. Design storm puts the storm beside its settings."
+    ]
+  },
+  {
     "heading": "2026-12-23",
     "date": "2026-12-23",
     "items": [
