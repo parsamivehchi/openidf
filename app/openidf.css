@@ -843,6 +843,27 @@ p > .oi-link,
     color: var(--accent);
   }
 }
+.oi-more {
+  display: inline-flex;
+  min-height: 28px;
+  cursor: pointer;
+  align-items: center;
+  list-style: none;
+  color: var(--text);
+  font-weight: 500;
+}
+.oi-more::-webkit-details-marker {
+  display: none;
+}
+.oi-more::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
 .oi-footer p {
   max-width: 72ch;
 }
@@ -1124,6 +1145,7 @@ main:focus {
   .oi-chip,
   .oi-details > summary,
   .oi-footer li a,
+  .oi-more,
   .oi-back,
   .oi-link-btn,
   .oi-crumbs a,

@@ -14,7 +14,7 @@
   --border: #d5dae0;
   --border-strong: #87909b;
   --hair: #e6e9ed;
-  --rule: #e6e9ed;
+  --rule: #d5dae0;
   --text: #11161c;
   --muted: #4a535e;
   --faint: #8a939e;
@@ -54,7 +54,7 @@
   --hair-w: 1px;
   --shadow: var(--sh-float);
   /* Derived colours. */
-  --selection: color-mix(in srgb, var(--accent) 24%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 22%, transparent);
   --scrollbar: color-mix(in srgb, var(--text) 22%, transparent);
   color-scheme: light;
 
@@ -94,7 +94,7 @@
     --border: #2b3540;
     --border-strong: #66758a;
     --hair: #1e2630;
-    --rule: #1e2630;
+    --rule: #2b3540;
     --text: #e6ebf0;
     --muted: #9aa6b2;
     --faint: #667381;
@@ -141,7 +141,7 @@
   --border: #2b3540;
   --border-strong: #66758a;
   --hair: #1e2630;
-  --rule: #1e2630;
+  --rule: #2b3540;
   --text: #e6ebf0;
   --muted: #9aa6b2;
   --faint: #667381;

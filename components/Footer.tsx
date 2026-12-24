@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUILD, CODE_LICENCE, ECCC_LICENCE, FUNDING, MORE_APPS_URL, NOT_DESIGN_VALUE, SOURCE_URL, SUITE, VERSION } from "@/lib/suite";
+import { BUILD, CODE_LICENCE, ECCC_LICENCE, FUNDING, MORE_APPS, NOT_DESIGN_VALUE, SOURCE_URL, SUITE, VERSION } from "@/lib/suite";
 
 // One quiet footer for the suite: one row of links, then the version and licence line in full.
 export function Footer() {
@@ -29,10 +29,20 @@ export function Footer() {
               <a href={stormwatch.href}>{stormwatch.name}</a>
             </li>
           )}
-          <li>
-            <a href={MORE_APPS_URL} target="_blank" rel="noreferrer">
-              More apps
-            </a>
+          {/* One link in the row; its list opens on a line of its own under it, as in Stormwatch. */}
+          <li className="contents">
+            <details className="contents">
+              <summary className="oi-more">More apps</summary>
+              <ul aria-label="More apps by Parsa" className="order-last w-full">
+                {MORE_APPS.map((a) => (
+                  <li key={a.url}>
+                    <a href={a.url} target="_blank" rel="noreferrer">
+                      {a.name} <span className="ml-1 font-normal text-muted">{a.kind}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </li>
           {FUNDING.enabled && (
             <>
