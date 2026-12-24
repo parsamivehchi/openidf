@@ -268,15 +268,15 @@ export function SiteMap(props: Props) {
       {/* Inline position: maplibre-gl.css sets .maplibregl-map to position: relative outside any CSS
           layer, which beats Tailwind's layered "absolute inset-0" and leaves the map 0 px tall. */}
       <div ref={box} style={{ position: "absolute", inset: 0 }} role="application" aria-label="Map of ECCC IDF stations. Click a dot or any place to set your place, or search by name above." />
-      <ul className="pointer-events-none absolute left-2 top-2 flex flex-col gap-0.5 rounded-md border border-border bg-panel/85 px-2 py-1 text-[11px] text-text">
+      <ul className="pointer-events-none absolute left-2 top-2 flex flex-col gap-0.5 rounded-[12px] bg-panel px-3 py-2 text-[13px] text-text shadow-[var(--sh-float)]">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block h-2 w-2 rounded-[2px] bg-[#7C5CFF]" />
+          <span aria-hidden className="inline-block h-2 w-2 rounded-full bg-[#7C5CFF]" />
           IDF station
         </li>
         {/* Only once there is one: the shorter key covers fewer stations on a phone. */}
         {props.site && (
           <li className="flex items-center gap-1.5">
-            <span aria-hidden className="inline-block h-2 w-2 rounded-[2px] bg-[#e52713]" />
+            <span aria-hidden className="inline-block h-2 w-2 rounded-full bg-[#e52713]" />
             Your place
           </li>
         )}

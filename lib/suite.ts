@@ -34,19 +34,8 @@ export const FUNDING = {
   sponsor: { label: "Sponsor on GitHub", url: "https://github.com/sponsors/parsamivehchi" },
 } as const;
 
-/**
- * "More apps by Parsa". Copied from domains/mivehchi.app/data/projects.json in the mivehchi.app site
- * repository (read only), public pages only: Stormwatch is the other half of this suite, and the
- * entries that are private, sign-in gated or "soon" (netstats) are left out. Each address was
- * requested on 2026-12-02 and answered without a sign-in page.
- */
-export const MORE_APPS: { name: string; kind: string; url: string }[] = [
-  { name: "BattCalBar", kind: "menu bar app", url: "https://mivehchi.app/battcal/" },
-  { name: "NetBar", kind: "menu bar app", url: "https://mivehchi.app/netbar" },
-  { name: "tps.sh", kind: "benchmark", url: "https://mivehchi.app/tps" },
-  { name: "mac-dev-setup", kind: "bootstrap kit", url: "https://mivehchi.app/mac-setup/" },
-  { name: "Sankey It", kind: "web app", url: "https://sankey.it" },
-];
+/** "More apps" in the footer: the site that lists Parsa's public apps. */
+export const MORE_APPS_URL = "https://mivehchi.app/";
 
 export const VERSION: string = process.env.NEXT_PUBLIC_VERSION ?? "0.0.0";
 export const BUILD: string = process.env.NEXT_PUBLIC_BUILD ?? "dev";

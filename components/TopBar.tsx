@@ -3,22 +3,22 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { ArrowLeftRight, Menu } from "lucide-react";
 import { ShareButton } from "@/components/share/ShareButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoMark } from "@/components/shell/Logo";
 import { parseAt } from "@/lib/geo";
 import { SUITE, stormwatchIdfUrl } from "@/lib/suite";
 
-// The bar every page sits under. Left: the OpenIDF mark and the suite switcher (Stormwatch | OpenIDF,
-// the same switcher sits in Stormwatch's bar). Then the pages of this app; on phones they drop to a
-// second row so nothing needs a menu. Right: the theme switcher, on every viewport.
+// The bar every page sits under. Left: the OpenIDF mark and one chip that switches to Stormwatch. Then
+// the pages of this app; under 1000 px they fold into a menu. Right: share and the theme switcher.
 
-export const NAV: { href: string; label: string; short: string }[] = [
-  { href: "/find", label: "Place", short: "Place" },
-  { href: "/metro-vancouver", label: "Metro Vancouver", short: "Metro" },
-  { href: "/compare", label: "Compare", short: "Compare" },
-  { href: "/design-storm", label: "Design storm", short: "Storm" },
-  { href: "/about", label: "About", short: "About" },
+export const NAV: { href: string; label: string }[] = [
+  { href: "/find", label: "Place" },
+  { href: "/metro-vancouver", label: "Metro Vancouver" },
+  { href: "/compare", label: "Compare" },
+  { href: "/design-storm", label: "Design storm" },
+  { href: "/about", label: "About" },
 ];
 
 function isActive(href: string, pathname: string): boolean {
@@ -26,43 +26,37 @@ function isActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function PageLinks({ pathname, className }: { pathname: string; className: string }) {
+function PageLinks({ pathname, className, onPick }: { pathname: string; className?: string; onPick?: () => void }) {
   return (
     <>
       {NAV.map((n) => (
-        <Link key={n.href} href={n.href} aria-current={isActive(n.href, pathname) ? "page" : undefined} className={className}>
-          <span className="hidden sm:inline">{n.label}</span>
-          <span className="sm:hidden">{n.short}</span>
+        <Link key={n.href} href={n.href} aria-current={isActive(n.href, pathname) ? "page" : undefined} className={className} onClick={onPick}>
+          {n.label}
         </Link>
       ))}
     </>
   );
 }
 
-/** The suite switcher. The Stormwatch entry carries the place (?at=) or station you are looking at. */
-function SuiteLinks({ stormwatchHref }: { stormwatchHref?: string }) {
+/** The switch to the other app of the suite. */
+function Switch({ href }: { href?: string }) {
+  const other = SUITE.find((a) => a.id === "stormwatch");
+  if (!other) return null;
   return (
-    <>
-      {SUITE.map((a) => (
-        <a
-          key={a.id}
-          href={a.id === "stormwatch" && stormwatchHref ? stormwatchHref : a.href}
-          title={a.about}
-          aria-current={a.id === "openidf" ? "true" : undefined}
-        >
-          {a.name}
-        </a>
-      ))}
-    </>
+    <a className="sw-switch" href={href ?? other.href} title={other.about}>
+      {other.name}
+      <ArrowLeftRight size={13} aria-hidden />
+    </a>
   );
 }
 
-function SuiteLinksWithPlace() {
+/** The chip carries the place (?at=) or station you are looking at. */
+function SwitchWithPlace() {
   const sp = useSearchParams();
   const pathname = usePathname() ?? "/";
   const at = parseAt(sp.get("at"));
   const station = /^\/station\/([A-Za-z0-9]{3,12})$/.exec(pathname)?.[1];
-  return <SuiteLinks stormwatchHref={at || station ? stormwatchIdfUrl({ lat: at?.lat, lon: at?.lon, station }) : undefined} />;
+  return <Switch href={at || station ? stormwatchIdfUrl({ lat: at?.lat, lon: at?.lon, station }) : undefined} />;
 }
 
 export function TopBar() {
@@ -70,30 +64,27 @@ export function TopBar() {
   // The home page is one simple picture with its own small header (components/home/Home.tsx).
   if (pathname === "/") return null;
   return (
-    <>
-      <header data-shell="topbar" className="sw-topbar">
-        <Link href="/" className="sw-brand" aria-label="OpenIDF home">
-          <LogoMark size={22} />
-          <span className="hidden text-[15px] font-semibold tracking-tight min-[400px]:inline">OpenIDF</span>
-        </Link>
-        <nav aria-label="Suite" className="oi-suite">
-          <Suspense fallback={<SuiteLinks />}>
-            <SuiteLinksWithPlace />
-          </Suspense>
-        </nav>
-        <nav aria-label="Pages" className="ml-2 hidden h-full min-w-0 items-center md:flex">
-          <PageLinks pathname={pathname} className="sw-navlink" />
-        </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          <ShareButton variant="bar" />
-          <ThemeToggle />
-        </div>
-      </header>
-      <nav aria-label="Pages" className="oi-nav-row">
-        <div className="sw-tabs w-full">
-          <PageLinks pathname={pathname} className="sw-tab" />
-        </div>
+    <header data-shell="topbar" className="sw-topbar">
+      <Link href="/" className="sw-brand" aria-label="OpenIDF home">
+        <LogoMark size={26} />
+        <span className="hidden min-[400px]:inline">OpenIDF</span>
+      </Link>
+      <Suspense fallback={<Switch />}>
+        <SwitchWithPlace />
+      </Suspense>
+      <nav aria-label="Pages" className="sw-navrow">
+        <PageLinks pathname={pathname} className="sw-navlink" />
       </nav>
-    </>
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        <ShareButton variant="bar" />
+        <ThemeToggle />
+        <button type="button" className="sw-icon-btn sw-menubtn" popoverTarget="oi-menu" aria-label="Pages">
+          <Menu size={18} aria-hidden />
+        </button>
+      </div>
+      <nav id="oi-menu" popover="auto" aria-label="Pages" className="sw-menu">
+        <PageLinks pathname={pathname} onPick={() => document.getElementById("oi-menu")?.hidePopover()} />
+      </nav>
+    </header>
   );
 }
