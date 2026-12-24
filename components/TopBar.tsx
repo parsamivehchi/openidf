@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { usePathname } from "next/navigation";
+import type { SyntheticEvent } from "react";
 import { ArrowLeftRight, Menu } from "lucide-react";
 import { ShareButton } from "@/components/share/ShareButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -38,25 +38,28 @@ function PageLinks({ pathname, className, onPick }: { pathname: string; classNam
   );
 }
 
-/** The switch to the other app of the suite. */
-function Switch({ href, className = "sw-switch" }: { href?: string; className?: string }) {
+/**
+ * The switch to the other app of the suite. It carries the station (from the path) or the place (?at=)
+ * you are looking at. The place is read as the link is pressed or focused: reading the query while
+ * rendering would make station pages send part of themselves hidden.
+ */
+function Switch({ className = "sw-switch" }: { className?: string }) {
+  const station = /^\/station\/([A-Za-z0-9]{3,12})$/.exec(usePathname() ?? "/")?.[1];
   const other = SUITE.find((a) => a.id === "stormwatch");
   if (!other) return null;
+  const to = (query = "") => {
+    const at = parseAt(new URLSearchParams(query).get("at"));
+    return at || station ? stormwatchIdfUrl({ lat: at?.lat, lon: at?.lon, station }) : other.href;
+  };
+  const fresh = (e: SyntheticEvent<HTMLAnchorElement>) => {
+    e.currentTarget.href = to(window.location.search);
+  };
   return (
-    <a className={className} href={href ?? other.href} title={other.about}>
+    <a className={className} href={to()} title={other.about} onPointerDown={fresh} onFocus={fresh} onClick={fresh}>
       {other.name}
       <ArrowLeftRight size={13} aria-hidden />
     </a>
   );
-}
-
-/** The chip carries the place (?at=) or station you are looking at. */
-function SwitchWithPlace({ className }: { className?: string }) {
-  const sp = useSearchParams();
-  const pathname = usePathname() ?? "/";
-  const at = parseAt(sp.get("at"));
-  const station = /^\/station\/([A-Za-z0-9]{3,12})$/.exec(pathname)?.[1];
-  return <Switch className={className} href={at || station ? stormwatchIdfUrl({ lat: at?.lat, lon: at?.lon, station }) : undefined} />;
 }
 
 export function TopBar() {
@@ -69,9 +72,7 @@ export function TopBar() {
         <LogoMark size={26} />
         <span>OpenIDF</span>
       </Link>
-      <Suspense fallback={<Switch />}>
-        <SwitchWithPlace />
-      </Suspense>
+      <Switch />
       <nav aria-label="Pages" className="sw-navrow">
         <PageLinks pathname={pathname} className="sw-navlink" />
       </nav>
@@ -85,9 +86,7 @@ export function TopBar() {
       <nav id="oi-menu" popover="auto" aria-label="Pages" className="sw-menu">
         <PageLinks pathname={pathname} onPick={() => document.getElementById("oi-menu")?.hidePopover()} />
         {/* On the narrowest phones the chip has no room beside the name, so the other app is here. */}
-        <Suspense fallback={<Switch className="sw-menu-switch" />}>
-          <SwitchWithPlace className="sw-menu-switch" />
-        </Suspense>
+        <Switch className="sw-menu-switch" />
       </nav>
     </header>
   );

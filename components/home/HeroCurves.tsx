@@ -9,6 +9,7 @@ import { useState, type PointerEvent } from "react";
 import type { HomePicture } from "@/lib/home/curves";
 import { durationLabel } from "@/lib/compare";
 import { Slider } from "@/components/Slider";
+import { usePress } from "@/components/usePress";
 
 interface Props {
   pic: HomePicture;
@@ -57,6 +58,9 @@ export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, labe
     if (nd !== d || nk !== k) setAt({ d: nd, k: nk });
   }
 
+  // A mouse reads as it passes, as before; a finger only on a tap, so scrolling changes nothing.
+  const press = usePress<SVGSVGElement>(point, (e) => e.pointerType === "mouse" && point(e));
+
   return (
     <figure className="oi-home-card">
       <div>
@@ -69,7 +73,7 @@ export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, labe
         </p>
         <p className="oi-read-what">{mm === null ? "No depth published" : `${mm.toFixed(1)} mm in ${dur}`}</p>
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="oi-home-chart" onPointerMove={point} onPointerDown={point}>
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="oi-home-chart" {...press}>
         {guides.map((g) => (
           <g key={g.label}>
             <line x1={pad.l} x2={w - pad.r} y1={g.y} y2={g.y} className="oi-home-guide" />

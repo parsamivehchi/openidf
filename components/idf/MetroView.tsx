@@ -85,7 +85,7 @@ export function MetroView() {
   ]
     .filter(Boolean)
     .join(". ");
-  const citation = read === null ? "" : `${read.toFixed(2)} ${unit}, ${dur} duration, ${years} year return period, Metro Vancouver zone ${zone}, GHD (2025)${scen ? `, ${scen} climate scenario ${HORIZON_YEARS[hor]}` : ""}. ${NOT_DESIGN_VALUE}`;
+  const citation = read === null ? "" : `${read.toFixed(2)} ${unit}, ${dur} duration, ${years} year return period, Metro Vancouver zone ${zone}, GHD (2025)${scen ? `, ${scen} climate scenario ${HORIZON_YEARS[hor]}` : ""}. ${scen && DURATION_MINUTES[d] < 1440 ? "OpenIDF applied GHD's 24 hour multiplier (its own rule). " : ""}${NOT_DESIGN_VALUE}`;
   // The chart draws the current lines first, then the scenario's: the point sits on the one read.
   const line = (fut ? shown.length : 0) + shown.indexOf(years);
   const page = useRef<HTMLDivElement | null>(null);

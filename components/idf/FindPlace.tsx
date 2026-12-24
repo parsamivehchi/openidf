@@ -220,13 +220,14 @@ export function FindPlace() {
         <SiteMap site={site} stations={load.state === "ok" ? load.value.stations : NO_STATIONS} pins={far ? NO_PINS : near} radiusKm={radius} onSite={goTo} />
 
       <Block id="stations" title={far ? "Canadian (ECCC) stations" : "Nearest ECCC stations"} aside={load.state === "ok" ? `${load.value.stations.length} stations, version ${load.value.meta.version}` : undefined}>
-        {load.state === "loading" && <p className="oi-aside">Loading the station list...</p>}
+        {load.state === "loading" && at && <p className="oi-aside">Loading the station list...</p>}
         {load.state === "error" && (
           <Gap action={{ label: "Try again", onClick: retry }}>
             The station list did not load: {endSentence(load.message)} OpenIDF reads it from Stormwatch, and shows nothing in its place.
           </Gap>
         )}
-        {load.state === "ok" && !at && <p className="oi-aside">{PLACE_HINT}</p>}
+        {/* Also while loading, and in the server's first HTML (app/find/page.tsx), so it paints with the page. */}
+        {load.state !== "error" && !at && <p className="oi-aside">{PLACE_HINT}</p>}
         {load.state === "ok" && at && near.length > 0 && (
           <>
             {far ? (

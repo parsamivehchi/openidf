@@ -457,6 +457,12 @@ p > .oi-link,
   text-align: left;
   cursor: pointer;
 }
+@media (pointer: coarse) {
+  .oi-near-more {
+    min-height: 44px;
+    align-content: start;
+  }
+}
 .oi-near-more::after {
   content: "";
   position: absolute;
@@ -494,6 +500,9 @@ p > .oi-link,
     display: inline-flex;
     min-height: 44px;
     align-items: center;
+  }
+  .oi-near-row {
+    padding-block: 4px;
   }
 }
 .oi-near-dist {

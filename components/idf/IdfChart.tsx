@@ -2,10 +2,11 @@
 
 // Log-log chart of rainfall against duration, as inline SVG: published points are markers, lines
 // join them, and a gap (null) breaks the line instead of being filled in. Hover, touch or the arrow
-// keys read the values at one duration; the page also prints the same numbers as a table.
+// keys read the values at one duration (only a press, a tap or a key changes the chosen value); the page also prints the same numbers as a table.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { durationLabel } from "@/lib/compare";
+import { usePress } from "@/components/usePress";
 
 export interface ChartSeries {
   key: string;
@@ -24,7 +25,7 @@ export interface Pick2 {
 }
 
 interface Props {
-  /** The value shown elsewhere on the page. Its line is thicker and its point marked; the hand moves it. */
+  /** The value shown elsewhere on the page. Its line is thicker and its point marked; a press moves it. */
   pick?: Pick2;
   onPick?: (p: Pick2) => void;
   /** The lowest series the down arrow reaches: a scenario's own lines stay among themselves. */
@@ -130,7 +131,12 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
     return best;
   }
 
-  /** A hand on the drawing: the nearest duration, and with a pick the nearest line there. */
+  /** The hand over the drawing: read the values at the nearest duration, choosing nothing. */
+  function peek(e: React.PointerEvent<SVGSVGElement>) {
+    setActive(nearestIndex(e.clientX, e.currentTarget.getBoundingClientRect()));
+  }
+
+  /** A press or a tap: the nearest duration, and with a pick the nearest line there. */
   function point(e: React.PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
     const d = nearestIndex(e.clientX, rect);
@@ -148,6 +154,8 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
     });
     if (d !== pick.d || k !== pick.k) onPick({ d, k });
   }
+
+  const press = usePress<SVGSVGElement>(point, peek, () => setActive(null));
 
   const onKey = (e: React.KeyboardEvent) => {
     if (pick && onPick) {
@@ -185,9 +193,8 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
         tabIndex={0}
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
-        onPointerMove={point}
+        {...press}
         onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-        onPointerDown={point}
       >
         {geo.ticks.map((t) => (
           <g key={t}>
@@ -232,7 +239,7 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
               .join(" ")}
           />
         )}
-        {!pick && active !== null && <line x1={geo.x(minutes[active])} x2={geo.x(minutes[active])} y1={M.t} y2={h - M.b} stroke="var(--text)" strokeWidth={1} opacity={0.35} />}
+        {active !== null && active !== pick?.d && <line x1={geo.x(minutes[active])} x2={geo.x(minutes[active])} y1={M.t} y2={h - M.b} stroke="var(--text)" strokeWidth={1} opacity={0.35} />}
         {series.map((s, si) => {
           const on = !pick || pick.k === si;
           const runs: { m: number; v: number }[][] = [];
