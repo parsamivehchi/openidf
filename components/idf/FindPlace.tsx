@@ -6,7 +6,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { LocateFixed, Search } from "lucide-react";
 import { Block, Gap, PageHead, endSentence } from "@/components/ui";
 import { ZoneCaveat } from "@/components/Disclosure";
@@ -74,6 +74,7 @@ function FarFold({ far, children }: { far: boolean; children: ReactNode }) {
 export function FindPlace() {
   const sp = useSearchParams();
   const set = useSetParams();
+  const router = useRouter();
   const at = parseAt(sp.get("at"));
   const atBad = !!sp.get("at") && !at;
   const rParam = Number(sp.get("r"));
@@ -112,11 +113,14 @@ export function FindPlace() {
     if (next !== sp.get("at")) set({ at: next });
   }
 
+  const stationHref = (id: string) => `/station/${encodeURIComponent(id)}${qs ? `?${qs}` : ""}`;
+
   function apply(value: string) {
     const p = parsePlaceText(value);
     if (p.kind === "name") {
-      // A name, matched or not, is already answered under the box as it is typed.
-      setGeoMsg(enterMessage(p.query, matches.length));
+      // Enter opens the first match. A name with none is already answered under the box as it is typed.
+      if (matches.length > 0) router.push(stationHref(matches[0].id));
+      else setGeoMsg(enterMessage(p.query, matches.length));
       return;
     }
     goTo(p.lat, p.lon);
@@ -186,7 +190,7 @@ export function FindPlace() {
           <ul className="mt-2" aria-label="Stations that match">
             {matches.map((m) => (
               <li key={m.id}>
-                <Link className="oi-link oi-standalone-link" href={`/station/${encodeURIComponent(m.id)}${qs ? `?${qs}` : ""}`}>
+                <Link className="oi-link oi-standalone-link" href={stationHref(m.id)}>
                   {titleCase(m.name)} ({m.prov}) <span className="tnum text-muted">{m.id}</span>
                 </Link>
               </li>
@@ -242,20 +246,24 @@ export function FindPlace() {
                 const open = n.id === (near.some((x) => x.id === openId) ? openId : near[0].id);
                 return (
                   <li key={n.id} data-open={open ? "" : undefined}>
-                    <button type="button" className="oi-near-row tnum" aria-expanded={open} onClick={() => setOpenId(n.id)}>
-                      <span className="oi-near-name">
+                    {/* The name opens its curves in one press; the rest of the row shows the other two ways on. */}
+                    <div className="oi-near-row tnum">
+                      <Link className="oi-near-name" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>
                         {titleCase(n.name)} ({n.prov})
-                      </span>
+                      </Link>
                       <span className="oi-near-dist">
                         {n.distanceKm.toFixed(1)} km {directionOf(n) || "here"}
                       </span>
-                      <span className="oi-near-meta">
-                        {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years, <span className="whitespace-nowrap">ID {n.id}</span>
-                      </span>
-                      <span className="oi-near-pub" data-missing={n.subHourly ? undefined : ""}>
-                        5 to 30 min {n.subHourly ? "published" : "not published"}
-                      </span>
-                    </button>
+                      <button type="button" className="oi-near-more" aria-expanded={open} onClick={() => setOpenId(n.id)}>
+                        <span className="sr-only">More for {titleCase(n.name)}: </span>
+                        <span className="oi-near-meta">
+                          {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years, <span className="whitespace-nowrap">ID {n.id}</span>
+                        </span>
+                        <span className="oi-near-pub" data-missing={n.subHourly ? undefined : ""}>
+                          5 to 30 min {n.subHourly ? "published" : "not published"}
+                        </span>
+                      </button>
+                    </div>
                     {open && (
                       <div className="oi-near-links">
                         <Link className="oi-btn oi-btn-primary" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>

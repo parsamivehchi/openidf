@@ -392,6 +392,18 @@ main:focus {
   border-radius: 9px;
   background: var(--accent);
 }
+/* The focus ring goes round the thumb, not the whole row. */
+.sw-range:focus-visible {
+  outline: none;
+}
+.sw-range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.sw-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
 .sw-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -560,7 +572,7 @@ main:focus {
     color: var(--text);
     background: var(--panel-2);
   }
-  /* Under 1000 px the page links fold into a menu (the platform's popover: no script to open it). */
+  /* Under 720 px the page links fold into a menu (the platform's popover: no script to open it). */
   .sw-navrow {
     display: flex;
     margin-left: var(--space-2);
@@ -569,7 +581,22 @@ main:focus {
   .sw-icon-btn.sw-menubtn {
     display: none;
   }
-  @media (max-width: 999px) {
+  /* A tablet, or a folding phone held open: the same links, set closer. */
+  @media (min-width: 720px) and (max-width: 899px) {
+    .sw-topbar {
+      gap: var(--space-2);
+      padding-inline: var(--space-3);
+    }
+    .sw-navrow {
+      margin-left: 0;
+      gap: 0;
+    }
+    .sw-navlink {
+      padding-inline: 7px;
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 719px) {
     .sw-navrow {
       display: none;
     }

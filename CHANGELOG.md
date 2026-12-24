@@ -4,10 +4,11 @@ Newest first. Dates are when the change was made.
 
 ## 2026-12-24
 
-- A quieter look on every page, shared with Stormwatch: cards set apart by tone and soft depth instead of outlines, one typeface, sentence case, one footer. Under 1000 px the page links are in a menu.
+- A quieter look on every page, shared with Stormwatch: cards set apart by tone and soft depth instead of outlines, one typeface, sentence case, one footer. On phones the page links are in a menu.
 - The start page reads one published value: move the duration and return period sliders, or touch the curves.
 - Station pages put that reading beside the curves, and the tables mark the same row, column and cell.
-- Place shows the map beside the nearest stations. Press a station for Curves, Compare and Storm.
+- Place shows the map beside the nearest stations. Press a station's name for its curves, or its row for Curves, Compare and Storm. Enter on a station name opens the first match.
+- A large value can be copied with its source, a press on a table cell reads it, and the address keeps the choice. Metro Vancouver pages read one value the same way.
 - Compare says its finding first, with each ratio drawn as a bar. Design storm puts the storm beside its settings.
 
 ## 2026-12-23

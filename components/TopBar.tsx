@@ -11,7 +11,7 @@ import { parseAt } from "@/lib/geo";
 import { SUITE, stormwatchIdfUrl } from "@/lib/suite";
 
 // The bar every page sits under. Left: the OpenIDF mark and one chip that switches to Stormwatch. Then
-// the pages of this app; under 1000 px they fold into a menu. Right: share and the theme switcher.
+// the pages of this app; under 720 px they fold into a menu. Right: share and the theme switcher.
 
 export const NAV: { href: string; label: string }[] = [
   { href: "/find", label: "Place" },

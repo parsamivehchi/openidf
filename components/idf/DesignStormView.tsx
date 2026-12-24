@@ -12,7 +12,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Check, Copy, Download } from "lucide-react";
+import { Download } from "lucide-react";
+import { CopyButton } from "@/components/CopyButton";
 import { Block, Gap, PageHead, download, endSentence, rpOptions } from "@/components/ui";
 import { Details } from "@/components/Disclosure";
 import { HyetoChart } from "@/components/idf/HyetoChart";
@@ -51,33 +52,6 @@ function Pick({ id, label, value, options, onChange, hint, wide }: { wide?: bool
       </select>
       {hint && <p className="oi-aside mt-1">{hint}</p>}
     </div>
-  );
-}
-
-/** Copies one value to the clipboard and says so. Quiet when the browser refuses. */
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      className="oi-btn"
-      aria-label={label}
-      onClick={() => {
-        try {
-          void navigator.clipboard.writeText(text).then(
-            () => {
-              setDone(true);
-              setTimeout(() => setDone(false), 1500);
-            },
-            () => {},
-          );
-        } catch {
-          /* clipboard not available */
-        }
-      }}
-    >
-      {done ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />} {done ? "Copied" : "Copy"}
-    </button>
   );
 }
 
@@ -300,7 +274,7 @@ export function DesignStormView() {
             <span className="oi-badge mr-2 align-middle">Example</span>{" "}
           </>
         )}
-        {titleCase(load.value.station.name)} <span className="tnum text-muted">({stationId})</span>
+        {titleCase(load.value.station.name)} <span className="tnum whitespace-nowrap text-muted">({stationId})</span>
       </>
     ) : (
       source.label
@@ -315,6 +289,63 @@ export function DesignStormView() {
     <div className="oi-page">
       {head}
       <div className="oi-design">
+        <div className="oi-design-storm">
+          {stormError || !storm ? (
+            <Gap>{stormError ?? "No storm."}</Gap>
+          ) : (
+          <Block id="storm" title="Storm" aside={method === "chicago" ? "Chicago (Keifer and Chu, 1957)" : "Alternating block"}>
+            <dl className="oi-stats tnum">
+              <div className="oi-stat">
+                <dt>Total</dt>
+                <dd>
+                  {storm.totalMm.toFixed(2)} <span>mm</span>
+                </dd>
+              </div>
+              <div className="oi-stat">
+                <dt>Peak intensity</dt>
+                <dd>
+                  {storm.peakStep.intensityMmH.toFixed(1)} <span>mm/h</span>{" "}
+                  <small>
+                    {storm.peakStep.depthMm.toFixed(2)} mm in {step} min, at {hm(storm.peakStep.startMin)}
+                  </small>
+                </dd>
+              </div>
+              <div className="oi-stat">
+                <dt>IDF depth for {dur} h</dt>
+                <dd>
+                  {referenceMm.toFixed(2)} <span>mm</span>{" "}
+                  <small>
+                    {curveKind === "fit" ? "fitted" : source.climate ? "climate-adjusted" : "published"} curve, {Math.abs(storm.totalMm - referenceMm) <= 0.1 ? "matched to within 0.1 mm" : "NOT matched"}
+                  </small>
+                </dd>
+              </div>
+            </dl>
+            <HyetoChart storm={storm} title={`${source.label}: ${rp} year, ${dur} hour ${method === "chicago" ? "Chicago" : "alternating block"} storm, rain depth per ${step} minutes and cumulative depth`} />
+            {revNote && (
+              <p className="oi-aside mt-2">
+                {REVERSAL_NOTE}
+                {source.fit && (
+                  <>
+                    {" "}Use{" "}
+                    <button type="button" className="oi-link-btn" onClick={() => set({ curve: "fit" })}>
+                      Fitted
+                    </button>{" "}
+                    for a smooth storm.
+                  </>
+                )}
+              </p>
+            )}
+            {Math.abs(sum - storm.totalMm) > 0.005 && <p className="oi-aside mt-2">The {storm.steps.length} blocks add up to {sum.toFixed(2)} mm.</p>}
+            {curveKind === "fit" && (
+              <p className="oi-aside mt-2">
+                Published depth {publishedMm.toFixed(2)} mm: the fitted relation is {((referenceMm / publishedMm - 1) * 100).toFixed(1)} % from it at {dur} h
+                {source.fitMeanPctError !== null ? ` (ECCC gives a mean error of ${source.fitMeanPctError} % for this return period)` : ""}.
+              </p>
+            )}
+            {storm.extendedBelowMin && <p className="oi-aside mt-2">Near the peak this Chicago storm needs the curve for durations shorter than the shortest published one ({source.published.minMin} min). The first published slope is carried down there.</p>}
+          </Block>
+          )}
+        </div>
         <div className="oi-design-set">
           {example && chooser}
 
@@ -403,62 +434,9 @@ export function DesignStormView() {
       </Block>
 
         </div>
-        <div>
-      {stormError || !storm ? (
-        <Gap>{stormError ?? "No storm."}</Gap>
-      ) : (
-        <>
-          <Block id="storm" title="Storm" aside={method === "chicago" ? "Chicago (Keifer and Chu, 1957)" : "Alternating block"}>
-            <dl className="oi-stats tnum">
-              <div className="oi-stat">
-                <dt>Total</dt>
-                <dd>
-                  {storm.totalMm.toFixed(2)} <span>mm</span>
-                </dd>
-              </div>
-              <div className="oi-stat">
-                <dt>Peak intensity</dt>
-                <dd>
-                  {storm.peakStep.intensityMmH.toFixed(1)} <span>mm/h</span>{" "}
-                  <small>
-                    {storm.peakStep.depthMm.toFixed(2)} mm in {step} min, at {hm(storm.peakStep.startMin)}
-                  </small>
-                </dd>
-              </div>
-              <div className="oi-stat">
-                <dt>IDF depth for {dur} h</dt>
-                <dd>
-                  {referenceMm.toFixed(2)} <span>mm</span>{" "}
-                  <small>
-                    {curveKind === "fit" ? "fitted" : source.climate ? "climate-adjusted" : "published"} curve, {Math.abs(storm.totalMm - referenceMm) <= 0.1 ? "matched to within 0.1 mm" : "NOT matched"}
-                  </small>
-                </dd>
-              </div>
-            </dl>
-            <HyetoChart storm={storm} title={`${source.label}: ${rp} year, ${dur} hour ${method === "chicago" ? "Chicago" : "alternating block"} storm, rain depth per ${step} minutes and cumulative depth`} />
-            {revNote && (
-              <p className="oi-aside mt-2">
-                {REVERSAL_NOTE}
-                {source.fit && (
-                  <>
-                    {" "}Use{" "}
-                    <button type="button" className="oi-link-btn" onClick={() => set({ curve: "fit" })}>
-                      Fitted
-                    </button>{" "}
-                    for a smooth storm.
-                  </>
-                )}
-              </p>
-            )}
-            {Math.abs(sum - storm.totalMm) > 0.005 && <p className="oi-aside mt-2">The {storm.steps.length} blocks add up to {sum.toFixed(2)} mm.</p>}
-            {curveKind === "fit" && (
-              <p className="oi-aside mt-2">
-                Published depth {publishedMm.toFixed(2)} mm: the fitted relation is {((referenceMm / publishedMm - 1) * 100).toFixed(1)} % from it at {dur} h
-                {source.fitMeanPctError !== null ? ` (ECCC gives a mean error of ${source.fitMeanPctError} % for this return period)` : ""}.
-              </p>
-            )}
-            {storm.extendedBelowMin && <p className="oi-aside mt-2">Near the peak this Chicago storm needs the curve for durations shorter than the shortest published one ({source.published.minMin} min). The first published slope is carried down there.</p>}
-          </Block>
+        <div className="oi-design-more">
+          {!stormError && storm && (
+            <>
 
           <Block id="table" label="Rain in each step">
             <Details summary="Rain in each step" hint={`${storm.steps.length} steps`} className="!mt-0">
@@ -530,13 +508,12 @@ export function DesignStormView() {
               </p>
             </Details>
           </Block>
-        </>
-      )}
-
+            </>
+          )}
         </div>
       </div>
 
-      <Block id="methods" label="How it's built">
+      <Block id="methods" label="How it's built" plain>
         <Details summary="How it's built" className="!mt-0">
           <div className="oi-prose">
             <p>

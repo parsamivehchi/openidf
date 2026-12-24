@@ -26,9 +26,9 @@ export function PageHead({ title, lede, tag, action }: { title: ReactNode; lede?
   );
 }
 
-export function Block({ id, title, aside, label, children }: { id: string; title?: ReactNode; aside?: ReactNode; /** Spoken name when the block has no visible title. */ label?: string; children: ReactNode }) {
+export function Block({ id, title, aside, label, plain, children }: { id: string; title?: ReactNode; aside?: ReactNode; /** Spoken name when the block has no visible title. */ label?: string; /** A plain row, not a card, while its one section is closed. */ plain?: boolean; children: ReactNode }) {
   return (
-    <section aria-labelledby={title ? id : undefined} aria-label={title ? undefined : label} className="oi-block">
+    <section aria-labelledby={title ? id : undefined} aria-label={title ? undefined : label} className={plain ? "oi-block oi-plain" : "oi-block"}>
       {(title || aside) && (
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           {title && (

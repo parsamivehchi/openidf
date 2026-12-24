@@ -19,7 +19,7 @@ const PARTS = [
 ] as const;
 
 const W = 372;
-const H = 316;
+const H = 270;
 const PAD = { l: 32, r: 54, t: 10, b: 30 };
 
 export function Home() {

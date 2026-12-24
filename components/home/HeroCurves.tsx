@@ -39,6 +39,14 @@ export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, labe
     .sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
 
+  // The duration axis: its two ends, and the chosen duration under the point. An end gives way when
+  // the chosen one comes near it.
+  const axis = [
+    { x: pad.l, text: durationLabel(minutes[0]), anchor: "start" as const, room: 66 },
+    { x: w - pad.r, text: durationLabel(minutes[minutes.length - 1]), anchor: "end" as const, room: 54 },
+  ].filter((a) => Math.abs(a.x - px) > a.room);
+  const chosen: "start" | "middle" | "end" = d === 0 ? "start" : d === minutes.length - 1 ? "end" : "middle";
+
   function point(e: PointerEvent<SVGSVGElement>) {
     const box = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - box.left) / box.width) * w;
@@ -81,18 +89,19 @@ export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, labe
             {returnPeriods[e.i]} y
           </text>
         ))}
-        <text x={pad.l} y={h - 4}>
-          5 min
-        </text>
-        <text x={curves[0].points[minutes.indexOf(60)][0]} y={h - 4} textAnchor="middle">
-          1 h
-        </text>
-        <text x={w - pad.r} y={h - 4} textAnchor="end">
-          24 h
+        {axis.map((a) => (
+          <text key={a.text} x={a.x} y={h - 4} textAnchor={a.anchor}>
+            {a.text}
+          </text>
+        ))}
+        <text x={px} y={h - 4} textAnchor={chosen} data-on="">
+          {dur}
         </text>
       </svg>
-      <Slider id="hero-d" name="Duration" max={minutes.length - 1} value={d} text={dur} spoken={spoken} ticks={["5 min", "1 h", "24 h"]} onChange={(v) => setAt({ d: v, k })} />
-      <Slider id="hero-k" name="Return period" max={returnPeriods.length - 1} value={k} text={`${returnPeriods[k]} years`} spoken={spoken} ticks={["2 y", "25 y", "200 y"]} onChange={(v) => setAt({ d, k: v })} />
+      <div className="oi-home-sliders">
+        <Slider id="hero-d" name="Duration" max={minutes.length - 1} value={d} text={dur} spoken={spoken} ticks={["5 min", "1 h", "24 h"]} onChange={(v) => setAt({ d: v, k })} />
+        <Slider id="hero-k" name="Return period" max={returnPeriods.length - 1} value={k} text={`${returnPeriods[k]} years`} spoken={spoken} ticks={["2 y", "25 y", "200 y"]} onChange={(v) => setAt({ d, k: v })} />
+      </div>
       <figcaption>
         <Link href={`/station/${pic.stationId}`}>{pic.station}</Link>, ECCC version {pic.version}. {note}
       </figcaption>

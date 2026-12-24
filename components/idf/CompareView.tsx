@@ -261,10 +261,11 @@ export function CompareView() {
                 </tbody>
               </table>
             </div>
+            <p className="oi-aside oi-ratio-key">Each bar is the distance from 1: to the right, GHD is higher; to the left, ECCC is.</p>
             </section>
           </div>
 
-          <Block id="ratio" label="All return periods">
+          <Block id="ratio" label="All return periods" plain>
             {cmp.c.rows.some((r) => r.ratio.some((x) => x === null) || r.eccc[k] === null || r.ghd[k] === null) && (
               <p className="oi-aside mb-2">n/a means one side, or both, publishes no value there. A ratio is never computed from a missing value.</p>
             )}

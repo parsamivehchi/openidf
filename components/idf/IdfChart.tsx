@@ -248,14 +248,13 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
                 <polyline
                   key={ri}
                   fill="none"
-                  strokeWidth={!pick ? 2 : on ? 3.5 : 1.5}
-                  opacity={on ? 1 : 0.7}
+                  strokeWidth={!pick || !on ? 2 : 4}
                   strokeDasharray={s.dashed ? "6 4" : undefined}
                   points={r.map((p) => `${geo.x(p.m).toFixed(1)},${geo.y(p.v).toFixed(1)}`).join(" ")}
                 />
               ))}
               {runs.flat().map((p) => (
-                <circle key={p.m} cx={geo.x(p.m)} cy={geo.y(p.v)} r={pick ? (on ? 2.5 : 1.5) : active !== null && minutes[active] === p.m ? 4 : 2.5} stroke="none" opacity={on ? 1 : 0.7} />
+                <circle key={p.m} cx={geo.x(p.m)} cy={geo.y(p.v)} r={pick ? (on ? 3 : 2) : active !== null && minutes[active] === p.m ? 4 : 2.5} stroke="none" />
               ))}
             </g>
           );

@@ -29,7 +29,7 @@ Page `--bg`; card `--panel` with `--sh-rest`; group `--panel-2`; segmented track
 Blue (`--accent`) is action, selection and focus only. Marks only, never text: rain `--rain`, river `--river`, snow `--snow`, warnings `--alert`, discharge `--flow`, IDF curves `--idf-0` to `--idf-6` (2 to 200 years), GHD `--earth`. Map data colours are the agencies' and do not change.
 
 ## Parts
-Top bar 48 high: mark 26, name 15/600, one chip to the other app, page links 14/500 with the current one as a `--panel-2` pill; under 1000 px the links fold into a menu. Buttons and fields 36 high (44 on touch). One main action per screen, a round accent button. Sliders are native range inputs with the value as text. Footer: one row of links, then the licence sentence.
+Top bar 48 high: mark 26, name 15/600, one chip to the other app, page links 14/500 with the current one as a `--panel-2` pill; under 720 px the links fold into a menu. Buttons and fields 36 high (44 on touch). One main action per screen, a round accent button. Sliders are native range inputs with the value as text. Footer: one row of links, then the licence sentence.
 
 ## Motion
 `--dur-fast` 120 ms, `--dur` 180 ms, `--dur-slow` 240 ms, curve `cubic-bezier(.22,1,.36,1)`. Transform, opacity, colour and line width only. The hand always wins. Reduced motion: drawn finished, nothing slides. Nothing loops.
