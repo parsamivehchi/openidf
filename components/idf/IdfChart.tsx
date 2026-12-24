@@ -27,6 +27,8 @@ interface Props {
   /** The value shown elsewhere on the page. Its line is thicker and its point marked; the hand moves it. */
   pick?: Pick2;
   onPick?: (p: Pick2) => void;
+  /** The lowest series the down arrow reaches: a scenario's own lines stay among themselves. */
+  floor?: number;
   /** Tint the gap between the first two series. */
   band?: boolean;
   title: string;
@@ -67,7 +69,7 @@ function niceTicks(lo: number, hi: number): number[] {
 
 const fmt = (v: number | null, d: number) => (v === null ? "not published" : v.toFixed(d));
 
-export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onPick, band = false }: Props) {
+export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onPick, floor = 0, band = false }: Props) {
   const [boxRef, w] = useBoxWidth();
   const [active, setActive] = useState<number | null>(null);
   const descId = useId();
@@ -150,7 +152,7 @@ export function IdfChart({ title, unit, minutes, series, decimals = 1, pick, onP
   const onKey = (e: React.KeyboardEvent) => {
     if (pick && onPick) {
       const d = e.key === "ArrowRight" ? Math.min(minutes.length - 1, pick.d + 1) : e.key === "ArrowLeft" ? Math.max(0, pick.d - 1) : e.key === "Home" ? 0 : e.key === "End" ? minutes.length - 1 : pick.d;
-      const k = e.key === "ArrowUp" ? Math.min(series.length - 1, pick.k + 1) : e.key === "ArrowDown" ? Math.max(0, pick.k - 1) : pick.k;
+      const k = e.key === "ArrowUp" ? Math.min(series.length - 1, pick.k + 1) : e.key === "ArrowDown" ? Math.max(floor, pick.k - 1) : pick.k;
       if (!["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
       setActive(d);
       onPick({ d, k });

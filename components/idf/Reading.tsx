@@ -83,7 +83,8 @@ export function useMarkedColumn(root: RefObject<HTMLElement | null>, ids: string
       const th = heads[leadColumns(table, periods) + k];
       if (!th) continue;
       const stuck = heads[0].offsetWidth;
-      const right = th.offsetLeft + th.offsetWidth;
+      // Clear of the shade on the right edge, so the marked ring shows whole.
+      const right = th.offsetLeft + th.offsetWidth + 28;
       if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth;
       else if (th.offsetLeft - stuck < box.scrollLeft) box.scrollLeft = th.offsetLeft - stuck;
     }

@@ -7,7 +7,7 @@
 // controls and tables, drawn in this app's style.
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Block, PageHead, ValueTable, download, num, rpLabel } from "@/components/ui";
@@ -54,13 +54,25 @@ export function MetroView() {
     const i = list.indexOf(Number(sp.get(key)));
     return i >= 0 ? i : list.indexOf(usual);
   };
-  const d = found(DURATION_MINUTES, "min", 60);
-  const k = rp ? colIdx(rp) : found(RETURN_PERIODS, "yr", 100);
+  // The address is written once the hand settles (browsers limit how often it may change); until
+  // then the choice is held here, and dropped as soon as the address says anything new.
+  const addr = sp.toString();
+  const [held, setHeld] = useState<{ addr: string; d: number; k: number } | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), [addr]);
+  const pending = held?.addr === addr ? held : null;
+  const d = pending?.d ?? found(DURATION_MINUTES, "min", 60);
+  const k = pending?.k ?? (rp ? colIdx(rp) : found(RETURN_PERIODS, "yr", 100));
   const years = RETURN_PERIODS[k];
   function setPick(p: { d: number; k: number }) {
     const next = RETURN_PERIODS[p.k];
     const min = DURATION_MINUTES[p.d] === 60 ? null : String(DURATION_MINUTES[p.d]);
-    set(rp ? { min, rp: String(next) } : { min, yr: next === 100 ? null : String(next) }, { local: true, replace: true });
+    const write = () => set(rp ? { min, rp: String(next) } : { min, yr: next === 100 ? null : String(next) }, { local: true, replace: true });
+    window.clearTimeout(timer.current);
+    // Under a filter the drawing itself follows the years, so that change is written at once.
+    if (rp && next !== rp) return write();
+    setHeld({ addr, ...p });
+    timer.current = window.setTimeout(write, 350);
   }
   const read = (fut ?? cur).values[d]?.[k] ?? null;
   const otherMetric = metric === "depth" ? "intensity" : "depth";
@@ -169,7 +181,7 @@ export function MetroView() {
           <h2 id="curves" className="oi-block-title">
             {metricName} curves, zone {zone}
           </h2>
-          <IdfChart title={`Zone ${zone}: ${metricName.toLowerCase()} by duration`} unit={unit} minutes={DURATION_MINUTES} series={series} decimals={2} pick={{ d, k: line }} onPick={(p) => setPick({ d: p.d, k: colIdx(shown[p.k % shown.length]) })} />
+          <IdfChart title={`Zone ${zone}: ${metricName.toLowerCase()} by duration`} unit={unit} minutes={DURATION_MINUTES} series={series} decimals={2} pick={{ d, k: line }} floor={fut ? shown.length : 0} onPick={(p) => setPick({ d: p.d, k: colIdx(shown[p.k % shown.length]) })} />
           {fut && <Legend items={[{ label: "Solid: current climate", color: "var(--muted)" }, { label: `Dashed: ${scen} scenario, ${HORIZON_YEARS[hor]}`, color: "var(--muted)", dashed: true }]} />}
           <p className="oi-aside mt-2">Log-log axes, 5 min to 72 h.</p>
         </div>
