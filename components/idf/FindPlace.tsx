@@ -6,8 +6,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { LocateFixed } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { LocateFixed, Search } from "lucide-react";
 import { Block, Gap, PageHead, endSentence } from "@/components/ui";
 import { ZoneCaveat } from "@/components/Disclosure";
 import { Segmented } from "@/components/shell/Segmented";
@@ -74,6 +74,7 @@ function FarFold({ far, children }: { far: boolean; children: ReactNode }) {
 export function FindPlace() {
   const sp = useSearchParams();
   const set = useSetParams();
+  const router = useRouter();
   const at = parseAt(sp.get("at"));
   const atBad = !!sp.get("at") && !at;
   const rParam = Number(sp.get("r"));
@@ -81,6 +82,8 @@ export function FindPlace() {
   const { load, retry } = useIdfIndex();
   const [draft, setDraft] = useState<string | null>(null);
   const [geoMsg, setGeoMsg] = useState<string | null>(null);
+  // The one row of the list that shows its three ways on. The closest until another is pressed.
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const near = useMemo(() => (load.state === "ok" && at ? nearest(load.value.stations, at.lat, at.lon, radius, 10) : []), [load, at, radius]);
   const site = useMemo(() => (at ? { lat: at.lat, lon: at.lon } : null), [at]);
@@ -110,11 +113,14 @@ export function FindPlace() {
     if (next !== sp.get("at")) set({ at: next });
   }
 
+  const stationHref = (id: string) => `/station/${encodeURIComponent(id)}${qs ? `?${qs}` : ""}`;
+
   function apply(value: string) {
     const p = parsePlaceText(value);
     if (p.kind === "name") {
-      // A name, matched or not, is already answered under the box as it is typed.
-      setGeoMsg(enterMessage(p.query, matches.length));
+      // Enter opens the first match. A name with none is already answered under the box as it is typed.
+      if (matches.length > 0) router.push(stationHref(matches[0].id));
+      else setGeoMsg(enterMessage(p.query, matches.length));
       return;
     }
     goTo(p.lat, p.lon);
@@ -137,21 +143,21 @@ export function FindPlace() {
     <div className="oi-page">
       <PageHead title="Place" lede="Search a station, or click the map." />
 
-      <section aria-label="Your place" className="mt-4">
+      <section aria-label="Your place" className="mt-5">
         <form
-          className="oi-controls"
+          className="oi-controls !items-center"
           onSubmit={(e) => {
             e.preventDefault();
             apply(shown);
           }}
         >
-          <div>
-            <label htmlFor="at" className="oi-label">
+          <div className="oi-search">
+            <Search size={16} aria-hidden />
+            <label htmlFor="at" className="sr-only">
               Station name or lat, lon
             </label>
             <input
               id="at"
-              className="oi-field w-72 max-w-full"
               inputMode="text"
               autoCapitalize="none"
               autoCorrect="off"
@@ -166,15 +172,15 @@ export function FindPlace() {
               }}
               aria-invalid={atBad || undefined}
             />
+            <button type="submit" className="oi-btn oi-btn-primary">
+              Search
+            </button>
           </div>
-          <button type="submit" className="oi-btn oi-btn-primary">
-            Search
+          <button type="button" className="oi-btn oi-btn-round" onClick={locate}>
+            <LocateFixed size={16} aria-hidden /> Use my location
           </button>
-          <button type="button" className="oi-btn" onClick={locate}>
-            <LocateFixed size={14} aria-hidden /> Use my location
-          </button>
-          <div>
-            <span className="oi-label" id="radius-l">
+          <div className="oi-radius">
+            <span className="sr-only" id="radius-l">
               Radius
             </span>
             <Segmented name="radius" label="Search radius in kilometres" value={String(radius)} options={RADII_KM.map((r) => ({ value: String(r), label: `${r} km` }))} onChange={(v) => set({ r: v === String(DEFAULT_RADIUS_KM) ? null : v })} />
@@ -184,7 +190,7 @@ export function FindPlace() {
           <ul className="mt-2" aria-label="Stations that match">
             {matches.map((m) => (
               <li key={m.id}>
-                <Link className="oi-link oi-standalone-link" href={`/station/${encodeURIComponent(m.id)}${qs ? `?${qs}` : ""}`}>
+                <Link className="oi-link oi-standalone-link" href={stationHref(m.id)}>
                   {titleCase(m.name)} ({m.prov}) <span className="tnum text-muted">{m.id}</span>
                 </Link>
               </li>
@@ -206,21 +212,22 @@ export function FindPlace() {
             ))}
           </p>
         )}
-        <div className="mt-4">
-          <SiteMap site={site} stations={load.state === "ok" ? load.value.stations : NO_STATIONS} pins={far ? NO_PINS : near} radiusKm={radius} onSite={goTo} />
-        </div>
       </section>
 
       {site && noaaShown(noaa.load, site) && <NoaaPoint load={noaa.load} retry={noaa.retry} at={site} />}
 
+      <div className="oi-find">
+        <SiteMap site={site} stations={load.state === "ok" ? load.value.stations : NO_STATIONS} pins={far ? NO_PINS : near} radiusKm={radius} onSite={goTo} />
+
       <Block id="stations" title={far ? "Canadian (ECCC) stations" : "Nearest ECCC stations"} aside={load.state === "ok" ? `${load.value.stations.length} stations, version ${load.value.meta.version}` : undefined}>
-        {load.state === "loading" && <p className="oi-aside">Loading the station list...</p>}
+        {load.state === "loading" && at && <p className="oi-aside">Loading the station list...</p>}
         {load.state === "error" && (
           <Gap action={{ label: "Try again", onClick: retry }}>
             The station list did not load: {endSentence(load.message)} OpenIDF reads it from Stormwatch, and shows nothing in its place.
           </Gap>
         )}
-        {load.state === "ok" && !at && <p className="oi-aside">{PLACE_HINT}</p>}
+        {/* Also while loading, and in the server's first HTML (app/find/page.tsx), so it paints with the page. */}
+        {load.state !== "error" && !at && <p className="oi-aside">{PLACE_HINT}</p>}
         {load.state === "ok" && at && near.length > 0 && (
           <>
             {far ? (
@@ -235,76 +242,45 @@ export function FindPlace() {
               </p>
             )}
             <FarFold far={!!far}>
-            <div className="oi-scroll oi-near-table" tabIndex={0} role="region" aria-label="Nearest IDF stations">
-              <table className="oi-table tnum">
-                <thead>
-                  <tr>
-                    <th scope="col">Station</th>
-                    <th scope="col">ID</th>
-                    <th scope="col">Distance (km)</th>
-                    <th scope="col" className="oi-left">
-                      Direction
-                    </th>
-                    <th scope="col">Record</th>
-                    <th scope="col">Years</th>
-                    <th scope="col" className="oi-left">
-                      5 to 30 min
-                    </th>
-                    <th scope="col" className="oi-left">
-                      Open
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {near.map((n) => (
-                    <tr key={n.id}>
-                      <th scope="row" className="!font-medium" style={{ fontFamily: "var(--font-sans)" }}>
-                        <Link className="oi-link" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>
-                          {n.name}
-                        </Link>{" "}
-                        <span className="text-muted">({n.prov})</span>
-                      </th>
-                      <td>{n.id}</td>
-                      <td>{n.distanceKm.toFixed(1)}</td>
-                      <td className="oi-left">{directionOf(n) || "here"}</td>
-                      <td>{n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}</td>
-                      <td>{n.nYears ?? "n/a"}</td>
-                      <td className="oi-left">{n.subHourly ? "published" : "not published"}</td>
-                      <td className="oi-left">
-                        <Link className="oi-link" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>
+            <ul className="oi-near" aria-label="Nearest IDF stations">
+              {near.map((n) => {
+                const open = n.id === (near.some((x) => x.id === openId) ? openId : near[0].id);
+                return (
+                  <li key={n.id} data-open={open ? "" : undefined}>
+                    {/* The name opens its curves in one press; the rest of the row shows the other two ways on. */}
+                    <div className="oi-near-row tnum">
+                      <Link className="oi-near-name" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>
+                        {titleCase(n.name)} ({n.prov})
+                      </Link>
+                      <span className="oi-near-dist">
+                        {n.distanceKm.toFixed(1)} km {directionOf(n) || "here"}
+                      </span>
+                      <button type="button" className="oi-near-more" aria-expanded={open} onClick={() => setOpenId(n.id)}>
+                        <span className="sr-only">More for {titleCase(n.name)}: </span>
+                        <span className="oi-near-meta">
+                          {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years, <span className="inline-block whitespace-nowrap">ID {n.id}</span>
+                        </span>
+                        <span className="oi-near-pub" data-missing={n.subHourly ? undefined : ""}>
+                          5 to 30 min {n.subHourly ? "published" : "not published"}
+                        </span>
+                      </button>
+                    </div>
+                    {open && (
+                      <div className="oi-near-links">
+                        <Link className="oi-btn oi-btn-primary" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>
                           Curves
-                        </Link>{" "}
-                        <Link className="oi-link" href={`/compare?station=${encodeURIComponent(n.id)}&${qs}`}>
+                        </Link>
+                        <Link className="oi-btn" href={`/compare?station=${encodeURIComponent(n.id)}&${qs}`}>
                           Compare
-                        </Link>{" "}
-                        <Link className="oi-link" href={`/design-storm?station=${encodeURIComponent(n.id)}&${qs}`}>
+                        </Link>
+                        <Link className="oi-btn" href={`/design-storm?station=${encodeURIComponent(n.id)}&${qs}`}>
                           Storm
                         </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <ul className="oi-near-list" aria-label="Nearest IDF stations">
-              {near.map((n) => (
-                <li key={n.id}>
-                  <Link className="oi-link oi-near-name" href={`/station/${encodeURIComponent(n.id)}?${qs}`}>
-                    {titleCase(n.name)} ({n.prov})
-                  </Link>
-                  <div className="oi-near-meta tnum">
-                    {n.distanceKm.toFixed(1)} km{directionOf(n) && ` ${directionOf(n)}`}, {n.firstYear ?? "n/a"} to {n.lastYear ?? "n/a"}, {n.nYears ?? "n/a"} years
-                  </div>
-                  <div className="oi-near-links">
-                    <Link className="oi-link oi-standalone-link" href={`/compare?station=${encodeURIComponent(n.id)}&${qs}`}>
-                      Compare
-                    </Link>
-                    <Link className="oi-link oi-standalone-link" href={`/design-storm?station=${encodeURIComponent(n.id)}&${qs}`}>
-                      Storm
-                    </Link>
-                  </div>
-                </li>
-              ))}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <p className="oi-aside mt-2">Distances are approximate: ECCC rounds station coordinates to the minute (about 1 to 2 km). Direction is from your place.</p>
             </FarFold>
@@ -318,6 +294,7 @@ export function FindPlace() {
           </p>
         )}
       </Block>
+      </div>
 
       <Block id="metro" title="Metro Vancouver">
         <p className="text-sm">Six rainfall zones (GHD 2025). Pick yours from the report&apos;s map.</p>

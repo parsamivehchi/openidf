@@ -7,11 +7,13 @@
 // controls and tables, drawn in this app's style.
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { Block, PageHead, ValueTable, download, num, rpLabel } from "@/components/ui";
 import { Details, ZoneCaveat } from "@/components/Disclosure";
 import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
+import { Reading, cellPick, useMarkedColumn } from "@/components/idf/Reading";
 import { Segmented } from "@/components/shell/Segmented";
 import { useSetParams } from "@/components/useQuery";
 import { durationLabel } from "@/lib/compare";
@@ -22,7 +24,9 @@ import {
 import { useSharePage } from "@/components/share/ShareProvider";
 import { buildMetroSpec } from "@/lib/share/build/metro";
 import { parseMetro } from "@/lib/share/state";
-import { BUILD, VERSION } from "@/lib/suite";
+import { BUILD, NOT_DESIGN_VALUE, VERSION } from "@/lib/suite";
+
+const TABLES = ["current", "future"];
 
 export function MetroView() {
   const sp = useSearchParams();
@@ -43,6 +47,49 @@ export function MetroView() {
   const shown = rp ? [rp] : RETURN_PERIODS;
   const rowLabels = cur.durations.map((_, i) => durationLabel(DURATION_MINUTES[i]));
   const colIdx = (r: number) => RETURN_PERIODS.indexOf(r);
+
+  // The one value read large: ?min=<minutes>&yr=<years>, 1 h and 100 years to start. A return period
+  // filter decides the years while it is on.
+  const found = (list: number[], key: string, usual: number) => {
+    const i = list.indexOf(Number(sp.get(key)));
+    return i >= 0 ? i : list.indexOf(usual);
+  };
+  // The address is written once the hand settles (browsers limit how often it may change); until
+  // then the choice is held here, and dropped as soon as the address says anything new.
+  const addr = sp.toString();
+  const [held, setHeld] = useState<{ addr: string; d: number; k: number } | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), [addr]);
+  const pending = held?.addr === addr ? held : null;
+  const d = pending?.d ?? found(DURATION_MINUTES, "min", 60);
+  const k = pending?.k ?? (rp ? colIdx(rp) : found(RETURN_PERIODS, "yr", 100));
+  const years = RETURN_PERIODS[k];
+  function setPick(p: { d: number; k: number }) {
+    const next = RETURN_PERIODS[p.k];
+    const min = DURATION_MINUTES[p.d] === 60 ? null : String(DURATION_MINUTES[p.d]);
+    const write = () => set(rp ? { min, rp: String(next) } : { min, yr: next === 100 ? null : String(next) }, { local: true, replace: true });
+    window.clearTimeout(timer.current);
+    // Under a filter the drawing itself follows the years, so that change is written at once.
+    if (rp && next !== rp) return write();
+    setHeld({ addr, ...p });
+    timer.current = window.setTimeout(write, 350);
+  }
+  const read = (fut ?? cur).values[d]?.[k] ?? null;
+  const otherMetric = metric === "depth" ? "intensity" : "depth";
+  const other = (scen ? futureGrid(zone, otherMetric, hor, scen) : currentGrid(zone, otherMetric)).values[d]?.[k] ?? null;
+  const dur = durationLabel(DURATION_MINUTES[d]);
+  const now = cur.values[d]?.[k] ?? null;
+  const companion = [
+    other === null ? "" : otherMetric === "depth" ? `${other.toFixed(2)} mm in ${dur}` : `${other.toFixed(2)} mm/h over ${dur}`,
+    scen ? `${scen[0].toUpperCase()}${scen.slice(1)} scenario, ${HORIZON_YEARS[hor]}; current climate ${now === null ? "not published" : `${now.toFixed(2)} ${unit}`}` : "",
+  ]
+    .filter(Boolean)
+    .join(". ");
+  const citation = read === null ? "" : `${read.toFixed(2)} ${unit}, ${dur} duration, ${years} year return period, Metro Vancouver zone ${zone}, GHD (2025)${scen ? `, ${scen} climate scenario ${HORIZON_YEARS[hor]}` : ""}. ${scen && DURATION_MINUTES[d] < 1440 ? "OpenIDF applied GHD's 24 hour multiplier (its own rule). " : ""}${NOT_DESIGN_VALUE}`;
+  // The chart draws the current lines first, then the scenario's: the point sits on the one read.
+  const line = (fut ? shown.length : 0) + shown.indexOf(years);
+  const page = useRef<HTMLDivElement | null>(null);
+  useMarkedColumn(page, TABLES, RETURN_PERIODS.length, k, `${metric} ${zone} ${scen}`);
 
   const series: ChartSeries[] = shown.map((r) => ({
     key: `c${r}`,
@@ -65,7 +112,14 @@ export function MetroView() {
   }
 
   return (
-    <div className="oi-page">
+    <div
+      className="oi-page oi-pickable"
+      ref={page}
+      onClick={(e) => {
+        const p = cellPick(e, TABLES, RETURN_PERIODS.length);
+        if (p) setPick(p);
+      }}
+    >
       <PageHead title="Metro Vancouver" lede="GHD 2025 rainfall curves for six zones." />
 
       <section aria-label="Choose" className="mt-4">
@@ -105,7 +159,7 @@ export function MetroView() {
               </select>
             </div>
             {scen && (
-              <div>
+              <div className="oi-pick-wide">
                 <label className="oi-label" htmlFor="hor">
                   Horizon
                 </label>
@@ -122,11 +176,23 @@ export function MetroView() {
         <ZoneCaveat />
       </section>
 
-      <Block id="curves" title={`${metricName} curves, zone ${zone}`}>
-        <IdfChart title={`Zone ${zone}: ${metricName.toLowerCase()} by duration`} unit={unit} minutes={DURATION_MINUTES} series={series} decimals={2} />
-        <Legend items={series.filter((s) => !s.dashed).map((s) => ({ label: s.label, color: s.color })).concat(fut ? [{ label: `Dashed: ${scen} scenario, ${HORIZON_YEARS[hor]}`, color: "var(--text)" }] : [])} />
-        <p className="oi-aside mt-2">Log-log axes, 5 min to 72 h.</p>
-      </Block>
+      <section aria-labelledby="curves" className="oi-block oi-lead">
+        <div>
+          <h2 id="curves" className="oi-block-title">
+            {metricName} curves, zone {zone}
+          </h2>
+          <IdfChart title={`Zone ${zone}: ${metricName.toLowerCase()} by duration`} unit={unit} minutes={DURATION_MINUTES} series={series} decimals={2} pick={{ d, k: line }} floor={fut ? shown.length : 0} onPick={(p) => setPick({ d: p.d, k: colIdx(shown[p.k % shown.length]) })} />
+          {fut && <Legend items={[{ label: "Solid: current climate", color: "var(--muted)" }, { label: `Dashed: ${scen} scenario, ${HORIZON_YEARS[hor]}`, color: "var(--muted)", dashed: true }]} />}
+          <p className="oi-aside mt-2">Log-log axes, 5 min to 72 h.</p>
+        </div>
+        <div className="oi-rail">
+          <Reading id="mv" minutes={DURATION_MINUTES} returnPeriods={RETURN_PERIODS} d={d} k={k} value={read} decimals={2} unit={unit} companion={companion} citation={citation} onPick={setPick} />
+          <p className="oi-aside">
+            GHD (2025), zone {zone}. {scen ? "Up to 24 hours OpenIDF applies the 24 hour climate multiplier: its own rule. " : ""}
+            {NOT_DESIGN_VALUE}
+          </p>
+        </div>
+      </section>
 
       <Block id="current" title={`${metricName}, current climate (${unit})`}>
         <ValueTable
@@ -135,7 +201,8 @@ export function MetroView() {
           returnPeriods={RETURN_PERIODS}
           values={cur.values}
           decimals={2}
-          focusRp={rp}
+          focusRow={d}
+          focusRp={years}
           extraCols={[{ head: "Mean (mm)", cells: indexRain(zone).map((m) => num(m, 2)) }]}
         />
         <p className="oi-aside mt-2">Mean is the weighted-average annual maximum for that duration. Each value is GHD&apos;s quantile times that mean.</p>
@@ -144,7 +211,7 @@ export function MetroView() {
       {fut && deltas && (
         <>
           <Block id="future" title={`${metricName}, ${scen} scenario, ${HORIZON_YEARS[hor]} (${unit})`}>
-            <ValueTable caption={`Zone ${zone} ${metricName.toLowerCase()} in ${unit}, ${scen} scenario, ${HORIZON_YEARS[hor]}`} rowLabels={rowLabels} returnPeriods={RETURN_PERIODS} values={fut.values} decimals={2} focusRp={rp} />
+            <ValueTable caption={`Zone ${zone} ${metricName.toLowerCase()} in ${unit}, ${scen} scenario, ${HORIZON_YEARS[hor]}`} rowLabels={rowLabels} returnPeriods={RETURN_PERIODS} values={fut.values} decimals={2} focusRow={d} focusRp={years} />
             <p className="oi-aside mt-2">Current depth times the GHD multiplier below. GHD gives multipliers for 24, 48 and 72 hours; OpenIDF applies the 24 hour one to every shorter duration (OpenIDF&apos;s own rule).</p>
           </Block>
           <Block id="deltas" title="GHD precipitation multipliers" aside={`Zone ${zone}, ${scen}, ${HORIZON_YEARS[hor]}`}>

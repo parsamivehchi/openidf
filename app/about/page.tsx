@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function Page() {
   return (
-    <div className="oi-page">
+    <div className="oi-page oi-read">
       <PageHead title="About the data" lede="OpenIDF shows rainfall intensity-duration-frequency (IDF) curves from two public sources, side by side, and does not change their numbers." />
 
       <Block id="sources" title="Sources">

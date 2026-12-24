@@ -18,7 +18,7 @@ const dateLabel = (r: Release) => (r.date ? fmtDate.format(new Date(`${r.date}T0
 
 export default function ChangesPage() {
   return (
-    <div className="oi-page">
+    <div className="oi-page oi-read">
       <h1 className="oi-h1">What&apos;s new</h1>
       <p className="oi-lede">
         What changed and when, newest first. The site you are on is build <span className="tnum">{BUILD}</span>. Every change is also in the{" "}

@@ -6,11 +6,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useRef } from "react";
 import { ChevronLeft, Download } from "lucide-react";
 import { Block, Gap, PageHead, download, endSentence } from "@/components/ui";
 import { StationTables } from "@/components/idf/StationTables";
 import { Details } from "@/components/Disclosure";
-import { IdfChart, Legend, type ChartSeries } from "@/components/idf/IdfChart";
+import { IdfChart, type ChartSeries } from "@/components/idf/IdfChart";
+import { Reading, cellPick, useMarkedColumn } from "@/components/idf/Reading";
+import { usePick } from "@/components/idf/usePick";
+import { durationLabel } from "@/lib/compare";
 import { Segmented } from "@/components/shell/Segmented";
 import { useIdfStation } from "@/components/useIdf";
 import { useSetParams } from "@/components/useQuery";
@@ -21,7 +25,9 @@ import { stationIdOk } from "@/lib/idf/data";
 import { buildStationCsv } from "@/lib/idf/export";
 import type { IdfMeta, IdfStation } from "@/lib/idf/types";
 import { parseAt, formatAt } from "@/lib/geo";
-import { BUILD, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
+import { BUILD, NOT_DESIGN_VALUE, VERSION, stormwatchBuilderUrl, stormwatchIdfUrl } from "@/lib/suite";
+
+const TABLES = ["intensity", "depth"];
 
 /**
  * `name`, `initial`, `crumbs` and `after` come from the server: the heading before the station file is in,
@@ -35,6 +41,10 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
   const ok = stationIdOk(id);
   const { load, retry } = useIdfStation(ok ? id : null, initial);
   const back = at ? `/find?at=${formatAt(at.lat, at.lon)}` : "/find";
+  // The one published value the readout, the chart and the tables show: 1 h, 100 years to start.
+  const [{ d, k }, setPick] = usePick(load.state === "ok" ? load.value.meta.durationsMin : [], load.state === "ok" ? load.value.meta.returnPeriods : []);
+  const page = useRef<HTMLDivElement | null>(null);
+  useMarkedColumn(page, TABLES, load.state === "ok" ? load.value.meta.returnPeriods.length : 0, k, `${load.state} ${view}`);
   useSharePage(() => {
     if (load.state !== "ok") return { title: `Station ${id}`, summary: `Official ECCC rainfall IDF curves for station ${id}.`, pending: ok && load.state === "loading" };
     const { station: st, meta } = load.value;
@@ -90,31 +100,44 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
     values: meta.durationsMin.map((_, i) => table[i]?.[k] ?? null),
   }));
   const noSubHourly = st.depth.slice(0, 4).every((r) => r === null);
+  const rp = meta.returnPeriods[k];
+  const dur = durationLabel(meta.durationsMin[d]);
+  const value = table[d]?.[k] ?? null;
+  const other = (view === "depth" ? st.rate : st.depth)[d]?.[k] ?? null;
+  const citation = value === null ? "" : `${value.toFixed(1)} ${unit}, ${dur} duration, ${rp} year return period, ${titleCase(st.name)} (station ${st.id}), ECCC IDF version ${meta.version}. ${NOT_DESIGN_VALUE}`;
+  const storm = `/design-storm?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`;
   const csv = (metric: "depth" | "intensity") => download(`eccc-idf-${st.id}-${metric}.csv`, buildStationCsv(meta, st, metric, `openidf v${VERSION} (${BUILD})`));
 
   const years = st.firstYear !== null && st.lastYear !== null ? `${st.firstYear} to ${st.lastYear}` : null;
 
   return (
-    <div className="oi-page">
-      <Link className="oi-back" href={back}>
-        <ChevronLeft size={14} aria-hidden /> Place
-      </Link>
+    <div
+      className="oi-page oi-pickable"
+      ref={page}
+      onClick={(e) => {
+        const p = cellPick(e, TABLES, meta.returnPeriods.length);
+        if (p) setPick(p);
+      }}
+    >
+      {at && (
+        <Link className="oi-back" href={back}>
+          <ChevronLeft size={14} aria-hidden /> Place
+        </Link>
+      )}
       {crumbs}
       <PageHead
         title={titleCase(st.name)}
         tag={st.id}
         lede={`ECCC curves, version ${meta.version}, released ${meta.released}.`}
         action={
-          <Link className="oi-btn oi-btn-primary" href={`/design-storm?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
+          <Link className="oi-btn oi-btn-primary oi-at-wide" href={storm}>
             Build design storm
           </Link>
         }
       />
 
-      <Block
-        id="curves"
-        label="Curves"
-        aside={
+      <section aria-label="Curves" className="oi-block oi-lead">
+        <div>
           <Segmented
             name="view"
             label="Show intensity or depth"
@@ -125,18 +148,47 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
             ]}
             onChange={(v) => set({ view: v === "intensity" ? null : v }, { local: true })}
           />
-        }
-      >
-        <IdfChart title={`${st.name}: rainfall ${view === "depth" ? "depth" : "intensity"} by duration, one line per return period`} unit={unit} minutes={meta.durationsMin} series={series} decimals={1} />
-        <Legend items={series.map((s) => ({ label: s.label, color: s.color }))} />
-        {noSubHourly && <p className="oi-aside mt-2">ECCC publishes no 5 to 30 minute values for this station, so the lines start at 1 hour.</p>}
-        <p className="oi-aside mt-2">Log-log axes. Source: ECCC Engineering Climate Datasets.</p>
-      </Block>
+          <div className="mt-4">
+            <IdfChart title={`${st.name}: rainfall ${view === "depth" ? "depth" : "intensity"} by duration, one line per return period`} unit={unit} minutes={meta.durationsMin} series={series} decimals={1} pick={{ d, k }} onPick={setPick} />
+          </div>
+          {noSubHourly && <p className="oi-aside mt-2">ECCC publishes no 5 to 30 minute values for this station, so the lines start at 1 hour.</p>}
+          <p className="oi-aside mt-2">Log-log axes. Source: ECCC Engineering Climate Datasets.</p>
+        </div>
+        <div className="oi-rail">
+          <Reading id="st" minutes={meta.durationsMin} returnPeriods={meta.returnPeriods} d={d} k={k} value={value} decimals={1} unit={unit} companion={other === null ? "" : view === "depth" ? `${other.toFixed(1)} mm/h over ${dur}` : `${other.toFixed(1)} mm in ${dur}`} citation={citation} onPick={setPick} />
+          <p className="oi-aside">
+            Published value{st.method ? `, ${st.method}` : ""}
+            {years ? `, ${years}` : ""}. {NOT_DESIGN_VALUE}
+          </p>
+          <div className="oi-actions">
+            <Link className="oi-btn oi-btn-primary oi-at-phone" href={storm}>
+              Build design storm
+            </Link>
+            <div className="oi-chip-row !mt-0">
+              <Link className="oi-chip" href={`/compare?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
+                Compare
+              </Link>
+              <a className="oi-chip" href={stormwatchIdfUrl({ lat: st.lat, lon: st.lon, station: st.id })}>
+                Stormwatch
+              </a>
+              <a className="oi-chip" href={stormwatchBuilderUrl(st.id)}>
+                Real storms
+              </a>
+              <button type="button" className="oi-chip" onClick={() => csv("depth")}>
+                <Download size={14} aria-hidden /> Depth CSV
+              </button>
+              <button type="button" className="oi-chip" onClick={() => csv("intensity")}>
+                <Download size={14} aria-hidden /> Intensity CSV
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <StationTables station={st} meta={meta} first={view} />
+      <StationTables station={st} meta={meta} first={view} pick={{ d, k }} />
 
-      <Block id="facts" label="Station facts">
-        <Details summary="Station facts" hint={[st.prov, st.elevationM === null ? null : `${st.elevationM} m`, years].filter(Boolean).join(", ")}>
+      <Block id="facts" label="Station facts" plain>
+        <Details className="!mt-0" summary="Station facts" hint={[st.prov, st.elevationM === null ? null : `${st.elevationM} m`, years].filter(Boolean).join(", ")}>
           <dl className="oi-facts tnum">
             <dt>Province</dt>
             <dd>{st.prov}</dd>
@@ -162,27 +214,6 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
         </Details>
       </Block>
 
-      <section aria-label="Next" className="oi-block">
-        <div className="oi-chip-row !mt-0">
-          <Link className="oi-chip" href={`/compare?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
-            Compare
-          </Link>
-          <a className="oi-chip" href={stormwatchIdfUrl({ lat: st.lat, lon: st.lon, station: st.id })}>
-            Stormwatch
-          </a>
-          <a className="oi-chip" href={stormwatchBuilderUrl(st.id)}>
-            Real storms
-          </a>
-        </div>
-        <div className="oi-chip-row">
-          <button type="button" className="oi-chip" onClick={() => csv("depth")}>
-            <Download size={14} aria-hidden /> Depth CSV
-          </button>
-          <button type="button" className="oi-chip" onClick={() => csv("intensity")}>
-            <Download size={14} aria-hidden /> Intensity CSV
-          </button>
-        </div>
-      </section>
       {after}
     </div>
   );

@@ -29,19 +29,20 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setW(Math.max(260, Math.min(1000, Math.round(el.getBoundingClientRect().width))));
+    const read = () => setW(Math.max(260, Math.min(1200, Math.round(el.getBoundingClientRect().width))));
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  const h = w < 480 ? 280 : 340;
+  const h = w < 480 ? 300 : 400;
   const pw = w - M.l - M.r;
   const ph = h - M.t - M.b;
   const n = storm.steps.length;
   const left = niceMax(storm.peakStep.depthMm * 1.05);
-  const right = niceMax(storm.totalMm * 1.02);
+  // Headroom above the total, for the words that say it.
+  const right = niceMax(storm.totalMm * 1.1);
   const bw = pw / n;
   const x = (min: number) => M.l + (min / storm.durationMin) * pw;
   const yl = (v: number) => M.t + (1 - v / left.max) * ph;
@@ -88,7 +89,7 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
           </g>
         ))}
         {right.ticks.map((t) => (
-          <text key={t} x={w - M.r + 6} y={yr(t) + 4} textAnchor="start" style={{ fill: "var(--oi-s6)" }}>
+          <text key={t} x={w - M.r + 6} y={yr(t) + 4} textAnchor="start" >
             {+t.toFixed(1)}
           </text>
         ))}
@@ -99,11 +100,24 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
             y={yl(st.depthMm)}
             width={Math.max(1, bw - 1)}
             height={Math.max(0, yl(0) - yl(st.depthMm))}
+            rx={Math.min(2, bw * 0.3)}
             style={{ fill: "var(--accent)" }}
-            opacity={active === null || active === st.index ? 1 : 0.55}
+            opacity={(active ?? storm.peakStep.index) === st.index ? 1 : 0.6}
           />
         ))}
-        <polyline points={line} fill="none" strokeWidth={2} style={{ stroke: "var(--oi-s6)" }} />
+        <polyline points={line} fill="none" strokeWidth={2} strokeLinecap="round" style={{ stroke: "var(--muted)" }} />
+        {/* The peak and the total, said on the drawing. */}
+        <text
+          x={x(storm.peakStep.startMin) + (x(storm.peakStep.startMin) > w / 2 ? -8 : bw + 8)}
+          y={yl(storm.peakStep.depthMm) + 12}
+          textAnchor={x(storm.peakStep.startMin) > w / 2 ? "end" : "start"}
+          style={{ fill: "var(--text)", fontWeight: 600 }}
+        >
+          {storm.peakStep.depthMm.toFixed(2)} mm at {hourLabel(storm.peakStep.startMin)}
+        </text>
+        <text x={w - M.r - 4} y={yr(storm.totalMm) - 8} textAnchor="end">
+          total {storm.totalMm.toFixed(2)} mm
+        </text>
         {labelMins.map((m) => (
           <g key={m}>
             <line className="oi-axis" x1={x(m)} x2={x(m)} y1={h - M.b} y2={h - M.b + 4} />
@@ -117,7 +131,7 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
         <text x={4} y={11}>
           mm/step
         </text>
-        <text x={w - 4} y={11} textAnchor="end" style={{ fill: "var(--oi-s6)" }}>
+        <text x={w - 4} y={11} textAnchor="end">
           total mm
         </text>
         <text x={M.l} y={h - 2}>

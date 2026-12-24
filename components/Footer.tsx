@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { Details } from "@/components/Disclosure";
 import { BUILD, CODE_LICENCE, ECCC_LICENCE, FUNDING, MORE_APPS, NOT_DESIGN_VALUE, SOURCE_URL, SUITE, VERSION } from "@/lib/suite";
 
-// One quiet footer for the suite: ruled top border, no cards. One row of links, the other apps
-// one tap away, and the version and licence line in full.
+// One quiet footer for the suite: one row of links, then the version and licence line in full.
 export function Footer() {
   const stormwatch = SUITE.find((a) => a.id === "stormwatch");
   return (
@@ -31,6 +29,21 @@ export function Footer() {
               <a href={stormwatch.href}>{stormwatch.name}</a>
             </li>
           )}
+          {/* One link in the row; its list opens on a line of its own under it, as in Stormwatch. */}
+          <li className="contents">
+            <details className="contents">
+              <summary className="oi-more">More apps</summary>
+              <ul aria-label="More apps by Parsa" className="order-last w-full">
+                {MORE_APPS.map((a) => (
+                  <li key={a.url}>
+                    <a href={a.url} target="_blank" rel="noreferrer">
+                      {a.name} <span className="ml-1 font-normal text-muted">{a.kind}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
           {FUNDING.enabled && (
             <>
               <li>
@@ -46,25 +59,13 @@ export function Footer() {
             </>
           )}
         </ul>
-        <Details summary="More apps by Parsa">
-          <ul>
-            {MORE_APPS.map((a) => (
-              <li key={a.url}>
-                <a href={a.url} target="_blank" rel="noreferrer">
-                  {a.name}
-                </a>
-                <span> {a.kind}</span>
-              </li>
-            ))}
-          </ul>
-        </Details>
         <p className="tnum">
           OpenIDF v{VERSION}, build {BUILD}. Code under the {CODE_LICENCE} licence. ECCC data under the{" "}
           <a href={ECCC_LICENCE.url} target="_blank" rel="noreferrer">
             {ECCC_LICENCE.name}
           </a>
           . GHD (2025) curves are cited, not relicensed: see{" "}
-          <Link href="/about" className="!inline underline">
+          <Link href="/about">
             About
           </Link>
           . {NOT_DESIGN_VALUE}

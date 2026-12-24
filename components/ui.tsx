@@ -13,7 +13,7 @@ export function PageHead({ title, lede, tag, action }: { title: ReactNode; lede?
       <div className="oi-head">
         <h1 className="oi-h1">
           {title}
-          {tag && <> <span className="tnum text-muted">{tag}</span></>}
+          {tag && <> <span className="tnum font-normal text-muted">{tag}</span></>}
         </h1>
         <span className="oi-badge" title={NOT_DESIGN_VALUE}>
           <span className="sr-only">{NOT_DESIGN_VALUE} </span>
@@ -26,9 +26,9 @@ export function PageHead({ title, lede, tag, action }: { title: ReactNode; lede?
   );
 }
 
-export function Block({ id, title, aside, label, children }: { id: string; title?: ReactNode; aside?: ReactNode; /** Spoken name when the block has no visible title. */ label?: string; children: ReactNode }) {
+export function Block({ id, title, aside, label, plain, children }: { id: string; title?: ReactNode; aside?: ReactNode; /** Spoken name when the block has no visible title. */ label?: string; /** A plain row, not a card, while its one section is closed. */ plain?: boolean; children: ReactNode }) {
   return (
-    <section aria-labelledby={title ? id : undefined} aria-label={title ? undefined : label} className="oi-block">
+    <section aria-labelledby={title ? id : undefined} aria-label={title ? undefined : label} className={plain ? "oi-block oi-plain" : "oi-block"}>
       {(title || aside) && (
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           {title && (
@@ -85,6 +85,7 @@ export function ValueTable({
   values,
   decimals,
   focusRp,
+  focusRow,
   extraCols,
 }: {
   caption: string;
@@ -93,6 +94,8 @@ export function ValueTable({
   values: (null | (number | null)[])[];
   decimals: number;
   focusRp?: number | null;
+  /** With focusRp: the one value a readout shows. Its row, its column and the cell are marked. */
+  focusRow?: number | null;
   /** Extra leading columns (header, one value per row). */
   extraCols?: { head: string; /** Spoken and hover name when the heading is shortened. */ name?: string; cells: ReactNode[] }[];
 }) {
@@ -119,12 +122,16 @@ export function ValueTable({
         <tbody>
           {rowLabels.map((label, i) => (
             <tr key={label}>
-              <th scope="row">{label}</th>
+              <th scope="row" className={focusRow === i ? "is-focus" : undefined}>
+                {label}
+              </th>
               {extraCols?.map((c) => (
-                <td key={c.head}>{c.cells[i]}</td>
+                <td key={c.head} className={focusRow === i ? "is-focus" : undefined}>
+                  {c.cells[i]}
+                </td>
               ))}
               {returnPeriods.map((rp, k) => (
-                <td key={rp} className={`${focusRp === rp ? "is-focus" : ""} ${(values[i]?.[k] ?? null) === null ? "is-gap" : ""}`}>
+                <td key={rp} className={`${focusRow === i && focusRp === rp ? "is-cell" : focusRow === i || focusRp === rp ? "is-focus" : ""} ${(values[i]?.[k] ?? null) === null ? "is-gap" : ""}`}>
                   {cells[i][k]}
                 </td>
               ))}

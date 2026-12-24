@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
 import "./globals.css";
 import "./openidf.css";
 import { Footer } from "@/components/Footer";
@@ -7,6 +8,9 @@ import { ShareProvider } from "@/components/share/ShareProvider";
 import { ThemeSync } from "@/components/shell/ThemeSync";
 import { BASE_PATH } from "@/lib/base";
 import { bootScript } from "@/lib/settings";
+
+// One family on every page, the variable file, wired as in Stormwatch.
+const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
 
 const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_ORIGIN ?? "https://mivehchi.app";
 const DESCRIPTION =
@@ -28,13 +32,13 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#11171e" },
+    { media: "(prefers-color-scheme: dark)", color: "#121820" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full" suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} h-full`} suppressHydrationWarning>
       <head>
         {/* Applies the saved theme before first paint, so the page never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: bootScript() }} />

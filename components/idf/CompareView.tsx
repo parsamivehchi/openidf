@@ -61,6 +61,8 @@ export function CompareView() {
   const rps = cmp?.c.returnPeriods ?? [];
   const rp = rps.includes(rpRaw) ? rpRaw : rps.includes(100) ? 100 : (rps[0] ?? 100);
   const k = rps.indexOf(rp);
+  // The longest ratio bar fills its half of the column.
+  const widest = Math.max(0.01, ...(cmp?.c.rows.map((r) => (r.ratio[k] === null ? 0 : Math.abs(r.ratio[k]! - 1))) ?? []));
   useSharePage(() => ({
     title: cmp ? `${cmp.station.name} beside GHD zone ${zone}` : "Compare an ECCC station with a Metro Vancouver zone",
     summary: cmp ? `${cmp.station.name} (ECCC) and Metro Vancouver zone ${zone} (GHD 2025) side by side at ${rp} years. Not a design value.` : "An ECCC station beside a Metro Vancouver (GHD 2025) zone. Choose a station first.",
@@ -106,11 +108,11 @@ export function CompareView() {
             </label>
             <input
               id="station"
-              className="oi-field w-72 max-w-full"
+              className="oi-field w-[23rem] max-w-full"
               list="station-list"
               autoComplete="off"
               placeholder={idx.state === "loading" ? "Loading stations..." : "Name or id"}
-              value={typed ?? (cmp ? `${cmp.station.name} (${cmp.station.id})` : (id ?? ""))}
+              value={typed ?? (cmp ? `${titleCase(cmp.station.name)} (${cmp.station.id})` : (id ?? ""))}
               onChange={(e) => pickStation(e.target.value)}
               disabled={idx.state !== "ok"}
             />
@@ -183,7 +185,11 @@ export function CompareView() {
 
       {cmp && (
         <>
-          <Block id="chart" title={`${titleCase(cmp.station.name)} and zone ${zone}, ${rp} year return period`}>
+          <div className="oi-block oi-cmp">
+            <section aria-labelledby="chart">
+              <h2 id="chart" className="oi-aside !font-normal">
+                {titleCase(cmp.station.name)} and zone {zone}, {rp} year return period
+              </h2>
             {(() => {
               const row = cmp.c.rows.find((r) => r.minutes === 1440 && r.ratio[k] !== null) ?? [...cmp.c.rows].reverse().find((r) => r.ratio[k] !== null);
               const ratio = row ? row.ratio[k] : null;
@@ -196,6 +202,7 @@ export function CompareView() {
               );
             })()}
             <IdfChart
+              band
               title={`${metric === "depth" ? "Rainfall depth" : "Rainfall intensity"} by duration: ${titleCase(cmp.station.name)} (ECCC) and GHD zone ${zone}`}
               unit={unit}
               minutes={cmp.c.rows.map((r) => r.minutes)}
@@ -216,9 +223,16 @@ export function CompareView() {
               {cmp.c.ghdOnly.length > 0 && ` GHD also gives ${cmp.c.ghdOnly.map(durationLabel).join(" and ")}.`}
               {cmp.c.ecccOnly.length > 0 && ` ECCC also gives ${cmp.c.ecccOnly.map(durationLabel).join(" and ")}.`}
             </p>
-          </Block>
-
-          <Block id="side" title={`Side by side at ${rp} years`} aside={`${metric === "depth" ? "Depth" : "Intensity"}, ${unit}`}>
+            </section>
+            <section aria-labelledby="side">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
+                <h2 id="side" className="oi-block-title !mb-0">
+                  Side by side at {rp} years
+                </h2>
+                <p className="oi-aside">
+                  {metric === "depth" ? "Depth" : "Intensity"}, {unit}
+                </p>
+              </div>
             <div className="oi-scroll" tabIndex={0} role="region" aria-label={`ECCC and GHD values at the ${rp} year return period`}>
               <table className="oi-table tnum">
                 <caption className="sr-only">ECCC and GHD values and their ratio at {rp} years</caption>
@@ -236,15 +250,22 @@ export function CompareView() {
                       <th scope="row">{durationLabel(r.minutes)}</th>
                       <td className={r.eccc[k] === null ? "is-gap" : undefined}>{num(r.eccc[k], 1)}</td>
                       <td className={r.ghd[k] === null ? "is-gap" : undefined}>{num(r.ghd[k], 2)}</td>
-                      <td className={r.ratio[k] === null ? "is-gap" : undefined}>{num(r.ratio[k], 2)}</td>
+                      <td className={r.ratio[k] === null ? "is-gap" : undefined}>
+                        {num(r.ratio[k], 2)}
+                        <span className="oi-ratio" aria-hidden>
+                          {r.ratio[k] !== null && <i data-low={r.ratio[k]! < 1 ? "" : undefined} style={{ width: `${(Math.abs(r.ratio[k]! - 1) / widest) * 50}%` }} />}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </Block>
+            <p className="oi-aside oi-ratio-key">Each bar is the distance from 1: to the right, GHD is higher; to the left, ECCC is.</p>
+            </section>
+          </div>
 
-          <Block id="ratio" label="All return periods">
+          <Block id="ratio" label="All return periods" plain>
             {cmp.c.rows.some((r) => r.ratio.some((x) => x === null) || r.eccc[k] === null || r.ghd[k] === null) && (
               <p className="oi-aside mb-2">n/a means one side, or both, publishes no value there. A ratio is never computed from a missing value.</p>
             )}
