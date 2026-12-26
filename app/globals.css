@@ -490,7 +490,6 @@ main:focus {
   color: var(--muted) !important;
 }
 .maplibregl-ctrl-scale {
-  font-size: 13px !important;
   background: color-mix(in srgb, var(--panel) 82%, transparent) !important;
   border-color: var(--muted) !important;
   color: var(--text) !important;
