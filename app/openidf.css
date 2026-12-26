@@ -18,15 +18,15 @@
 }
 
 .oi-h1 {
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 600;
-  line-height: 36px;
+  line-height: 32px;
   letter-spacing: -0.02em;
 }
 @media (max-width: 719px) {
   .oi-h1 {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 22px;
+    line-height: 28px;
   }
 }
 .oi-lede {
@@ -249,15 +249,14 @@
 /* A card: a step of tone and one soft depth. A group inside it is a second step, never a second card. */
 .oi-block {
   margin-top: var(--space-4);
-  padding: 24px;
+  padding: 16px;
   border-radius: var(--radius-panel);
   background: var(--panel);
   box-shadow: var(--sh-rest);
 }
 @media (max-width: 719px) {
   .oi-block {
-    padding: 16px;
-    border-radius: 18px;
+    padding: 14px;
   }
 }
 .oi-group {
@@ -374,7 +373,7 @@ p > .oi-link,
   flex: 1 1 280px;
   min-width: 0;
   max-width: 520px;
-  height: 48px;
+  height: 40px;
   align-items: center;
   gap: 8px;
   padding: 0 6px 0 16px;
@@ -403,7 +402,7 @@ p > .oi-link,
   color: var(--muted);
 }
 .oi-btn-round {
-  height: 48px;
+  height: 40px;
   border-radius: var(--radius-pill);
   padding-inline: 18px;
 }
@@ -775,7 +774,7 @@ p > .oi-link,
 /* A table wider than the screen: the right edge is shaded and the columns still out of view are
    named until the last one shows. The line keeps its height on a phone, so nothing jumps. */
 .oi-wide-note {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   color: var(--muted);
   text-align: right;
@@ -934,9 +933,9 @@ p > .oi-link,
   color: var(--muted);
 }
 .oi-read-value {
-  font-size: 56px;
+  font-size: 44px;
   font-weight: 600;
-  line-height: 58px;
+  line-height: 48px;
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
@@ -948,13 +947,13 @@ p > .oi-link,
   color: var(--muted);
 }
 .oi-read-value[data-gap] {
-  font-size: 30px;
+  font-size: 26px;
   color: var(--muted);
 }
 @media (max-width: 719px) {
   .oi-read-value {
-    font-size: 40px;
-    line-height: 46px;
+    font-size: 36px;
+    line-height: 42px;
   }
 }
 .oi-read-line {
@@ -982,7 +981,7 @@ p > .oi-link,
 .oi-ticks {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   color: var(--muted);
 }
@@ -1318,8 +1317,15 @@ main:focus {
     min-height: 44px;
     min-width: 44px;
   }
-  .oi-btn-round {
-    height: 48px;
+  .sw-seg-item {
+    min-width: 44px;
+  }
+  .oi-btn-round,
+  .oi-search {
+    height: 44px;
+  }
+  .oi-search input {
+    font-size: 16px;
   }
   .sw-switch {
     position: relative;
@@ -1394,7 +1400,7 @@ main:has(> .oi-home) {
 }
 .oi-home-bar {
   display: flex;
-  min-height: 56px;
+  min-height: 48px;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
@@ -1427,20 +1433,20 @@ main:has(> .oi-home) {
 }
 .oi-home-name {
   display: block;
-  font-size: 30px;
+  font-size: 24px;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 .oi-home-sub {
   display: block;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.3;
 }
 .oi-home-title {
   max-width: 11.5em;
-  margin-top: 48px;
-  font-size: 64px;
+  margin-top: 32px;
+  font-size: 50px;
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.035em;
@@ -1448,25 +1454,25 @@ main:has(> .oi-home) {
 }
 .oi-home-lede {
   max-width: 26em;
-  margin-top: 20px;
+  margin-top: 14px;
   color: var(--muted);
-  font-size: 20px;
+  font-size: 17px;
   line-height: 1.45;
   text-wrap: balance;
 }
 .oi-home-go {
-  margin-top: 32px;
+  margin-top: 24px;
 }
 .oi-home-button {
   display: inline-flex;
-  min-height: 52px;
+  min-height: 40px;
   align-items: center;
   gap: 10px;
-  padding-inline: 26px 22px;
+  padding-inline: 20px 16px;
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 500;
   transition:
     background-color var(--dur-fast) linear,
@@ -1481,19 +1487,19 @@ main:has(> .oi-home) {
 .oi-home-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 28px;
+  gap: 8px;
+  margin-top: 24px;
 }
 .oi-home-chip {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 36px;
   align-items: center;
   gap: 10px;
-  padding-inline: 16px 18px;
+  padding-inline: 12px 14px;
   border-radius: var(--radius-pill);
   background: var(--panel);
   box-shadow: var(--sh-ctl);
-  font-size: 16px;
+  font-size: 14px;
 }
 .oi-home-chip::before {
   width: 10px;
@@ -1515,15 +1521,15 @@ main:has(> .oi-home) {
   container-type: inline-size;
   width: 100%;
   max-width: 520px;
-  padding: 28px;
-  border-radius: var(--radius-hero);
+  padding: 20px;
+  border-radius: 18px;
   background: var(--panel);
   box-shadow: var(--sh-hero);
 }
 .oi-home-card .oi-read-value {
-  font-size: 40px;
+  font-size: 32px;
   font-weight: 500;
-  line-height: 44px;
+  line-height: 36px;
 }
 .oi-home-chart {
   display: block;
@@ -1654,19 +1660,36 @@ main:has(> .oi-home) {
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
+/* The words and the card sit close as one piece, centred. The card keeps its width (so its drawing's
+   words keep their size) and the column of words is only as wide as the headline needs. */
 @media (min-width: 900px) {
   .oi-home-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 64px;
+    max-width: 1136px;
+    grid-template-columns: minmax(0, 530px) minmax(0, 438px);
+    justify-content: center;
+    gap: 40px;
+  }
+  .oi-home + .oi-footer {
+    max-width: 1136px;
   }
 }
 @media (max-width: 1199px) and (min-width: 900px) {
+  /* The bar and the footer keep the page's own edges. */
+  .oi-home-bar,
+  .oi-home + .oi-footer {
+    padding-inline: 40px;
+  }
+  /* The words' column stops near the headline's width; past that the piece sits in the middle. */
+  .oi-home + .oi-footer {
+    max-width: 1016px;
+  }
   .oi-home-title {
-    font-size: 52px;
+    font-size: 44px;
   }
   .oi-home-grid {
-    gap: 32px;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    max-width: 1016px;
+    gap: 28px;
+    grid-template-columns: minmax(0, min(470px, 54%)) minmax(0, 1fr);
     padding-inline: 40px;
   }
   .oi-home-chips {
@@ -1703,7 +1726,18 @@ main:has(> .oi-home) {
 @media (min-width: 720px) and (max-height: 720px) {
   .oi-home-title {
     margin-top: 24px;
-    font-size: 44px;
+    font-size: 36px;
+  }
+}
+/* The headline is smaller on a short screen, so its column is narrower and the card stays beside it. */
+@media (min-width: 900px) and (max-width: 1199px) and (max-height: 720px) {
+  /* 440 + 28 + 352 and the two sides: the footer takes the same width. */
+  .oi-home-grid,
+  .oi-home + .oi-footer {
+    max-width: 900px;
+  }
+  .oi-home-grid {
+    grid-template-columns: minmax(0, 440px) minmax(0, 352px);
   }
 }
 @media (max-width: 719px) {
@@ -1719,22 +1753,22 @@ main:has(> .oi-home) {
     padding-inline: 20px;
   }
   .oi-home-mark {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
   }
   .oi-home-name {
-    font-size: 26px;
+    font-size: 22px;
   }
   .oi-home-sub {
-    font-size: 15px;
+    font-size: 14px;
   }
   .oi-home-title {
     margin-top: 28px;
-    font-size: 40px;
+    font-size: 32px;
   }
   .oi-home-lede {
     margin-top: 16px;
-    font-size: 17px;
+    font-size: 15px;
   }
   .oi-home-go {
     margin-top: 24px;
@@ -1768,7 +1802,7 @@ main:has(> .oi-home) {
     display: none;
   }
   .oi-home-title {
-    font-size: 34px;
+    font-size: 28px;
   }
   .oi-home-sub {
     font-size: 14px;
@@ -1801,4 +1835,29 @@ main:has(> .oi-home) {
 }
 :root[data-motion="reduce"] .oi-home-curve {
   animation: none;
+}
+
+/* Fingers need more than a pointer does. */
+@media (pointer: coarse) {
+  .oi-home-button,
+  .oi-home-chip {
+    min-height: 44px;
+  }
+  .oi-home-link {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* A phone holds the four parts as two even rows, not three and one left over. */
+@media (max-width: 479.98px) {
+  .oi-home-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .oi-home-chip {
+    width: 100%;
+  }
 }
