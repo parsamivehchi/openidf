@@ -27,7 +27,7 @@ export function Home() {
   return (
     <div className="oi-home">
       <header className="oi-home-bar">
-        <a className="oi-home-link" href={`${STORMWATCH_BASE}/`}>
+        <a className="oi-home-link" href={STORMWATCH_BASE || "/"}>
           Stormwatch
         </a>
         <ThemeToggle />
@@ -36,7 +36,7 @@ export function Home() {
       <div className="oi-home-grid">
         <div className="oi-home-text">
           <p className="oi-home-brand">
-            <LogoMark size={56} className="oi-home-mark" />
+            <LogoMark size={44} className="oi-home-mark" />
             <span>
               <span className="oi-home-name">{BRAND.name}</span>
               <span className="oi-home-sub">{BRAND.sub}</span>
