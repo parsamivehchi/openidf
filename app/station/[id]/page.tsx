@@ -21,7 +21,10 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { id } = await params;
   const picture = pictureQuery("station", await searchParams, ["view"], { id });
-  const st = (await loadStations())?.find((s) => s.id === id);
+  const stations = await loadStations();
+  const st = stations?.find((s) => s.id === id);
+  // The list loaded and does not hold this id: the page answers 404, so the tab says so and names no station.
+  if (stations && !st) return { title: "Page not found" };
   const path = `/station/${encodeURIComponent(id)}`;
   if (!st) {
     return pageMeta({ title: `Station ${id}`, description: `Official ECCC rainfall intensity-duration-frequency curves and tables for station ${id}.`, path, picture });
