@@ -2,7 +2,8 @@ import { BASE_PATH } from "../../lib/base.ts";
 import { fetchIndex, readIndex } from "../../lib/idf/data.ts";
 import { PROVINCES } from "../../lib/provinces.ts";
 import { titleCase } from "../../lib/share/format.ts";
-import { START, read } from "./picture.ts";
+import { START } from "./picture.ts";
+import { read } from "./rarity.ts";
 import { suggest, wantsStations } from "./suggest.ts";
 
 /** Loaded only while an error page is on screen (see Live.tsx). */

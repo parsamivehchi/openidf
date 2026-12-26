@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import { closest, distance, parts } from "../components/errors/close.ts";
-import { START, duration, read as at, years } from "../components/errors/picture.ts";
+import { START } from "../components/errors/picture.ts";
+import { duration, read as at, years } from "../components/errors/rarity.ts";
 import { PAGES, suggest, wantsStations } from "../components/errors/suggest.ts";
 
 const BASE = "/openidf";
