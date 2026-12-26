@@ -1679,12 +1679,17 @@ main:has(> .oi-home) {
   .oi-home + .oi-footer {
     padding-inline: 40px;
   }
+  /* The words' column stops near the headline's width; past that the piece sits in the middle. */
+  .oi-home + .oi-footer {
+    max-width: 1016px;
+  }
   .oi-home-title {
     font-size: 44px;
   }
   .oi-home-grid {
+    max-width: 1016px;
     gap: 28px;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
     padding-inline: 40px;
   }
   .oi-home-chips {
@@ -1726,6 +1731,11 @@ main:has(> .oi-home) {
 }
 /* The headline is smaller on a short screen, so its column is narrower and the card stays beside it. */
 @media (min-width: 900px) and (max-width: 1199px) and (max-height: 720px) {
+  /* 440 + 28 + 352 and the two sides: the footer takes the same width. */
+  .oi-home-grid,
+  .oi-home + .oi-footer {
+    max-width: 900px;
+  }
   .oi-home-grid {
     grid-template-columns: minmax(0, 440px) minmax(0, 352px);
   }
