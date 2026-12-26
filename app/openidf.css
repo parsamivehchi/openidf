@@ -1667,7 +1667,7 @@ main:has(> .oi-home) {
     padding-inline: 40px;
   }
   .oi-home-title {
-    font-size: 42px;
+    font-size: 44px;
   }
   .oi-home-grid {
     gap: 32px;
