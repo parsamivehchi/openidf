@@ -22,22 +22,6 @@ jobs:
       - run: npm ci
       - run: npm run gate
 
-  # TEMPORARY probe: what GitHub's runner is given. Removed before review.
-  probe:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: curl
-        run: |
-          for p in "" /find /design-storm /about /nope-xyz; do
-            echo "== curl ${p:-/}"
-            curl -sS -D - -o body --max-time 30 "https://mivehchi.app/openidf$p" | grep -viE '^(set-cookie|report-to|nel):' 
-            echo "-- body $(wc -c < body) bytes"; grep -oiE '<title>[^<]*</title>|error code: [0-9]+|Attention Required|Just a moment|challenge-platform|cf-error-details' body | sort | uniq -c || true
-          done
-      - name: node fetch
-        run: |
-          node -e 'for (const p of ["","/find","/design-storm","/about"]) fetch("https://mivehchi.app/openidf"+p,{redirect:"manual"}).then(r=>console.log(p||"/",r.status,JSON.stringify([...r.headers].filter(h=>!["set-cookie","report-to","nel"].includes(h[0])))))'
-
   deploy:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -76,7 +60,9 @@ jobs:
         run: node scripts/perf-budget.mjs
       - name: Deploy to Cloudflare
         if: steps.gate.outputs.ready == 'true'
-        run: npx opennextjs-cloudflare deploy
+        shell: bash # pipefail, so a failed deploy is not hidden by tee
+        run: npx opennextjs-cloudflare deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+      # deploy-drift.mjs looks for this step by name.
       - name: Check the live site serves this commit
         if: steps.gate.outputs.ready == 'true'
-        run: node scripts/check-live.mjs "https://mivehchi.app/openidf" "${BUILD_SHA:0:7}" openidf
+        run: node scripts/check-live.mjs "https://mivehchi.app/openidf" "${BUILD_SHA:0:7}" openidf "$RUNNER_TEMP/deploy.log"
