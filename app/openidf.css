@@ -1689,7 +1689,7 @@ main:has(> .oi-home) {
   .oi-home-grid {
     max-width: 1016px;
     gap: 28px;
-    grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, min(470px, 54%)) minmax(0, 1fr);
     padding-inline: 40px;
   }
   .oi-home-chips {

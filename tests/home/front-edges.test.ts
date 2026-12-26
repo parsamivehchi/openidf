@@ -41,21 +41,25 @@ test("front door: words and footer share one left edge, and the words' column st
       const box = Math.min(px(value(".oi-home-grid", "max-width", w, h)), w);
       const pad = px(value(".oi-home-grid", "padding-inline", w, h));
       const inner = box - 2 * pad;
-      const columns = [...value(".oi-home-grid", "grid-template-columns", w, h).matchAll(/minmax\(0, ([\d.]+)(px|fr)\)/g)];
+      const tracks = value(".oi-home-grid", "grid-template-columns", w, h);
+      // "min(470px, 54%)" is a share of the room between the two sides.
+      const columns = [...tracks.replace(/min\((\d+)px, (\d+)%\)/g, (_, most, share) => `${Math.min(Number(most), (Number(share) * inner) / 100)}px`).matchAll(/minmax\(0, ([\d.]+)(px|fr)\)/g)];
       const gap = px(value(".oi-home-grid", "gap", w, h));
       let used = inner;
-      let words: number;
-      if (columns[0][2] === "px") {
+      let words = 0;
+      if (columns[1][2] === "fr") {
+        words = Number(columns[0][1]);
+      } else if (columns[0][2] === "px") {
         used = Math.min(Number(columns[0][1]) + Number(columns[1][1]) + gap, inner);
         words = Math.min(Number(columns[0][1]), used - gap);
-      } else {
-        words = ((inner - gap) * Number(columns[0][1])) / (Number(columns[0][1]) + Number(columns[1][1]));
       }
       const left = (w - box) / 2 + pad + (inner - used) / 2;
 
       const foot = Math.min(px(value(".oi-home + .oi-footer", "max-width", w, h)), w);
       const footLeft = (w - foot) / 2 + px(value(".oi-home + .oi-footer", "padding-inline", w, h));
       if (Math.abs(left - footLeft) > 0.5) off.push(`${w}x${h}: words ${left.toFixed(1)}, footer ${footLeft.toFixed(1)}`);
+      // The headline sets about 433 px wide at 44 px type, so its column does not go under 440.
+      if (w < 1200 && h > 720 && words < 440) off.push(`${w}x${h}: words column ${words.toFixed(0)} px`);
       if (words > 530.5 || (w < 1200 && words > 470.5)) off.push(`${w}x${h}: words column ${words.toFixed(0)} px`);
     }
   }
