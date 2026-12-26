@@ -10,7 +10,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "@/components/map/map.css";
 import type { FeatureCollection } from "geojson";
 import { asset } from "@/lib/base";
-import { basemapStyle, firstLabelLayerId } from "@/lib/basemaps";
+import { basemapStyle, fillMissingDots, firstLabelLayerId } from "@/lib/basemaps";
 import { useResolvedTheme } from "@/components/ThemeToggle";
 import { directionOf, type Near } from "@/lib/idf/near";
 import type { IdfStationSummary } from "@/lib/idf/types";
@@ -166,6 +166,7 @@ export function SiteMap(props: Props) {
       });
       const m = map;
       mapRef.current = m;
+      fillMissingDots(m);
       m.touchZoomRotate.disableRotation();
       m.keyboard.disableRotation();
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");

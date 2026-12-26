@@ -102,3 +102,10 @@ export const TERRAIN_SOURCE = {
   maxzoom: 14,
   attribution: "Terrain: Mapzen, AWS Open Data",
 };
+
+/** OpenFreeMap's dark style names a small dot it does not ship. An empty picture stands in, so the console stays quiet. */
+export function fillMissingDots(map: import("maplibre-gl").Map): void {
+  map.setMissingStyleImageResolver((id) => {
+    if (/^circle-\d+$/.test(id) && !map.hasImage(id)) map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+  });
+}

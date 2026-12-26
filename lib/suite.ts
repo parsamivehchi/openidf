@@ -18,7 +18,7 @@ export interface SuiteApp {
 }
 
 export const SUITE: SuiteApp[] = [
-  { id: "stormwatch", name: "Stormwatch", href: `${STORMWATCH_BASE}/`, about: "Live rain, snow, rivers and warnings" },
+  { id: "stormwatch", name: "Stormwatch", href: STORMWATCH_BASE || "/", about: "Live rain, snow, rivers and warnings" },
   { id: "openidf", name: "OpenIDF", href: BASE_PATH || "/", about: "Rainfall intensity-duration-frequency curves" },
 ];
 

@@ -44,9 +44,11 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
   // Headroom above the total, for the words that say it.
   const right = niceMax(storm.totalMm * 1.1);
   const bw = pw / n;
-  const x = (min: number) => M.l + (min / storm.durationMin) * pw;
-  const yl = (v: number) => M.t + (1 - v / left.max) * ph;
-  const yr = (v: number) => M.t + (1 - v / right.max) * ph;
+  // Drawing positions to two decimals: the server and the browser then write the same attributes.
+  const px = (v: number) => Math.round(v * 100) / 100;
+  const x = (min: number) => px(M.l + (min / storm.durationMin) * pw);
+  const yl = (v: number) => px(M.t + (1 - v / left.max) * ph);
+  const yr = (v: number) => px(M.t + (1 - v / right.max) * ph);
   const line = [`${x(0)},${yr(0)}`, ...storm.steps.map((s) => `${x(s.endMin).toFixed(1)},${yr(s.cumMm).toFixed(1)}`)].join(" ");
   const tickEvery = Math.max(1, Math.ceil(n / (w < 520 ? 6 : 12)));
   const labelMins = Array.from({ length: Math.floor(n / tickEvery) + 1 }, (_, i) => i * tickEvery * storm.stepMin).filter((m) => m <= storm.durationMin);
@@ -98,9 +100,9 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
             key={st.index}
             x={x(st.startMin) + 0.5}
             y={yl(st.depthMm)}
-            width={Math.max(1, bw - 1)}
-            height={Math.max(0, yl(0) - yl(st.depthMm))}
-            rx={Math.min(2, bw * 0.3)}
+            width={px(Math.max(1, bw - 1))}
+            height={px(Math.max(0, yl(0) - yl(st.depthMm)))}
+            rx={px(Math.min(2, bw * 0.3))}
             style={{ fill: "var(--accent)" }}
             opacity={(active ?? storm.peakStep.index) === st.index ? 1 : 0.6}
           />

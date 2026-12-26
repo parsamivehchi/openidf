@@ -71,7 +71,7 @@
   --radius-control: 10px;
   --radius-in: 7px;
   --radius-card: 14px;
-  --radius-panel: 20px;
+  --radius-panel: 14px;
   --radius-hero: 24px;
   --radius-sheet: 24px;
   --radius-pill: 999px;
@@ -223,7 +223,7 @@
   --text-9xl: 56px;
   --radius-control: 10px;
   --radius-card: 14px;
-  --radius-panel: 20px;
+  --radius-panel: 14px;
   --radius-sheet: 24px;
   --radius-xs: 3px;
   --radius-sm: 7px;
@@ -306,8 +306,8 @@ body {
 }
 
 h1 {
-  font-size: 30px;
-  line-height: 36px;
+  font-size: 26px;
+  line-height: 32px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -318,8 +318,8 @@ h2 {
 }
 @media (max-width: 719px) {
   h1 {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 22px;
+    line-height: 28px;
   }
 }
 kbd {
@@ -459,6 +459,12 @@ main:focus {
   overflow: hidden;
   border-radius: var(--radius-control) !important;
   box-shadow: var(--sh-float) !important;
+}
+@media (pointer: coarse) {
+  .maplibregl-ctrl-group button {
+    width: 44px !important;
+    height: 44px !important;
+  }
 }
 .maplibregl-ctrl-group button + button {
   border-top: 1px solid var(--border) !important;
