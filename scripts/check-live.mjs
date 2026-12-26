@@ -5,7 +5,8 @@
 // Cloudflare challenges requests from GitHub's runners, so there the site cannot be read at
 // all. Only when EVERY route gets that challenge is the publish proved another way: the
 // newest deployment of the Worker must be the version this run uploaded, alone, at 100%.
-// Any other wrong answer, and any mix of answers, is a failure.
+// Any other wrong answer, and any mix of answers, is a failure. Once the site has given a
+// wrong answer in a run, a later challenge cannot replace reading it.
 // Usage: node scripts/check-live.mjs <base-url> <short-sha> <worker-name> [deploy-log]
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -49,6 +50,9 @@ export function deploymentProof(deployments, versionId) {
   if (!Array.isArray(deployments) || deployments.length === 0) {
     return { ok: false, reason: "Cloudflare's list of deployments could not be read" };
   }
+  if (deployments.some((d) => Number.isNaN(Date.parse(d?.created_on)))) {
+    return { ok: false, reason: "a deployment in Cloudflare's list has no readable date, so the newest is unknown" };
+  }
   const newest = newestFirst(deployments)[0];
   const versions = Array.isArray(newest?.versions) ? newest.versions : [];
   const shown = versions.map((v) => `${v.version_id} at ${v.percentage}%`).join(", ") || "no version";
@@ -57,7 +61,7 @@ export function deploymentProof(deployments, versionId) {
     ok,
     reason: ok
       ? `newest deployment (${newest.created_on}) is version ${versionId} at 100%`
-      : `newest deployment (${newest?.created_on}) is ${shown}, not version ${versionId} at 100%`,
+      : `newest deployment (${newest.created_on}) is ${shown}, not version ${versionId} at 100%`,
   };
 }
 
@@ -130,6 +134,9 @@ export async function checkLive(
   } = {},
 ) {
   let turnedAway = 0;
+  // A route that was read and was wrong: not a challenge, not a network error.
+  let seenWrong = false;
+  const cannotRead = () => !seenWrong && turnedAway >= TURNED_AWAY_ATTEMPTS;
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     const results = await Promise.all(ROUTES.map((p) => checkRoute(base, p, want, fetchImpl)));
     log(
@@ -143,17 +150,16 @@ export async function checkLive(
       return 0;
     }
     turnedAway = results.every((r) => r.turnedAway) ? turnedAway + 1 : 0;
-    if (turnedAway === TURNED_AWAY_ATTEMPTS) break;
+    seenWrong ||= results.some((r) => !r.ok && !r.turnedAway && r.status !== 0);
+    if (cannotRead()) break;
     if (attempt < ATTEMPTS) await sleep(10_000);
   }
 
-  if (turnedAway === TURNED_AWAY_ATTEMPTS) {
+  if (cannotRead()) {
     log("Cloudflare challenged every route, so the pages cannot be read from here. Asking Cloudflare what is deployed.");
     let proof;
-    let deployments;
     for (let attempt = 1; attempt <= PROOF_ATTEMPTS; attempt++) {
-      deployments = await list(worker);
-      proof = deploymentProof(deployments, versionId);
+      proof = deploymentProof(await list(worker), versionId);
       if (proof.ok) {
         log(`Published: ${proof.reason}. The pages themselves were not read.`);
         return 0;
@@ -161,7 +167,8 @@ export async function checkLive(
       if (attempt < PROOF_ATTEMPTS) await sleep(10_000);
     }
     fail(`Could not prove that commit ${want} is published: ${proof.reason}.`);
-    fail(rollbackLine(deployments, worker));
+    // No rollback line: when the newest deployment is not this run's, "the one before" is a guess.
+    fail(`List the deployments with: npx wrangler deployments list --name ${worker}`);
     return 1;
   }
 
