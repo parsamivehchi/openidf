@@ -60,7 +60,9 @@ jobs:
         run: node scripts/perf-budget.mjs
       - name: Deploy to Cloudflare
         if: steps.gate.outputs.ready == 'true'
-        run: npx opennextjs-cloudflare deploy
+        shell: bash # pipefail, so a failed deploy is not hidden by tee
+        run: npx opennextjs-cloudflare deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+      # deploy-drift.mjs looks for this step by name.
       - name: Check the live site serves this commit
         if: steps.gate.outputs.ready == 'true'
-        run: node scripts/check-live.mjs "https://mivehchi.app/openidf" "${BUILD_SHA:0:7}" openidf
+        run: node scripts/check-live.mjs "https://mivehchi.app/openidf" "${BUILD_SHA:0:7}" openidf "$RUNNER_TEMP/deploy.log"
