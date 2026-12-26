@@ -249,15 +249,14 @@
 /* A card: a step of tone and one soft depth. A group inside it is a second step, never a second card. */
 .oi-block {
   margin-top: var(--space-4);
-  padding: 24px;
+  padding: 16px;
   border-radius: var(--radius-panel);
   background: var(--panel);
   box-shadow: var(--sh-rest);
 }
 @media (max-width: 719px) {
   .oi-block {
-    padding: 16px;
-    border-radius: 18px;
+    padding: 14px;
   }
 }
 .oi-group {
@@ -374,7 +373,7 @@ p > .oi-link,
   flex: 1 1 280px;
   min-width: 0;
   max-width: 520px;
-  height: 48px;
+  height: 40px;
   align-items: center;
   gap: 8px;
   padding: 0 6px 0 16px;
@@ -403,7 +402,7 @@ p > .oi-link,
   color: var(--muted);
 }
 .oi-btn-round {
-  height: 48px;
+  height: 40px;
   border-radius: var(--radius-pill);
   padding-inline: 18px;
 }
@@ -1318,8 +1317,15 @@ main:focus {
     min-height: 44px;
     min-width: 44px;
   }
-  .oi-btn-round {
-    height: 48px;
+  .sw-seg-item {
+    min-width: 44px;
+  }
+  .oi-btn-round,
+  .oi-search {
+    height: 44px;
+  }
+  .oi-search input {
+    font-size: 16px;
   }
   .sw-switch {
     position: relative;
@@ -1654,10 +1660,17 @@ main:has(> .oi-home) {
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
+/* The words and the card sit close as one piece, centred. The card keeps its width (so its drawing's
+   words keep their size) and the column of words is only as wide as the headline needs. */
 @media (min-width: 900px) {
   .oi-home-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 64px;
+    max-width: 1136px;
+    grid-template-columns: minmax(0, 530px) minmax(0, 438px);
+    justify-content: center;
+    gap: 40px;
+  }
+  .oi-home + .oi-footer {
+    max-width: 1136px;
   }
 }
 @media (max-width: 1199px) and (min-width: 900px) {
@@ -1670,8 +1683,8 @@ main:has(> .oi-home) {
     font-size: 44px;
   }
   .oi-home-grid {
-    gap: 32px;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 28px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     padding-inline: 40px;
   }
   .oi-home-chips {
@@ -1709,6 +1722,12 @@ main:has(> .oi-home) {
   .oi-home-title {
     margin-top: 24px;
     font-size: 36px;
+  }
+}
+/* The headline is smaller on a short screen, so its column is narrower and the card stays beside it. */
+@media (min-width: 900px) and (max-width: 1199px) and (max-height: 720px) {
+  .oi-home-grid {
+    grid-template-columns: minmax(0, 440px) minmax(0, 352px);
   }
 }
 @media (max-width: 719px) {
@@ -1826,9 +1845,6 @@ main:has(> .oi-home) {
 @media (max-width: 479.98px) {
   .oi-home-chips {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, max-content));
-  }
-  .oi-home-chip {
-    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
