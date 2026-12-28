@@ -29,7 +29,7 @@ export function HyetoChart({ storm, title }: { storm: Storm; title: string }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setW(Math.max(260, Math.min(1200, Math.round(el.getBoundingClientRect().width))));
+    const read = () => setW(Math.max(260, Math.min(2560, Math.round(el.getBoundingClientRect().width))));
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);

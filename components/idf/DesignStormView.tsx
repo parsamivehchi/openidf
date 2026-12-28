@@ -271,10 +271,12 @@ export function DesignStormView() {
       <>
         {example && (
           <>
-            <span className="oi-badge mr-2 align-middle">Example</span>{" "}
+            <span className="mb-2 block">
+              <span className="oi-badge">Example</span>
+            </span>{" "}
           </>
         )}
-        {titleCase(load.value.station.name)} <span className="tnum whitespace-nowrap text-muted">({stationId})</span>
+        {titleCase(load.value.station.name)} <span className="tnum whitespace-nowrap font-normal text-muted">{stationId}</span>
       </>
     ) : (
       source.label

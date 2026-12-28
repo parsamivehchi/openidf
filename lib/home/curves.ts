@@ -53,3 +53,14 @@ export function homePicture(w: number, h: number, pad: { l: number; r: number; t
     rate5minMmH: station.rate[file.durationsMin.indexOf(5)][k100],
   };
 }
+
+/** The same points as shares (0 to 1) of the plot inside the padding, for a drawing placed in percent. */
+export function plotShares(pic: HomePicture, pad: { l: number; r: number; t: number; b: number }) {
+  const x = (v: number) => (v - pad.l) / (pic.w - pad.l - pad.r);
+  const y = (v: number) => (v - pad.t) / (pic.h - pad.t - pad.b);
+  return {
+    points: pic.curves.map((c) => c.points.map(([px, py]): [number, number] => [x(px), y(py)])),
+    guides: pic.guides.map((g) => ({ label: g.label, y: y(g.y) })),
+  };
+}
+export type PlotShares = ReturnType<typeof plotShares>;
