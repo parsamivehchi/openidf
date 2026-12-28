@@ -1997,3 +1997,13 @@ main:has(> .oi-home) {
     height: clamp(220px, 100dvh - 520px, 440px);
   }
 }
+
+/* Past 2560 (a 5120 screen) a chart stops at its 2560 and left half its card empty, and table columns drift
+   apart, so the bar, the page and the footer hold 2560 together, on shared edges. */
+@media (min-width: 2561px) {
+  .sw-topbar,
+  .oi-page,
+  .oi-footer {
+    padding-inline: calc((100% - 2560px) / 2 + var(--space-4));
+  }
+}

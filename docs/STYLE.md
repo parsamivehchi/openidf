@@ -20,7 +20,7 @@ Geist on every page; system mono only for station ids typed as code and coordina
 | tick | 12 / 16 | chart axes; nothing is smaller |
 
 ## Space and corners
-4 px grid. From 900 wide a working page takes the whole width on the top bar's edges (gutter 16); under that, page max 1248, gutters 24 (16 under 720). The start page's edges are 48 from 1200 wide. Between cards 16, card padding 24 (16 under 720). Corners are concentric: start card 24, page card 20 (18 on phone), group 14, row in a panel 12, control 10, selected segment 7, sheet top 24; main action, chips, the big search field and switches are round.
+4 px grid. From 900 wide a working page takes the whole width on the top bar's edges (gutter 16); under that, page max 1248, gutters 24 (16 under 720). The start page's edges are 48 from 1200 wide. Past 2560 the top bar, a working page and its footer stay 2560 wide together. Between cards 16, card padding 24 (16 under 720). Corners are concentric: start card 24, page card 20 (18 on phone), group 14, row in a panel 12, control 10, selected segment 7, sheet top 24; main action, chips, the big search field and switches are round.
 
 ## Surfaces
 Page `--bg`; card `--panel` with `--sh-rest`; group `--panel-2`; segmented track and chip `--panel-3`; control on a card `--panel` with `--sh-ctl`; floating layer `--sh-float`. No border on a resting card or group, no blur. Start pages keep the two corner lights (`--glow-a`, `--glow-b`). Forced colours give every card, group and control a real 1 px outline. Print: white page, black text, no shadow.

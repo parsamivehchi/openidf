@@ -56,3 +56,7 @@ test("the start page's wide chart is right at any size before script runs: nothi
 test("the charts follow their card on a wide screen", () => {
   for (const f of ["components/idf/IdfChart.tsx", "components/idf/HyetoChart.tsx"]) assert.match(read(f), /Math\.min\(2560, Math\.round/, f);
 });
+
+test("past 2560 the bar, the page and the footer stop together", () => {
+  assert.match(css, /@media \(min-width: 2561px\) \{\s*\.sw-topbar,\s*\.oi-page,\s*\.oi-footer \{\s*padding-inline: calc\(\(100% - 2560px\) \/ 2/);
+});
