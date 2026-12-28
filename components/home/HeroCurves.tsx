@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type PointerEvent } from "react";
-import { plotShares, type HomePicture } from "@/lib/home/curves";
+import type { HomePicture, PlotShares } from "@/lib/home/curves";
 import { durationLabel } from "@/lib/compare";
 import { Slider } from "@/components/Slider";
 import { usePress } from "@/components/usePress";
@@ -16,6 +16,8 @@ const WIDE_MIN = 396;
 
 interface Props {
   pic: HomePicture;
+  /** The same points as shares of the plot, for the wide drawing. */
+  shares: PlotShares;
   pad: { l: number; r: number; t: number; b: number };
   minutes: number[];
   returnPeriods: number[];
@@ -26,11 +28,10 @@ interface Props {
   note: string;
 }
 
-export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, label, note }: Props) {
+export function HeroCurves({ pic, shares, pad, minutes, returnPeriods, rate, depth, label, note }: Props) {
   const [at, setAt] = useState({ d: minutes.indexOf(60), k: returnPeriods.indexOf(100) });
   const { d, k } = at;
   const area = useRef<HTMLDivElement>(null);
-  const shares = plotShares(pic, pad);
   const dur = durationLabel(minutes[d]);
   const mmh = rate[d][k];
   const mm = depth[d][k];

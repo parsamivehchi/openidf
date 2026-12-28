@@ -63,3 +63,4 @@ export function plotShares(pic: HomePicture, pad: { l: number; r: number; t: num
     guides: pic.guides.map((g) => ({ label: g.label, y: y(g.y) })),
   };
 }
+export type PlotShares = ReturnType<typeof plotShares>;

@@ -4,7 +4,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoMark } from "@/components/shell/Logo";
 import { HeroCurves } from "@/components/home/HeroCurves";
 import file from "@/data/home/eccc-1108380.json";
-import { homePicture } from "@/lib/home/curves";
+import { homePicture, plotShares } from "@/lib/home/curves";
 import { BRAND, SUB, TITLE } from "@/lib/home/preview";
 import { NOT_DESIGN_VALUE, STORMWATCH_BASE } from "@/lib/suite";
 
@@ -63,6 +63,7 @@ export function Home() {
 
         <HeroCurves
           pic={pic}
+          shares={plotShares(pic, PAD)}
           pad={PAD}
           minutes={file.durationsMin}
           returnPeriods={file.returnPeriods}

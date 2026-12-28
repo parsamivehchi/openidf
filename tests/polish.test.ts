@@ -60,3 +60,8 @@ test("the charts follow their card on a wide screen", () => {
 test("past 2560 the bar, the page and the footer stop together", () => {
   assert.match(css, /@media \(min-width: 2561px\) \{\s*\.sw-topbar,\s*\.oi-page,\s*\.oi-footer \{\s*padding-inline: calc\(\(100% - 2560px\) \/ 2/);
 });
+
+// lib/home/curves.ts reads the station file, so any value taken from it in client code ships that file.
+test("the start page's client code takes only types from the curve builder", () => {
+  assert.doesNotMatch(read("components/home/HeroCurves.tsx"), /^import (?!type )[^;]*lib\/home\/curves/m);
+});
