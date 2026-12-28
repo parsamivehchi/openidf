@@ -17,6 +17,14 @@
   }
 }
 
+/* A wide screen is used whole: the page sits on the bar's own edges, so their left and right line up. */
+@media (min-width: 900px) {
+  .oi-page {
+    max-width: none;
+    padding-inline: var(--space-4);
+  }
+}
+
 .oi-h1 {
   font-size: 26px;
   font-weight: 600;
@@ -633,7 +641,7 @@ p > .oi-link,
 }
 .oi-table th,
 .oi-table td {
-  padding: 5px 10px;
+  padding: 4px 8px;
   text-align: right;
   white-space: nowrap;
 }
@@ -739,7 +747,7 @@ p > .oi-link,
   }
   .oi-cmp .oi-table th,
   .oi-cmp .oi-table td {
-    padding-inline: 5px;
+    padding-inline: 4px;
   }
   .oi-cmp .oi-table thead th {
     white-space: normal;
@@ -926,6 +934,14 @@ p > .oi-link,
     padding-inline: 16px;
   }
 }
+@media (min-width: 900px) {
+  .oi-footer {
+    padding-inline: var(--space-4);
+  }
+  .oi-footer-inner {
+    max-width: none;
+  }
+}
 
 /* The curves' readout: what it is, the value, its unit, one companion line. */
 .oi-read-what {
@@ -1007,6 +1023,20 @@ p > .oi-link,
 .oi-actions {
   display: grid;
   gap: 12px;
+}
+.oi-next {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.oi-next > .oi-btn {
+  grid-column: span 2;
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+  font-size: 13px;
+}
+.oi-next > .oi-btn:nth-child(n + 4) {
+  grid-column: span 3;
 }
 .oi-at-phone,
 .oi-btn.oi-at-phone {
@@ -1112,9 +1142,12 @@ p > .oi-link,
   .oi-design-more {
     grid-column: 2;
   }
-  .oi-design .oi-design-set .oi-field {
-    width: 100%;
-  }
+}
+.oi-design .oi-design-set .oi-controls > form {
+  flex: 1 1 100%;
+}
+.oi-design .oi-design-set .oi-field {
+  width: 100%;
 }
 
 /* Chart */
@@ -1859,5 +1892,31 @@ main:has(> .oi-home) {
   }
   .oi-home-chip {
     width: 100%;
+  }
+}
+
+/* A wide screen: the words and the card reach the page's edges, the card takes the room left over, and its
+   drawing is drawn at that size (HeroCurves), so its words stay the size they are. */
+@media (min-width: 1200px) {
+  .oi-home-grid,
+  .oi-home + .oi-footer {
+    max-width: 1920px;
+    padding-inline: 48px;
+  }
+  .oi-home-bar {
+    width: 100%;
+    max-width: 1920px;
+    margin-inline: auto;
+    padding-inline: 48px;
+  }
+  .oi-home-grid {
+    grid-template-columns: minmax(0, 530px) minmax(0, 1fr);
+  }
+  .oi-home-card {
+    max-width: none;
+  }
+  .oi-home-chart {
+    height: clamp(220px, 100dvh - 520px, 440px);
+    max-width: none;
   }
 }

@@ -6,6 +6,7 @@
 
 import Link from "next/link";
 import { useState, type PointerEvent } from "react";
+import { useWideDrawing } from "@/components/home/useWideDrawing";
 import type { HomePicture } from "@/lib/home/curves";
 import { durationLabel } from "@/lib/compare";
 import { Slider } from "@/components/Slider";
@@ -26,7 +27,8 @@ interface Props {
 export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, label, note }: Props) {
   const [at, setAt] = useState({ d: minutes.indexOf(60), k: returnPeriods.indexOf(100) });
   const { d, k } = at;
-  const { w, h, curves, guides } = pic;
+  const [chart, shown] = useWideDrawing(pic, pad);
+  const { w, h, curves, guides } = shown;
   const dur = durationLabel(minutes[d]);
   const mmh = rate[d][k];
   const mm = depth[d][k];
@@ -73,7 +75,7 @@ export function HeroCurves({ pic, pad, minutes, returnPeriods, rate, depth, labe
         </p>
         <p className="oi-read-what">{mm === null ? "No depth published" : `${mm.toFixed(1)} mm in ${dur}`}</p>
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="oi-home-chart" {...press}>
+      <svg ref={chart} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="oi-home-chart" {...press}>
         {guides.map((g) => (
           <g key={g.label}>
             <line x1={pad.l} x2={w - pad.r} y1={g.y} y2={g.y} className="oi-home-guide" />

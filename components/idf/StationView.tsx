@@ -158,26 +158,26 @@ export function StationView({ id, name, initial, crumbs, after }: { id: string; 
           <Reading id="st" minutes={meta.durationsMin} returnPeriods={meta.returnPeriods} d={d} k={k} value={value} decimals={1} unit={unit} companion={other === null ? "" : view === "depth" ? `${other.toFixed(1)} mm/h over ${dur}` : `${other.toFixed(1)} mm in ${dur}`} citation={citation} onPick={setPick} />
           <p className="oi-aside">
             Published value{st.method ? `, ${st.method}` : ""}
-            {years ? `, ${years}` : ""}. {NOT_DESIGN_VALUE}
+            {years ? `, ${years}` : ""}.
           </p>
           <div className="oi-actions">
             <Link className="oi-btn oi-btn-primary oi-at-phone" href={storm}>
               Build design storm
             </Link>
-            <div className="oi-chip-row !mt-0">
-              <Link className="oi-chip" href={`/compare?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
+            <div className="oi-next">
+              <Link className="oi-btn" href={`/compare?station=${encodeURIComponent(st.id)}${at ? `&at=${formatAt(at.lat, at.lon)}` : ""}`}>
                 Compare
               </Link>
-              <a className="oi-chip" href={stormwatchIdfUrl({ lat: st.lat, lon: st.lon, station: st.id })}>
+              <a className="oi-btn" href={stormwatchIdfUrl({ lat: st.lat, lon: st.lon, station: st.id })}>
                 Stormwatch
               </a>
-              <a className="oi-chip" href={stormwatchBuilderUrl(st.id)}>
+              <a className="oi-btn" href={stormwatchBuilderUrl(st.id)}>
                 Real storms
               </a>
-              <button type="button" className="oi-chip" onClick={() => csv("depth")}>
+              <button type="button" className="oi-btn" onClick={() => csv("depth")}>
                 <Download size={14} aria-hidden /> Depth CSV
               </button>
-              <button type="button" className="oi-chip" onClick={() => csv("intensity")}>
+              <button type="button" className="oi-btn" onClick={() => csv("intensity")}>
                 <Download size={14} aria-hidden /> Intensity CSV
               </button>
             </div>
