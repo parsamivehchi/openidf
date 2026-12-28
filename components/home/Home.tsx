@@ -63,7 +63,6 @@ export function Home() {
 
         <HeroCurves
           pic={pic}
-          wide={homePicture(720, 380, PAD)}
           pad={PAD}
           minutes={file.durationsMin}
           returnPeriods={file.returnPeriods}

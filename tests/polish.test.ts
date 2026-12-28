@@ -33,6 +33,26 @@ test("the station panel's next steps are one button shape, with one note", () =>
   assert.doesNotMatch(panel.slice(panel.indexOf('className="oi-aside"')), /NOT_DESIGN_VALUE/);
 });
 
+// A drawing with a viewBox is scaled into its box, and its words with it, until script measures the box.
+test("the start page's wide chart is right at any size before script runs: nothing in it is scaled but the curves", async () => {
+  const hero = read("components/home/HeroCurves.tsx");
+  const wide = hero.slice(hero.indexOf("function wideDrawing"), hero.indexOf("<figure"));
+  assert.ok(wide.length > 0, "no wide drawing of its own");
+  assert.equal(wide.match(/viewBox=/g)?.length, 1, "one stretched layer");
+  const lines = wide.slice(wide.indexOf("viewBox="), wide.indexOf("</svg>", wide.indexOf("viewBox=")));
+  assert.match(lines, /preserveAspectRatio="none"/);
+  assert.match(lines, /vectorEffect="non-scaling-stroke"/);
+  assert.doesNotMatch(lines, /<text|<circle|<span/);
+  assert.doesNotMatch(wide, /<text/);
+  assert.doesNotMatch(read("components/home/Home.tsx"), /homePicture\(720/);
+  // The points are shares of the plot, the same whatever size the picture was laid out at.
+  const { homePicture, plotShares } = await import("../lib/home/curves.ts");
+  const pad = { l: 32, r: 54, t: 10, b: 30 };
+  const a = plotShares(homePicture(372, 256, pad), pad);
+  const b = plotShares(homePicture(1202, 440, pad), pad);
+  a.points.flat(2).forEach((v, i) => assert.ok(v >= 0 && v <= 1 && Math.abs(v - b.points.flat(2)[i]) < 0.002));
+});
+
 test("the charts follow their card on a wide screen", () => {
   for (const f of ["components/idf/IdfChart.tsx", "components/idf/HyetoChart.tsx"]) assert.match(read(f), /Math\.min\(2560, Math\.round/, f);
 });
