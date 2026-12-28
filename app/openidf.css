@@ -618,7 +618,7 @@ p > .oi-link,
   background: color-mix(in srgb, var(--accent) 84%, var(--text));
 }
 
-/* Tables: dense, on the card itself. Sentence-case heads, 29 px rows, hairlines between rows only. */
+/* Tables: dense, on the card itself. Sentence-case heads, 27 px rows, hairlines between rows only. */
 .oi-scroll {
   max-width: 100%;
   overflow: auto;
@@ -1895,6 +1895,11 @@ main:has(> .oi-home) {
   }
 }
 
+/* The wide card's own drawing (HeroCurves) shows only from 1200. */
+.oi-home-chart.oi-home-chart-wide {
+  display: none;
+}
+
 /* A wide screen: the words and the card reach the page's edges, the card takes the room left over, and its
    drawing is drawn at that size (HeroCurves), so its words stay the size they are. */
 @media (min-width: 1200px) {
@@ -1916,6 +1921,10 @@ main:has(> .oi-home) {
     max-width: none;
   }
   .oi-home-chart {
+    display: none;
+  }
+  .oi-home-chart.oi-home-chart-wide {
+    display: block;
     height: clamp(220px, 100dvh - 520px, 440px);
     max-width: none;
   }
