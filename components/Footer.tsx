@@ -33,11 +33,11 @@ export function Footer() {
           <li className="contents">
             <details className="contents">
               <summary className="oi-more">More apps</summary>
-              <ul aria-label="More apps by Parsa" className="order-last w-full">
+              <ul aria-label="More apps by Parsa" className="oi-more-apps">
                 {MORE_APPS.map((a) => (
                   <li key={a.url}>
                     <a href={a.url} target="_blank" rel="noreferrer">
-                      {a.name} <span className="ml-1 font-normal text-muted">{a.kind}</span>
+                      {a.name} <span className="oi-more-kind">{a.kind}</span>
                     </a>
                   </li>
                 ))}
