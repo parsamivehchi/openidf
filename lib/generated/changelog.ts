@@ -3,6 +3,13 @@ import type { Release } from "../changelog.ts";
 
 export const RELEASES: Release[] = [
   {
+    "heading": "2026-12-31",
+    "date": "2026-12-31",
+    "items": [
+      "The footer More apps list names personal tools only."
+    ]
+  },
+  {
     "heading": "2026-12-24",
     "date": "2026-12-24",
     "items": [

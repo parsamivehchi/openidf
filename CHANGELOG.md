@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the change was made.
 
+## 2026-12-31
+
+- The footer More apps list names personal tools only.
+
 ## 2026-12-24
 
 - A quieter look on every page, shared with Stormwatch: cards set apart by tone and soft depth instead of outlines, one typeface, sentence case, one footer. On phones the page links are in a menu.

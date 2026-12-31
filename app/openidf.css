@@ -920,6 +920,20 @@ p > .oi-link,
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg);
 }
+.oi-footer .oi-more-apps {
+  order: 99;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  width: 100%;
+  margin: 4px 0 8px;
+}
+.oi-more-kind {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+}
 .oi-footer p {
   max-width: 72ch;
 }
